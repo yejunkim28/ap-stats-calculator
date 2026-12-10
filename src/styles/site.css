@@ -1,0 +1,109 @@
+/* TI-Nspire Guide — all styles. Laptop first; stacks below 760px. */
+:root {
+  --bg: #F6F6F3;
+  --surface: #FFFFFF;
+  --ink: #1B1D22;
+  --muted: #5C606B;
+  --line: #E2E2DC;
+  --accent: #1F4FC4;
+  --accent-soft: #E8EEFB;
+  --glow: #F59E0B;
+  --good: #15803D;
+  --good-soft: #EAF6EE;
+  --bad: #B42318;
+  --bad-soft: #FDEEEC;
+  --body: #23262D;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ---------- keypad ---------- */
+.calc {
+  background: var(--body);
+  border-radius: 22px 22px 34px 34px;
+  padding: 18px 16px 22px;
+  width: 100%;
+  max-width: 340px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+}
+.calc__screen {
+  background: #000;
+  border-radius: 6px;
+  padding: 6px;
+  display: flex;
+  justify-content: center;
+}
+.calc__screen img {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  background: #fff;
+}
+.keypad { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.keypad__top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-template-rows: repeat(4, 30px);
+  gap: 6px;
+  position: relative;
+}
+.keypad__pad {
+  grid-row: 1 / span 3;
+  grid-column: 2 / span 2;
+  justify-self: center;
+  align-self: center;
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  background: #3A3E47;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 4px;
+}
+.keypad__main {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 32px;
+  gap: 6px;
+}
+.keypad__letters {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 24px;
+  gap: 5px;
+}
+.key {
+  font: 600 12px/1 var(--font);
+  color: #F2F3F5;
+  background: #3A3E47;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  padding: 0 2px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform .05s, box-shadow .15s;
+}
+.key:hover { background: #4A4F5A; }
+.key:active { transform: translateY(1px); }
+.key:focus-visible { outline: 2px solid #9DB7F5; outline-offset: 1px; }
+.key--digit { background: #F2F2EE; color: var(--ink); font-size: 14px; }
+.key--digit:hover { background: #fff; }
+.key--enter { background: #5C6170; }
+.key--pad { background: transparent; border-radius: 50%; font-size: 11px; color: #C9CCD3; }
+.key--pad:hover { background: #4A4F5A; }
+.key--letters { font-size: 11px; background: #30333B; color: #D7D9DE; }
+.key--glow {
+  box-shadow: 0 0 0 3px var(--glow), 0 0 14px 3px rgba(245, 158, 11, .7);
+  position: relative;
+  z-index: 1;
+  animation: key-pulse 1.4s ease-in-out infinite;
+}
+@keyframes key-pulse {
+  50% { box-shadow: 0 0 0 3px var(--glow), 0 0 4px 1px rgba(245, 158, 11, .4); }
+}
+@media (prefers-reduced-motion: reduce) { .key--glow { animation: none; } }
