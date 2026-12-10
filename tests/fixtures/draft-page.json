@@ -1,0 +1,31 @@
+{
+  "slug": "fixture-draft",
+  "draft": true,
+  "title": "Normal: area from a value (normCdf)",
+  "searchTitle": "normCdf on TI-Nspire",
+  "description": "Find a normal probability with normCdf on the TI-Nspire CX II.",
+  "unit": 2,
+  "tps": "2G",
+  "useItWhen": "You know the mean and SD of a normal distribution and need an area.",
+  "keyStrip": "",
+  "problem": { "line": "μ = 100, σ = 15, find P(X > 110)", "story": "IQ scores are normal with mean 100 and SD 15." },
+  "steps": [],
+  "doneText": "P(X > 110) ≈ 0.2525.",
+  "practice": [
+    {
+      "q": "Find P(X > 110) for N(100, 15).",
+      "calc": { "fn": "normCdf", "args": [110, 1e99, 100, 15] },
+      "answer": 0.2525,
+      "examLine": "normCdf(lower = 110, upper = ∞, μ = 100, σ = 15) ≈ 0.2525",
+      "badLine": "normCdf(110, 1E99, 100, 15) ≈ 0.2525"
+    },
+    {
+      "q": "Find the 10th percentile of N(100, 15).",
+      "calc": { "fn": "invNorm", "args": [0.1, 100, 15] },
+      "answer": 80.78,
+      "examLine": "invNorm(area = 0.10, μ = 100, σ = 15) ≈ 80.78",
+      "badLine": "invNorm(0.10, 100, 15) ≈ 80.78"
+    }
+  ],
+  "traps": ["Use 1E99 for no upper bound."]
+}

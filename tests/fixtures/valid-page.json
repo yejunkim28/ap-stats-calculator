@@ -1,0 +1,37 @@
+{
+  "slug": "fixture-binomcdf",
+  "title": "Binomial: at most / at least / between (binomCdf)",
+  "searchTitle": "binomCdf on TI-Nspire: at least, at most, between",
+  "description": "Find a binomial probability for a range of values with binomCdf on the TI-Nspire CX II.",
+  "unit": 2,
+  "tps": "2F",
+  "useItWhen": "X is binomial and you need the probability of a range of values, like P(X ≤ 3), P(X ≥ 4) or P(2 ≤ X ≤ 5).",
+  "keyStrip": "menu → 6 → enter",
+  "problem": {
+    "line": "n = 20, p = 0.10, find P(X ≥ 4)",
+    "story": "10% of a factory's bulbs are defective. Pick 20 at random. What is the probability at least 4 are defective?"
+  },
+  "steps": [
+    { "key": "menu", "say": "Press menu.", "goal": "Open the menu." },
+    { "key": "6", "say": "Press 6 for Statistics.", "goal": "Choose Statistics." },
+    { "key": "enter", "say": "Press enter.", "goal": "Run it." }
+  ],
+  "doneText": "P(X ≥ 4) ≈ 0.1330.",
+  "practice": [
+    {
+      "q": "A player makes 80% of free throws. She shoots 12. Find P(she makes at most 7).",
+      "calc": { "fn": "binomCdf", "args": [12, 0.8, 0, 7] },
+      "answer": 0.0726,
+      "examLine": "binomCdf(n = 12, p = 0.80, lower = 0, upper = 7) ≈ 0.0726",
+      "badLine": "binomCdf(12, 0.80, 0, 7) ≈ 0.0726"
+    },
+    {
+      "q": "30% of customers use a coupon. Of the next 15, find P(3 ≤ X ≤ 6).",
+      "calc": { "fn": "binomCdf", "args": [15, 0.3, 3, 6] },
+      "answer": 0.742,
+      "examLine": "binomCdf(n = 15, p = 0.30, lower = 3, upper = 6) ≈ 0.7420",
+      "badLine": "binomCdf(15, 0.30, 3, 6) ≈ 0.7420"
+    }
+  ],
+  "traps": ["\"At least 4\" means lower = 4.", "binomPdf gives only P(X = k)."]
+}
