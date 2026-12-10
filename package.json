@@ -5,6 +5,8 @@
   "type": "module",
   "description": "Step-by-step TI-Nspire CX II keystrokes for AP Statistics.",
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "build": "node build/build.mjs",
+    "serve": "node tools/serve.mjs dist"
   }
 }

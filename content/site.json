@@ -1,0 +1,9 @@
+{
+  "name": "TI-Nspire Guide",
+  "baseUrl": "https://yejunkim28.github.io/nspire-guide",
+  "units": [
+    { "n": 0, "name": "Calculator basics", "pages": [] },
+    { "n": 1, "name": "Unit 1: Exploring and Collecting Data", "pages": [] },
+    { "n": 2, "name": "Unit 2: Probability, Random Variables and Normal Distributions", "pages": [] }
+  ]
+}
