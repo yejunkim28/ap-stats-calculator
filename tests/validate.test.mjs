@@ -90,3 +90,47 @@ test("step line over 80 characters → error", () => {
   p.steps[1].goal = "x".repeat(81);
   assert.deepEqual(validatePage(p, { screenCount: 4 }), ["fixture-binomcdf: step 2 line too long"]);
 });
+
+test("practice item without examLine and badLine is valid", () => {
+  const p = valid();
+  delete p.practice[0].examLine;
+  delete p.practice[0].badLine;
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), []);
+});
+
+test("practice item with examLine but no badLine → error", () => {
+  const p = valid();
+  delete p.practice[0].badLine;
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), ["fixture-binomcdf: practice 1 has examLine without badLine"]);
+});
+
+test("answer must be a correct rounding at least as fine as students must type", () => {
+  const p = valid();
+  p.practice[0].calc = { fn: "value", args: [4.869144396] };
+  delete p.practice[0].examLine;
+  delete p.practice[0].badLine;
+  p.practice[0].answer = 4.869;
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), []);
+  p.practice[0].answer = 4.87;
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), [
+    "fixture-binomcdf: practice 1 answer 4.87 doesn't match computed 4.86914",
+  ]);
+  p.practice[0].calc = { fn: "binomCdf", args: [20, 0.1, 4, 20] };
+  p.practice[0].answer = 0.1;
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), [
+    "fixture-binomcdf: practice 1 answer 0.1 doesn't match computed 0.13295",
+  ]);
+});
+
+test("answer 1.023 for computed 1.0234745 is a correct rounding → valid", () => {
+  const p = valid();
+  p.practice[0].calc = { fn: "value", args: [1.023474474522936] };
+  delete p.practice[0].examLine;
+  delete p.practice[0].badLine;
+  p.practice[0].answer = 1.023;
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), []);
+  p.practice[0].answer = 1.02;
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), [
+    "fixture-binomcdf: practice 1 answer 1.02 doesn't match computed 1.02347",
+  ]);
+});

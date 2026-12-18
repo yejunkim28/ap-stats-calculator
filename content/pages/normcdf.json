@@ -1,0 +1,70 @@
+{
+  "slug": "normcdf",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Normal: area from a value (normCdf)",
+  "searchTitle": "normCdf on TI-Nspire CX II: normal probability above, below or between values",
+  "description": "Find an area under a normal curve (a normal probability) with normCdf on the TI-Nspire CX II, and how to write it on the AP exam.",
+  "unit": 2,
+  "tps": "2G",
+  "useItWhen": "X is normal with a known mean and SD and you need the proportion above, below or between values.",
+  "problem": {
+    "line": "μ = 100, σ = 15, find P(85 < X < 120)",
+    "story": "Scores on a test are approximately normal with mean 100 and standard deviation 15. What proportion of scores are between 85 and 120?"
+  },
+  "doneText": "P(85 < X < 120) ≈ 0.7501.",
+  "practice": [
+    {
+      "q": "Scores are N(100, 15). Find the proportion of scores above 110.",
+      "calc": {
+        "fn": "normCdf",
+        "args": [
+          110,
+          1e+99,
+          100,
+          15
+        ]
+      },
+      "answer": 0.2525,
+      "examLine": "P(X > 110) = normCdf(lower = 110, upper = ∞, μ = 100, σ = 15) ≈ 0.2525",
+      "badLine": "normCdf(110, 1E99, 100, 15) ≈ 0.2525"
+    },
+    {
+      "q": "Battery life is normal with mean 500 hours and SD 40 hours. Find P(a battery lasts less than 450 hours).",
+      "calc": {
+        "fn": "normCdf",
+        "args": [
+          -1e+99,
+          450,
+          500,
+          40
+        ]
+      },
+      "answer": 0.1056,
+      "examLine": "P(X < 450) = normCdf(lower = −∞, upper = 450, μ = 500, σ = 40) ≈ 0.1056",
+      "badLine": "normCdf(−1E99, 450, 500, 40) ≈ 0.1056"
+    },
+    {
+      "q": "Z is standard normal. Find P(−1 < Z < 2).",
+      "calc": {
+        "fn": "normCdf",
+        "args": [
+          -1,
+          2,
+          0,
+          1
+        ]
+      },
+      "answer": 0.8186,
+      "examLine": "P(−1 < Z < 2) = normCdf(lower = −1, upper = 2, μ = 0, σ = 1) ≈ 0.8186",
+      "badLine": "normCdf(−1, 2) ≈ 0.8186"
+    }
+  ],
+  "traps": [
+    "No upper bound: type 1E99 on the calculator, and write ∞ on paper.",
+    "No lower bound: type −1E99, using the (−) key.",
+    "Sketch and shade the curve first so you know which area you want.",
+    "normCdf needs the SD σ, not the variance."
+  ]
+}

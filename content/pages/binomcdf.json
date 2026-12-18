@@ -1,0 +1,73 @@
+{
+  "slug": "binomcdf",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Binomial: at most / at least / between (binomCdf)",
+  "searchTitle": "binomCdf on TI-Nspire CX II: at least, at most, between",
+  "description": "Find a binomial probability for a range of values (at least, at most, between) with binomCdf on the TI-Nspire CX II, and how to write it on the AP exam.",
+  "unit": 2,
+  "tps": "2F",
+  "useItWhen": "X is binomial and you need the probability of a range of values, like P(X ≤ 3), P(X ≥ 4) or P(2 ≤ X ≤ 5).",
+  "problem": {
+    "line": "n = 20, p = 0.10, find P(X ≥ 4)",
+    "story": "10% of the bulbs a factory makes are defective. A random sample of 20 bulbs is taken. What is the probability that at least 4 are defective? (X = number of defective bulbs)"
+  },
+  "doneText": "P(X ≥ 4) ≈ 0.1330.",
+  "practice": [
+    {
+      "q": "A player makes 80% of her free throws. She shoots 12. Find P(she makes at most 7).",
+      "calc": {
+        "fn": "binomCdf",
+        "args": [
+          12,
+          0.8,
+          0,
+          7
+        ]
+      },
+      "answer": 0.0726,
+      "examLine": "binomCdf(n = 12, p = 0.80, lower = 0, upper = 7) ≈ 0.0726",
+      "badLine": "binomCdf(12, 0.80, 0, 7) ≈ 0.0726",
+      "badWhy": "bounds not labeled"
+    },
+    {
+      "q": "30% of customers use a coupon. Of the next 15 customers, find P(between 3 and 6 use one, inclusive).",
+      "calc": {
+        "fn": "binomCdf",
+        "args": [
+          15,
+          0.3,
+          3,
+          6
+        ]
+      },
+      "answer": 0.742,
+      "examLine": "binomCdf(n = 15, p = 0.30, lower = 3, upper = 6) ≈ 0.7420",
+      "badLine": "binomCdf(15, 0.30, 3, 6) ≈ 0.7420",
+      "badWhy": "bounds not labeled"
+    },
+    {
+      "q": "20% of a store's customers pay with cash. Of the next 25, find P(more than 5 pay with cash).",
+      "calc": {
+        "fn": "binomCdf",
+        "args": [
+          25,
+          0.2,
+          6,
+          25
+        ]
+      },
+      "answer": 0.3833,
+      "examLine": "binomCdf(n = 25, p = 0.20, lower = 6, upper = 25) ≈ 0.3833",
+      "badLine": "binomCdf(25, 0.20, 6, 25) ≈ 0.3833",
+      "badWhy": "bounds not labeled"
+    }
+  ],
+  "traps": [
+    "“At least 4” means lower = 4; “more than 4” means lower = 5.",
+    "For “at most k”, lower = 0 and upper = k.",
+    "binomPdf gives only P(X = k).",
+    "Check the binomial conditions first."
+  ]
+}

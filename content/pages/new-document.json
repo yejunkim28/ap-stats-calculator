@@ -1,0 +1,43 @@
+{
+  "slug": "new-document",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Open a new document and add a Calculator page",
+  "searchTitle": "How to open a new document and Calculator page on TI-Nspire CX II",
+  "description": "Start fresh on the TI-Nspire CX II: open a new document, skip saving the old one, and add a Calculator page to type commands into.",
+  "unit": 0,
+  "useItWhen": "You're starting a problem and want a clean Calculator page to type commands into.",
+  "problem": {
+    "line": "New document → Calculator page → 0.35 × 120",
+    "story": "Your calculator still shows last week's work. Open a new document, add a Calculator page, and check that it works by finding 35% of 120."
+  },
+  "doneText": "0.35 × 120 = 42. Your Calculator page is ready.",
+  "practice": [
+    {
+      "q": "Open a new document with a Calculator page and find 18% of 250 (type 0.18 × 250).",
+      "calc": {
+        "fn": "value",
+        "args": [
+          45
+        ]
+      },
+      "answer": 45
+    },
+    {
+      "q": "A player makes 82% of her free throws. On a Calculator page, find P(at least one miss in 5 shots) = 1 − 0.82⁵.",
+      "calc": {
+        "fn": "value",
+        "args": [
+          0.6292601568000001
+        ]
+      },
+      "answer": 0.6293
+    }
+  ],
+  "traps": [
+    "If the calculator asks to save the current document, choose No unless you still need it.",
+    "Use the (−) key for a negative number and the − key for subtraction.",
+    "Type powers with the ^ key: 0.82 ^ 5."
+  ]
+}

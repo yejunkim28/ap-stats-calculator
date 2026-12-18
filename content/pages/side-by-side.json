@@ -1,0 +1,50 @@
+{
+  "slug": "side-by-side",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Compare two groups with side-by-side boxplots",
+  "searchTitle": "Side-by-side boxplots on TI-Nspire CX II: compare two groups",
+  "description": "Put two lists on one scale as side-by-side boxplots on the TI-Nspire CX II to compare center, spread and shape.",
+  "unit": 1,
+  "tps": "1E",
+  "useItWhen": "You need to compare a quantitative variable for two groups on the same scale.",
+  "problem": {
+    "line": "Left: 310, 290, 335, 300, 325 · Right: 280, 270, 300, 265, 290",
+    "story": "A student measured their reaction time in milliseconds five times with each hand. Left: 310, 290, 335, 300, 325. Right: 280, 270, 300, 265, 290. Compare the hands with side-by-side boxplots."
+  },
+  "doneText": "Both boxplots share one axis: the left-hand median is 310 ms and the right-hand median is 280 ms.",
+  "practice": [
+    {
+      "q": "Test scores with tutoring: 78, 85, 82, 90, 88, 76. Without tutoring: 72, 80, 75, 79, 84, 70. How many points larger is the median with tutoring?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          6.5
+        ]
+      },
+      "answer": 6.5,
+      "examLine": "The median score with tutoring (83.5 points) is 6.5 points higher than without tutoring (77 points).",
+      "badLine": "Tutoring is higher.",
+      "badWhy": "no values or context"
+    },
+    {
+      "q": "Same data: what is the larger of the two IQRs?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          10
+        ]
+      },
+      "answer": 10,
+      "examLine": "The IQR with tutoring (88 − 78 = 10 points) is greater than without tutoring (80 − 72 = 8 points), so scores with tutoring vary more.",
+      "badLine": "Tutoring has more spread.",
+      "badWhy": "no values or context"
+    }
+  ],
+  "traps": [
+    "Compare center, spread, shape and outliers, in context.",
+    "Use comparison words (“greater than”), not two separate descriptions.",
+    "Both plots must share one scale, or the comparison is misleading."
+  ]
+}

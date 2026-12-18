@@ -126,3 +126,27 @@ test("build with a broken page exits 1, prints the error, writes no dist", () =>
   assert.ok(!existsSync(join(root, "dist")));
   rmSync(root, { recursive: true });
 });
+
+test("practice item without exam lines shows its answer; badWhy labels the red box", () => {
+  const p = load("valid-page.json");
+  delete p.practice[0].examLine;
+  delete p.practice[0].badLine;
+  p.practice[1].badWhy = "no work shown";
+  const html = renderPage(p, site());
+  assert.match(html, /<p class="exam__label">Answer<\/p><p class="exam__line">0\.0726<\/p>/);
+  assert.ok(html.includes("Not this (no work shown)"));
+  assert.ok(!html.includes("Not this (arguments not labeled)"));
+});
+
+test("minDecimalsFor: 3 for probabilities, 4 significant figures for larger values", async () => {
+  const { minDecimalsFor } = await import("../build/render.js");
+  assert.equal(minDecimalsFor(0.13295332), 3);
+  assert.equal(minDecimalsFor(0.29), 2);
+  assert.equal(minDecimalsFor(664.4853627), 1);
+  assert.equal(minDecimalsFor(119.2232735), 1);
+  assert.equal(minDecimalsFor(32.75), 2);
+  assert.equal(minDecimalsFor(4.8691444), 3);
+  assert.equal(minDecimalsFor(22), 0);
+  assert.equal(minDecimalsFor(1250.5), 0);
+  assert.equal(minDecimalsFor(-2.0537489), 3);
+});

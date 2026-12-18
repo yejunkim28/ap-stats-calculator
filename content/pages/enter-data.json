@@ -1,0 +1,44 @@
+{
+  "slug": "enter-data",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Enter data in Lists & Spreadsheet",
+  "searchTitle": "How to enter data in a list on TI-Nspire CX II (Lists & Spreadsheet)",
+  "description": "Type a data set into a named list on the TI-Nspire CX II using a Lists & Spreadsheet page, ready for 1-Var Stats and graphs.",
+  "unit": 0,
+  "useItWhen": "You have a data set to type in so you can find statistics or make a graph.",
+  "problem": {
+    "line": "List name: hours · data: 3, 7, 4, 6, 5",
+    "story": "Five students reported how many hours they slept before a test: 3, 7, 4, 6 and 5. Put the data in a list named hours."
+  },
+  "doneText": "The list hours holds 3, 7, 4, 6 and 5 in rows 1 to 5.",
+  "practice": [
+    {
+      "q": "Enter 12, 15, 11, 18, 14 into a list named scores. To check your typing, go to a Calculator page and type sum(scores). What is the sum?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          70
+        ]
+      },
+      "answer": 70
+    },
+    {
+      "q": "Enter 4.2, 3.8, 5.1, 4.7, 3.9, 4.4 into a list named mass. What does sum(mass) give?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          26.1
+        ]
+      },
+      "answer": 26.1
+    }
+  ],
+  "traps": [
+    "Name the list in the top cell of the column, above row 1.",
+    "Press enter after each value so the cursor moves down to the next row.",
+    "Check that the last row number matches how many values you have.",
+    "Old values left in the column get included: clear them first."
+  ]
+}

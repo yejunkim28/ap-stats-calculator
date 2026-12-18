@@ -1,0 +1,66 @@
+{
+  "slug": "binompdf",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Binomial: exactly k (binomPdf)",
+  "searchTitle": "binomPdf on TI-Nspire CX II: probability of exactly k successes",
+  "description": "Find the binomial probability of exactly k successes with binomPdf on the TI-Nspire CX II, and how to write it on the AP exam.",
+  "unit": 2,
+  "tps": "2F",
+  "useItWhen": "X is binomial and you need the probability of exactly one value, like P(X = 4).",
+  "problem": {
+    "line": "n = 10, p = 0.30, find P(X = 4)",
+    "story": "30% of a school's students walk to school. Pick 10 students at random. What is the probability that exactly 4 of them walk? (X = number who walk)"
+  },
+  "doneText": "P(X = 4) ≈ 0.2001.",
+  "practice": [
+    {
+      "q": "Flip a fair coin 8 times. Find P(exactly 3 heads).",
+      "calc": {
+        "fn": "binomPdf",
+        "args": [
+          8,
+          0.5,
+          3
+        ]
+      },
+      "answer": 0.2188,
+      "examLine": "binomPdf(n = 8, p = 0.5, x = 3) ≈ 0.2188",
+      "badLine": "binomPdf(8, 0.5, 3) ≈ 0.2188"
+    },
+    {
+      "q": "15% of people are left-handed. In a random group of 20, find P(exactly 2 are left-handed).",
+      "calc": {
+        "fn": "binomPdf",
+        "args": [
+          20,
+          0.15,
+          2
+        ]
+      },
+      "answer": 0.2293,
+      "examLine": "binomPdf(n = 20, p = 0.15, x = 2) ≈ 0.2293",
+      "badLine": "binomPdf(20, 0.15, 2) ≈ 0.2293"
+    },
+    {
+      "q": "A quiz has 12 multiple-choice questions with 4 choices each. If you guess on every question, find P(none correct).",
+      "calc": {
+        "fn": "binomPdf",
+        "args": [
+          12,
+          0.25,
+          0
+        ]
+      },
+      "answer": 0.0317,
+      "examLine": "binomPdf(n = 12, p = 0.25, x = 0) ≈ 0.0317",
+      "badLine": "binomPdf(12, 0.25, 0) ≈ 0.0317"
+    }
+  ],
+  "traps": [
+    "binomPdf gives P(X = k) only; for at most or at least, use binomCdf.",
+    "Check the binomial conditions first: two outcomes, fixed n, independent trials, same p.",
+    "Define X in words before you write the command."
+  ]
+}

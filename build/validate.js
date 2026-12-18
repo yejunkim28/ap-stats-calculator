@@ -26,6 +26,18 @@ function decimalsOf(text) {
   return dot === -1 ? 0 : text.length - dot - 1;
 }
 
+// Fewest decimals a student must type for this answer: 3 for probabilities
+// (|x| < 1), otherwise enough for 4 significant figures, never more than 3
+// and never more than the exact value has.
+export function minDecimalsFor(expected) {
+  const s = String(Number(Math.abs(expected).toFixed(10)));
+  const dot = s.indexOf(".");
+  const exact = dot === -1 ? 0 : s.length - dot - 1;
+  const intDigits = Math.abs(expected) < 1 ? 0 : String(Math.trunc(Math.abs(expected))).length;
+  const wanted = intDigits === 0 ? 3 : Math.max(0, 4 - intDigits);
+  return Math.min(3, wanted, exact);
+}
+
 const fmt = (x) => String(Number(x.toFixed(5)));
 
 // Value computed for a practice item, or undefined if its calc can't run.
@@ -75,14 +87,21 @@ export function validatePage(page, { screenCount }) {
 
   (Array.isArray(page.practice) ? page.practice : []).forEach((item, i) => {
     const n = i + 1;
-    for (const f of ["q", "examLine", "badLine"]) if (isMissing(item[f])) err(`practice ${n} missing field ${f}`);
+    if (isMissing(item.q)) err(`practice ${n} missing field q`);
+    const hasExam = !isMissing(item.examLine);
+    const hasBad = !isMissing(item.badLine);
+    if (hasExam && !hasBad) err(`practice ${n} has examLine without badLine`);
+    if (hasBad && !hasExam) err(`practice ${n} has badLine without examLine`);
     if (!FNS[item?.calc?.fn]) {
       err(`practice ${n} has unknown calc fn "${item?.calc?.fn}"`);
       return;
     }
     const c = computePractice(item);
-    if (typeof item.answer !== "number" || !Number.isFinite(c) ||
-        Math.abs(item.answer - c) > 1e-4 * Math.max(1, Math.abs(c))) {
+    // `answer` must be a correct rounding of the computed value, at least as
+    // fine as a student is asked to type (see minDecimalsFor).
+    const d = typeof item.answer === "number" ? decimalsOf(String(item.answer)) : 0;
+    if (typeof item.answer !== "number" || !Number.isFinite(c) || d < minDecimalsFor(c) ||
+        Math.abs(item.answer - c) > 0.5 * 10 ** -d + 1e-12) {
       err(`practice ${n} answer ${item.answer} doesn't match computed ${fmt(c)}`);
     }
     for (const field of ["examLine", "badLine"]) {

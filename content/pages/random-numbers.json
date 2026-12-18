@@ -1,0 +1,50 @@
+{
+  "slug": "random-numbers",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Random numbers for choosing a sample or assigning treatments",
+  "searchTitle": "randInt on TI-Nspire CX II: pick a random sample or assign treatments",
+  "description": "Use random integers on the TI-Nspire CX II to choose a simple random sample or randomly assign subjects to treatments.",
+  "unit": 1,
+  "tps": "1G, 1H",
+  "useItWhen": "You need to choose a random sample or randomly assign subjects to treatments.",
+  "problem": {
+    "line": "Students labeled 1–25 → choose 4 at random",
+    "story": "Your class has 25 students. Label them 1 to 25 and use random integers to choose 4 for a survey, skipping any repeats."
+  },
+  "doneText": "You get random labels from 1 to 25. Yours will differ: every run is random.",
+  "practice": [
+    {
+      "q": "A club has 32 members, labeled 1 to 32. You want 5 at random. What upper bound do you enter?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          32
+        ]
+      },
+      "answer": 32,
+      "examLine": "Label the members 1–32. Use randInt(lower = 1, upper = 32) to pick labels, skipping repeats, until 5 different members are chosen.",
+      "badLine": "randInt(1, 32, 5)",
+      "badWhy": "process not described"
+    },
+    {
+      "q": "20 plants get fertilizer A or B, 10 each. You pick labels 1–20 at random for group A. How many different labels do you need before the rest go to B?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          10
+        ]
+      },
+      "answer": 10,
+      "examLine": "Label the plants 1–20. Use randInt(lower = 1, upper = 20), skipping repeats, until 10 different labels are chosen; those plants get A and the other 10 get B.",
+      "badLine": "Use the calculator to split them randomly.",
+      "badWhy": "process not described"
+    }
+  ],
+  "traps": [
+    "Describe the whole process: labels, the command, skipping repeats, and when to stop.",
+    "Random integers can repeat: skip repeats when choosing people.",
+    "Your numbers will differ from a friend's, and that's expected."
+  ]
+}

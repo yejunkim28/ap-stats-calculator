@@ -1,0 +1,50 @@
+{
+  "slug": "boxplot",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Boxplot and checking for outliers",
+  "searchTitle": "Boxplot on TI-Nspire CX II: make one and check for outliers",
+  "description": "Make a boxplot on the TI-Nspire CX II and check for outliers with the 1.5 × IQR rule.",
+  "unit": 1,
+  "tps": "1D",
+  "useItWhen": "You need a boxplot of a data set or must decide whether a value is an outlier.",
+  "problem": {
+    "line": "Data: 6, 25, 3, 8, 5, 6 → boxplot; is 25 an outlier?",
+    "story": "Six students counted the apps on their home screen: 6, 25, 3, 8, 5 and 6. Make a boxplot and decide whether 25 is an outlier."
+  },
+  "doneText": "Q1 = 5 and Q3 = 8, so IQR = 3 and the upper fence is 12.5: 25 is an outlier, drawn as a separate dot.",
+  "practice": [
+    {
+      "q": "Texts sent in an hour by 9 students: 12, 15, 9, 22, 14, 18, 11, 48, 16. Find the upper fence, Q3 + 1.5 × IQR.",
+      "calc": {
+        "fn": "value",
+        "args": [
+          32.75
+        ]
+      },
+      "answer": 32.75,
+      "examLine": "IQR = 20 − 11.5 = 8.5; upper fence = 20 + 1.5(8.5) = 32.75; 48 > 32.75, so 48 is an outlier.",
+      "badLine": "The boxplot shows a dot at 48, so it's an outlier.",
+      "badWhy": "no fence calculation"
+    },
+    {
+      "q": "Race times (seconds): 2, 31, 35, 36, 38, 40, 41, 44. Find the lower fence, Q1 − 1.5 × IQR.",
+      "calc": {
+        "fn": "value",
+        "args": [
+          21.75
+        ]
+      },
+      "answer": 21.75,
+      "examLine": "IQR = 40.5 − 33 = 7.5; lower fence = 33 − 1.5(7.5) = 21.75; 2 < 21.75, so 2 is an outlier.",
+      "badLine": "2 is far from the rest, so it's an outlier.",
+      "badWhy": "no fence calculation"
+    }
+  ],
+  "traps": [
+    "Show the fence calculation: a dot on the graph alone doesn't earn credit.",
+    "A value is an outlier if it is below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR.",
+    "The whisker ends at the last value that isn't an outlier, not at the fence."
+  ]
+}

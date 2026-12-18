@@ -1,0 +1,43 @@
+{
+  "slug": "decimal-places",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Change the number of decimal places shown",
+  "searchTitle": "How to change decimal places on TI-Nspire CX II (Display Digits)",
+  "description": "Set Display Digits on the TI-Nspire CX II so answers show a fixed number of decimal places, like 4.",
+  "unit": 0,
+  "useItWhen": "Your answers show too many or too few digits and you want a fixed number of decimal places.",
+  "problem": {
+    "line": "Display Digits → Fix 4, then 2 ÷ 3",
+    "story": "Your calculator shows 0.666666667 but you want 4 decimal places. Set Display Digits to Fix 4 and check it with 2 ÷ 3."
+  },
+  "doneText": "2 ÷ 3 now shows 0.6667.",
+  "practice": [
+    {
+      "q": "Set Display Digits to Fix 2. What does 2 ÷ 7 show?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          0.29
+        ]
+      },
+      "answer": 0.29
+    },
+    {
+      "q": "Set Display Digits to Fix 3. What does 5 ÷ 6 show?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          0.833
+        ]
+      },
+      "answer": 0.833
+    }
+  ],
+  "traps": [
+    "Rounding the display doesn't change what's stored: later results still use full precision.",
+    "Document Settings apply to the current document; a new document goes back to the default.",
+    "On the exam, round only the final answer, not the steps in between."
+  ]
+}

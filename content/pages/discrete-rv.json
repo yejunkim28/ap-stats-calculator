@@ -1,0 +1,64 @@
+{
+  "slug": "discrete-rv",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Mean and SD of a discrete random variable",
+  "searchTitle": "Mean and standard deviation of a discrete random variable on TI-Nspire CX II",
+  "description": "Find the mean and standard deviation of a discrete random variable on the TI-Nspire CX II: values in one list, probabilities as the frequency list, then 1-Var Stats.",
+  "unit": 2,
+  "tps": "2E",
+  "useItWhen": "You have a probability distribution table and need the mean (expected value) or standard deviation of X.",
+  "problem": {
+    "line": "X: 0, 1, 2, 3 · P(X): 0.1, 0.3, 0.4, 0.2 → μX, σX",
+    "story": "X is the number of pets in a randomly chosen household: P(0) = 0.1, P(1) = 0.3, P(2) = 0.4, P(3) = 0.2. Find the mean and standard deviation of X."
+  },
+  "doneText": "μX = 1.7 (shown as x̄) and σX = 0.9 (shown as σx).",
+  "practice": [
+    {
+      "q": "X = cars per household, with values 0, 1, 2, 3, 4 and probabilities 0.05, 0.25, 0.40, 0.20, 0.10. Find μX.",
+      "calc": {
+        "fn": "value",
+        "args": [
+          2.05
+        ]
+      },
+      "answer": 2.05,
+      "examLine": "μX = 0(0.05) + 1(0.25) + 2(0.40) + 3(0.20) + 4(0.10) = 2.05 cars",
+      "badLine": "μX = 2.05",
+      "badWhy": "no work shown"
+    },
+    {
+      "q": "Same distribution: find σX.",
+      "calc": {
+        "fn": "value",
+        "args": [
+          1.023474474522936
+        ]
+      },
+      "answer": 1.023,
+      "examLine": "σX = √[(0 − 2.05)²(0.05) + (1 − 2.05)²(0.25) + … + (4 − 2.05)²(0.10)] ≈ 1.023 cars",
+      "badLine": "σX = 1.023",
+      "badWhy": "no work shown"
+    },
+    {
+      "q": "X has values 1, 2, 3, 4 with probabilities 0.35, 0.30, 0.20, 0.15. Find σX.",
+      "calc": {
+        "fn": "value",
+        "args": [
+          1.061838029079765
+        ]
+      },
+      "answer": 1.062,
+      "examLine": "σX = √[(1 − 2.15)²(0.35) + (2 − 2.15)²(0.30) + (3 − 2.15)²(0.20) + (4 − 2.15)²(0.15)] ≈ 1.062",
+      "badLine": "σX = 1.062",
+      "badWhy": "no work shown"
+    }
+  ],
+  "traps": [
+    "Use σx, not sx: sx treats your table as if it were sample data.",
+    "The frequency list holds the probabilities, and they must add to 1.",
+    "The two lists must be the same length.",
+    "On the exam, show the formula with your numbers, then give the result."
+  ]
+}

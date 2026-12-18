@@ -1,0 +1,64 @@
+{
+  "slug": "invnorm",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Normal: value from an area (invNorm)",
+  "searchTitle": "invNorm on TI-Nspire CX II: find a percentile, mean or SD",
+  "description": "Find the value at a given percentile of a normal distribution with invNorm on the TI-Nspire CX II, including solving for μ or σ.",
+  "unit": 2,
+  "tps": "2G",
+  "useItWhen": "X is normal and you know an area (a percentile) but need the value, the mean or the SD.",
+  "problem": {
+    "line": "μ = 100, σ = 15, find the 90th percentile",
+    "story": "Test scores are approximately normal with mean 100 and standard deviation 15. What score is at the 90th percentile?"
+  },
+  "doneText": "The 90th percentile is about 119.22.",
+  "practice": [
+    {
+      "q": "Scores are N(500, 100). What score puts you in the top 5%?",
+      "calc": {
+        "fn": "invNorm",
+        "args": [
+          0.95,
+          500,
+          100
+        ]
+      },
+      "answer": 664.49,
+      "examLine": "invNorm(area = 0.95, μ = 500, σ = 100) ≈ 664.49",
+      "badLine": "invNorm(0.95, 500, 100) ≈ 664.49"
+    },
+    {
+      "q": "A machine fills cups with a mean of 250 mL, and 2% of cups get less than 240 mL. Assuming a normal distribution, find σ.",
+      "calc": {
+        "fn": "value",
+        "args": [
+          4.869144396489812
+        ]
+      },
+      "answer": 4.869,
+      "examLine": "z = invNorm(area = 0.02, μ = 0, σ = 1) ≈ −2.054; −2.054 = (240 − 250)/σ, so σ ≈ 4.87 mL",
+      "badLine": "invNorm(0.02) = −2.054, σ = 4.87",
+      "badWhy": "no setup shown"
+    },
+    {
+      "q": "Commute times have SD 0.5 minutes, and 10% take longer than 8 minutes. Assuming a normal distribution, find the mean μ.",
+      "calc": {
+        "fn": "value",
+        "args": [
+          7.3592242172277
+        ]
+      },
+      "answer": 7.359,
+      "examLine": "z = invNorm(area = 0.90, μ = 0, σ = 1) ≈ 1.2816; 1.2816 = (8 − μ)/0.5, so μ ≈ 7.36 minutes",
+      "badLine": "invNorm(0.9) = 1.2816, μ = 7.36",
+      "badWhy": "no setup shown"
+    }
+  ],
+  "traps": [
+    "invNorm uses the area to the left: for the top 5%, enter 0.95.",
+    "A value below the mean has a negative z-score: keep the sign.",
+    "To find μ or σ, get z with μ = 0, σ = 1, then solve z = (x − μ)/σ."
+  ]
+}

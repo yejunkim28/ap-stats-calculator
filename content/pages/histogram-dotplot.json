@@ -1,0 +1,50 @@
+{
+  "slug": "histogram-dotplot",
+  "draft": true,
+  "keyStrip": "",
+  "steps": [],
+  "title": "Histogram and dotplot",
+  "searchTitle": "How to make a histogram and dotplot on TI-Nspire CX II",
+  "description": "Graph a list as a dotplot or a histogram on the TI-Nspire CX II, and set the bin width.",
+  "unit": 1,
+  "tps": "1C",
+  "useItWhen": "You need to see the shape of one quantitative variable or sketch its graph for a free-response answer.",
+  "problem": {
+    "line": "Data: 6, 7, 7, 8, 9 → dotplot, then histogram",
+    "story": "Five students slept 6, 7, 7, 8 and 9 hours. Make a dotplot of the data, then change it to a histogram."
+  },
+  "doneText": "The histogram shows the same five values as bars.",
+  "practice": [
+    {
+      "q": "Number of siblings of 10 students: 0, 1, 1, 2, 1, 3, 0, 1, 2, 4. Make a dotplot. How many dots are in the tallest stack?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          4
+        ]
+      },
+      "answer": 4,
+      "examLine": "Dotplot with the axis labeled “Number of siblings” from 0 to 4; stacks of 2, 4, 2, 1, 1 dots",
+      "badLine": "Dots drawn with no axis label or scale",
+      "badWhy": "axis not labeled"
+    },
+    {
+      "q": "Test scores: 62, 68, 71, 74, 77, 78, 81, 83, 84, 86, 88, 93, 97. Make a histogram with bin width 10 starting at 60. How many scores are in the tallest bar?",
+      "calc": {
+        "fn": "value",
+        "args": [
+          5
+        ]
+      },
+      "answer": 5,
+      "examLine": "Histogram: x-axis “Test score” 60 to 100 by 10, y-axis “Number of students”, bars of 2, 4, 5, 2",
+      "badLine": "Four bars with no axis labels or scale",
+      "badWhy": "axes not labeled"
+    }
+  ],
+  "traps": [
+    "Label both axes and show the scale when you copy a graph onto paper.",
+    "Bin width changes a histogram's shape: use the width the question gives.",
+    "A dotplot shows every value; a histogram groups values into bins."
+  ]
+}

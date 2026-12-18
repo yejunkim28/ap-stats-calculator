@@ -1,5 +1,7 @@
 // Renders static HTML for the site. Pure functions: data in, strings out.
-import { computePractice } from "./validate.js";
+import { computePractice, minDecimalsFor } from "./validate.js";
+
+export { minDecimalsFor };
 
 export function esc(s) {
   return String(s ?? "")
@@ -28,12 +30,6 @@ export function unitName(site, n) {
   return site.units.find((u) => u.n === n)?.name ?? "";
 }
 
-// Fewest decimals a student must type for this answer (3 for probabilities).
-export function minDecimalsFor(expected) {
-  const s = String(Number(expected.toFixed(10)));
-  const dot = s.indexOf(".");
-  return Math.min(3, dot === -1 ? 0 : s.length - dot - 1);
-}
 
 function head(site, { title, description, canonical, root }) {
   const verify = site.googleVerification
@@ -106,6 +102,15 @@ ${scripts}
 `;
 }
 
+function answerHtml(item) {
+  if (!item.examLine) {
+    return `    <div class="exam exam--good"><p class="exam__label">Answer</p><p class="exam__line">${esc(item.answer)}</p></div>`;
+  }
+  const why = item.badWhy || "arguments not labeled";
+  return `    <div class="exam exam--good"><p class="exam__label">Write this (earns the point)</p><p class="exam__line">${esc(item.examLine)}</p></div>
+    <div class="exam exam--bad"><p class="exam__label">Not this (${esc(why)})</p><p class="exam__line">${esc(item.badLine)}</p></div>`;
+}
+
 function practiceHtml(page) {
   const items = page.practice
     .map((item, i) => {
@@ -121,8 +126,7 @@ function practiceHtml(page) {
   </form>
   <details class="prob__answer">
     <summary class="btn btn--ghost">Show answer</summary>
-    <div class="exam exam--good"><p class="exam__label">Write this (earns the point)</p><p class="exam__line">${esc(item.examLine)}</p></div>
-    <div class="exam exam--bad"><p class="exam__label">Not this (arguments not labeled)</p><p class="exam__line">${esc(item.badLine)}</p></div>
+${answerHtml(item)}
   </details>
 </article>`;
     })
