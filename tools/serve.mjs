@@ -22,8 +22,10 @@ createServer(async (req, res) => {
     const body = await readFile(path);
     res.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" }).end(body);
   } catch {
-    try {
-      res.writeHead(404, { "content-type": TYPES[".html"] }).end(await readFile(join(dir, "404.html")));
-    } catch { res.writeHead(404).end("Not found"); }
+    // Read the 404 page before writing any header, so a missing 404.html
+    // still gets a plain 404 instead of crashing the server.
+    const page = await readFile(join(dir, "404.html")).catch(() => null);
+    if (page) res.writeHead(404, { "content-type": TYPES[".html"] }).end(page);
+    else res.writeHead(404, { "content-type": TYPES[".txt"] }).end("Not found");
   }
 }).listen(port, "127.0.0.1", () => console.log(`Serving ${dir} at http://localhost:${port}/`));

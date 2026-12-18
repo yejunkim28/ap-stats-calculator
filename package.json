@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build": "node build/build.mjs",
-    "serve": "node tools/serve.mjs dist"
+    "serve": "node tools/serve.mjs dist",
+    "sample": "node tools/sample.mjs && node tools/serve.mjs sample/dist 4174"
   }
 }
