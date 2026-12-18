@@ -9,6 +9,9 @@
   "unit": 2,
   "tps": "2E",
   "useItWhen": "You have a probability distribution table and need the mean (expected value) or standard deviation of X.",
+  "tasks": [
+    "I need summary statistics"
+  ],
   "problem": {
     "line": "X: 0, 1, 2, 3 · P(X): 0.1, 0.3, 0.4, 0.2 → μX, σX",
     "story": "X is the number of pets in a randomly chosen household: P(0) = 0.1, P(1) = 0.3, P(2) = 0.4, P(3) = 0.2. Find the mean and standard deviation of X."

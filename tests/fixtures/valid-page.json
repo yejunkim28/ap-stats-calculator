@@ -6,6 +6,7 @@
   "unit": 2,
   "tps": "2F",
   "useItWhen": "X is binomial and you need the probability of a range of values, like P(X ≤ 3), P(X ≥ 4) or P(2 ≤ X ≤ 5).",
+  "tasks": ["I need a probability"],
   "keyStrip": "menu → 6 → enter",
   "problem": {
     "line": "n = 20, p = 0.10, find P(X ≥ 4)",

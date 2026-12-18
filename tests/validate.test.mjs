@@ -134,3 +134,24 @@ test("answer 1.023 for computed 1.0234745 is a correct rounding → valid", () =
     "fixture-binomcdf: practice 1 answer 1.02 doesn't match computed 1.02347",
   ]);
 });
+
+test("page with no tasks → missing-field error", () => {
+  const p = valid();
+  delete p.tasks;
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), ["fixture-binomcdf: missing field tasks"]);
+});
+
+test("draft page also needs tasks", () => {
+  const p = draft();
+  p.tasks = [];
+  assert.deepEqual(validatePage(p, { screenCount: 0 }), ["fixture-draft: missing field tasks"]);
+});
+
+test("task that isn't a Find-by-task group → error", () => {
+  const p = valid();
+  p.tasks = ["I need a probabilty"];
+  assert.deepEqual(
+    validatePage(p, { screenCount: 4, taskGroups: ["I need a probability"] }),
+    ['fixture-binomcdf: task "I need a probabilty" is not a Find-by-task group'],
+  );
+});

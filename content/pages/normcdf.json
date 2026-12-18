@@ -9,6 +9,9 @@
   "unit": 2,
   "tps": "2G",
   "useItWhen": "X is normal with a known mean and SD and you need the proportion above, below or between values.",
+  "tasks": [
+    "I need a probability"
+  ],
   "problem": {
     "line": "μ = 100, σ = 15, find P(85 < X < 120)",
     "story": "Scores on a test are approximately normal with mean 100 and standard deviation 15. What proportion of scores are between 85 and 120?"

@@ -34,5 +34,13 @@
         "invnorm"
       ]
     }
+  ],
+  "taskGroups": [
+    "I need a probability",
+    "I need a value from a percentile",
+    "I need summary statistics",
+    "I need a graph",
+    "I need random numbers",
+    "Calculator setup"
   ]
 }

@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { renderPage, renderSitemap, renderHome } from "../build/render.js";
+import { renderPage, renderSitemap, renderHome, renderFindByTask } from "../build/render.js";
 
 const load = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
 const site = (extra = {}) => ({
@@ -14,6 +14,7 @@ const site = (extra = {}) => ({
     { n: 0, name: "Calculator basics", pages: [] },
     { n: 2, name: "Unit 2: Probability", pages: ["fixture-binomcdf", "fixture-draft"] },
   ],
+  taskGroups: ["I need a probability", "Calculator setup"],
   ...extra,
 });
 
@@ -149,4 +150,37 @@ test("minDecimalsFor: 3 for probabilities, 4 significant figures for larger valu
   assert.equal(minDecimalsFor(22), 0);
   assert.equal(minDecimalsFor(1250.5), 0);
   assert.equal(minDecimalsFor(-2.0537489), 3);
+});
+
+const second = () => ({ ...load("valid-page.json"), slug: "fixture-second", title: "Second page", tasks: ["Calculator setup"] });
+
+test("home links every published page in site.units order and no draft page", () => {
+  const s = site({ units: [
+    { n: 0, name: "Calculator basics", pages: ["fixture-second"] },
+    { n: 2, name: "Unit 2: Probability", pages: ["fixture-binomcdf", "fixture-draft"] },
+  ] });
+  const html = renderHome(s, [load("valid-page.json"), load("draft-page.json"), second()]);
+  const a = html.indexOf('href="./fixture-second/"');
+  const b = html.indexOf('href="./fixture-binomcdf/"');
+  assert.ok(a > -1 && b > -1 && a < b, "both published pages linked, in units order");
+  assert.ok(!html.includes("fixture-draft/"));
+});
+
+test("find page lists every published page under its groups, no drafts", () => {
+  const html = renderFindByTask(site(), [load("valid-page.json"), load("draft-page.json"), second()]);
+  const prob = html.indexOf("<h2>I need a probability</h2>");
+  const setup = html.indexOf("<h2>Calculator setup</h2>");
+  assert.ok(prob > -1 && setup > prob, "groups in taskGroups order");
+  // search after the first group heading: the sidebar also links every page
+  const p1 = html.indexOf('href="../fixture-binomcdf/"', prob);
+  const p2 = html.indexOf('href="../fixture-second/"', prob);
+  assert.ok(p1 > prob && p1 < setup, "binomCdf under I need a probability");
+  assert.ok(p2 > setup, "second page under Calculator setup");
+  assert.ok(!html.includes("fixture-draft/"));
+});
+
+test("find page with nothing published says coming soon", () => {
+  const html = renderFindByTask(site(), [load("draft-page.json")]);
+  assert.match(html, /Coming soon/);
+  assert.ok(!html.includes("<h2>I need a probability</h2>"));
 });

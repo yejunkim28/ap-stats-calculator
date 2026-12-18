@@ -9,6 +9,9 @@
   "unit": 1,
   "tps": "1D",
   "useItWhen": "You have a list of data and need its mean, standard deviation, median or quartiles.",
+  "tasks": [
+    "I need summary statistics"
+  ],
   "problem": {
     "line": "Data: 12, 15, 11, 18, 14 → x̄, sx, five-number summary",
     "story": "Five friends recorded the minutes they spent on homework: 12, 15, 11, 18 and 14. Find the mean, the standard deviation and the five-number summary."

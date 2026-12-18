@@ -9,6 +9,10 @@
   "unit": 2,
   "tps": "2B",
   "useItWhen": "You need to estimate a probability by simulating a chance process many times.",
+  "tasks": [
+    "I need random numbers",
+    "I need a probability"
+  ],
   "problem": {
     "line": "70% shooter, 10 shots: 1–7 = make, 8–10 = miss",
     "story": "A basketball player makes 70% of her free throws. Simulate one game of 10 shots: generate 10 random integers from 1 to 10, where 1–7 is a make and 8–10 is a miss, then count the makes."

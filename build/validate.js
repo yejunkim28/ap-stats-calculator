@@ -12,7 +12,7 @@ const FNS = {
 
 const STEP_FIELDS = new Set(["keyStrip", "steps"]);
 const FIELDS = [
-  "slug", "title", "searchTitle", "description", "unit", "useItWhen",
+  "slug", "title", "searchTitle", "description", "unit", "useItWhen", "tasks",
   "keyStrip", "problem", "steps", "doneText", "practice", "traps",
 ];
 const MAX_LINE = 80;
@@ -53,7 +53,7 @@ function approxNumber(line) {
   return all.length ? all[all.length - 1][1] : null;
 }
 
-export function validatePage(page, { screenCount }) {
+export function validatePage(page, { screenCount, taskGroups } = {}) {
   const slug = page?.slug || "(no slug)";
   const errors = [];
   const err = (m) => errors.push(`${slug}: ${m}`);
@@ -67,6 +67,11 @@ export function validatePage(page, { screenCount }) {
     for (const f of ["line", "story"]) if (isMissing(page.problem[f])) err(`missing field problem.${f}`);
   }
   if (!isMissing(page.unit) && ![0, 1, 2].includes(page.unit)) err(`unit must be 0, 1 or 2`);
+  if (Array.isArray(taskGroups) && Array.isArray(page.tasks)) {
+    for (const t of page.tasks) {
+      if (!taskGroups.includes(t)) err(`task "${t}" is not a Find-by-task group`);
+    }
+  }
 
   if (typeof page.useItWhen === "string" && /[.!?]\s+\S/.test(page.useItWhen.trim())) {
     err("useItWhen is more than one sentence");

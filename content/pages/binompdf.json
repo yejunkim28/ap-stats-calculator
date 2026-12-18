@@ -9,6 +9,9 @@
   "unit": 2,
   "tps": "2F",
   "useItWhen": "X is binomial and you need the probability of exactly one value, like P(X = 4).",
+  "tasks": [
+    "I need a probability"
+  ],
   "problem": {
     "line": "n = 10, p = 0.30, find P(X = 4)",
     "story": "30% of a school's students walk to school. Pick 10 students at random. What is the probability that exactly 4 of them walk? (X = number who walk)"

@@ -8,6 +8,9 @@
   "description": "Start fresh on the TI-Nspire CX II: open a new document, skip saving the old one, and add a Calculator page to type commands into.",
   "unit": 0,
   "useItWhen": "You're starting a problem and want a clean Calculator page to type commands into.",
+  "tasks": [
+    "Calculator setup"
+  ],
   "problem": {
     "line": "New document → Calculator page → 0.35 × 120",
     "story": "Your calculator still shows last week's work. Open a new document, add a Calculator page, and check that it works by finding 35% of 120."

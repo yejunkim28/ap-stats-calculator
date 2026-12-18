@@ -53,7 +53,7 @@ const entries = loadPages();
 const errors = [];
 for (const { file, page } of entries) {
   if (file !== `${page.slug}.json`) errors.push(`${file}: slug "${page.slug}" doesn't match the file name`);
-  errors.push(...validatePage(page, { screenCount: countScreens(page.slug) }));
+  errors.push(...validatePage(page, { screenCount: countScreens(page.slug), taskGroups: site.taskGroups }));
 }
 const pages = entries.map((e) => e.page);
 errors.push(...validateSite(site, pages));

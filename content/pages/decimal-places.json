@@ -8,6 +8,9 @@
   "description": "Set Display Digits on the TI-Nspire CX II so answers show a fixed number of decimal places, like 4.",
   "unit": 0,
   "useItWhen": "Your answers show too many or too few digits and you want a fixed number of decimal places.",
+  "tasks": [
+    "Calculator setup"
+  ],
   "problem": {
     "line": "Display Digits → Fix 4, then 2 ÷ 3",
     "story": "Your calculator shows 0.666666667 but you want 4 decimal places. Set Display Digits to Fix 4 and check it with 2 ÷ 3."

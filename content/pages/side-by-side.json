@@ -9,6 +9,9 @@
   "unit": 1,
   "tps": "1E",
   "useItWhen": "You need to compare a quantitative variable for two groups on the same scale.",
+  "tasks": [
+    "I need a graph"
+  ],
   "problem": {
     "line": "Left: 310, 290, 335, 300, 325 · Right: 280, 270, 300, 265, 290",
     "story": "A student measured their reaction time in milliseconds five times with each hand. Left: 310, 290, 335, 300, 325. Right: 280, 270, 300, 265, 290. Compare the hands with side-by-side boxplots."

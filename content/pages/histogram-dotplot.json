@@ -9,6 +9,9 @@
   "unit": 1,
   "tps": "1C",
   "useItWhen": "You need to see the shape of one quantitative variable or sketch its graph for a free-response answer.",
+  "tasks": [
+    "I need a graph"
+  ],
   "problem": {
     "line": "Data: 6, 7, 7, 8, 9 → dotplot, then histogram",
     "story": "Five students slept 6, 7, 7, 8 and 9 hours. Make a dotplot of the data, then change it to a histogram."

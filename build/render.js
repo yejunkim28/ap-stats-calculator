@@ -215,6 +215,11 @@ ${practiceHtml(page)}
   });
 }
 
+function card(p, root) {
+  const tag = p.tps ? ` <span class="tag">TPS ${esc(p.tps)}</span>` : "";
+  return `<li><a class="card" href="${root}${esc(p.slug)}/"><span class="card__title">${esc(p.title)}</span>${tag}<span class="card__use">${esc(p.useItWhen)}</span></a></li>`;
+}
+
 function unitLists(site, pages, root) {
   const bySlug = new Map(published(pages).map((p) => [p.slug, p]));
   return site.units
@@ -222,11 +227,7 @@ function unitLists(site, pages, root) {
       const items = u.pages.filter((s) => bySlug.has(s));
       const list = items.length
         ? `<ul class="cards">\n${items
-            .map((s) => {
-              const p = bySlug.get(s);
-              const tag = p.tps ? ` <span class="tag">TPS ${esc(p.tps)}</span>` : "";
-              return `<li><a class="card" href="${root}${esc(s)}/"><span class="card__title">${esc(p.title)}</span>${tag}<span class="card__use">${esc(p.useItWhen)}</span></a></li>`;
-            })
+            .map((s) => card(bySlug.get(s), root))
             .join("\n")}\n</ul>`
         : `<p class="muted">Coming soon.</p>`;
       return `<section class="unit"><h2>${esc(u.name)}</h2>\n${list}\n</section>`;
@@ -250,12 +251,23 @@ ${unitLists(site, pages, root)}`;
 
 export function renderFindByTask(site, pages) {
   const root = "../";
+  const pub = published(pages);
+  const groups = (site.taskGroups ?? [])
+    .map((g) => ({ g, items: pub.filter((p) => (p.tasks ?? []).includes(g)) }))
+    .filter((x) => x.items.length);
+  const list = groups.length
+    ? groups
+        .map(({ g, items }) => `<section class="unit"><h2>${esc(g)}</h2>\n<ul class="cards">\n${items
+          .map((p) => card(p, root))
+          .join("\n")}\n</ul>\n</section>`)
+        .join("\n")
+    : `<p class="muted">Coming soon. Pages appear here as they're finished.</p>`;
   const body = `<h1 class="title">Find by task</h1>
-<p class="lede">Every page, grouped by what you need.</p>
-${unitLists(site, pages, root)}`;
+<p class="lede">Not sure which page you need? Start from what you're trying to get.</p>
+${list}`;
   return shell(site, pages, {
     title: `Find by task · ${site.name}`,
-    description: "Find the TI-Nspire keystrokes you need for AP Statistics, grouped by task.",
+    description: "Find the TI-Nspire keystrokes you need for AP Statistics, grouped by task: probabilities, percentiles, summary statistics, graphs and random numbers.",
     path: "find/",
     root,
     body,

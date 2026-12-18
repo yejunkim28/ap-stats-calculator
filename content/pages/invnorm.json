@@ -9,6 +9,9 @@
   "unit": 2,
   "tps": "2G",
   "useItWhen": "X is normal and you know an area (a percentile) but need the value, the mean or the SD.",
+  "tasks": [
+    "I need a value from a percentile"
+  ],
   "problem": {
     "line": "μ = 100, σ = 15, find the 90th percentile",
     "story": "Test scores are approximately normal with mean 100 and standard deviation 15. What score is at the 90th percentile?"

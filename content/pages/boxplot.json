@@ -9,6 +9,10 @@
   "unit": 1,
   "tps": "1D",
   "useItWhen": "You need a boxplot of a data set or must decide whether a value is an outlier.",
+  "tasks": [
+    "I need a graph",
+    "I need summary statistics"
+  ],
   "problem": {
     "line": "Data: 6, 25, 3, 8, 5, 6 → boxplot; is 25 an outlier?",
     "story": "Six students counted the apps on their home screen: 6, 25, 3, 8, 5 and 6. Make a boxplot and decide whether 25 is an outlier."

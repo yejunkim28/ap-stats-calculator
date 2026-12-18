@@ -9,6 +9,9 @@
   "unit": 1,
   "tps": "1G, 1H",
   "useItWhen": "You need to choose a random sample or randomly assign subjects to treatments.",
+  "tasks": [
+    "I need random numbers"
+  ],
   "problem": {
     "line": "Students labeled 1–25 → choose 4 at random",
     "story": "Your class has 25 students. Label them 1 to 25 and use random integers to choose 4 for a survey, skipping any repeats."

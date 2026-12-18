@@ -7,6 +7,7 @@
   "unit": 2,
   "tps": "2G",
   "useItWhen": "You know the mean and SD of a normal distribution and need an area.",
+  "tasks": ["I need a probability"],
   "keyStrip": "",
   "problem": { "line": "μ = 100, σ = 15, find P(X > 110)", "story": "IQ scores are normal with mean 100 and SD 15." },
   "steps": [],
