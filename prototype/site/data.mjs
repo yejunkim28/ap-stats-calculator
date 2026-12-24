@@ -1,0 +1,418 @@
+// Every question page. **bold** marks the words that make a question different.
+// Steps are drafts until they have been tried on a real calculator: set CHECKED to true then.
+import { binomPdf, binomCdf, normCdf, invNorm } from "../../build/stats.js";
+
+export const CHECKED = false;
+
+const digits = (s) => [...String(s)].map((c) => ({ ".": "dot", "-": "neg" })[c] ?? c);
+const step = (say, why, keys, screen, more = {}) => ({ do: say, why, keys, screen, ...more });
+
+// ---- Screens to capture. Pages that share a step share its screenshot. ----
+export const SCREENS = {
+  home: "The home screen",
+  "add-page": "The list of page types after choosing New",
+  "calc-empty": "An empty Calculator page",
+  "calc-menu": "The menu on a Calculator page, just opened",
+  "calc-probability": "The Probability menu",
+  "calc-dist-binompdf": "The Distributions list, on Binomial Pdf",
+  "calc-dist-binomcdf": "The Distributions list, on Binomial Cdf",
+  "calc-dist-normcdf": "The Distributions list, on Normal Cdf",
+  "calc-dist-invnorm": "The Distributions list, on Inverse Normal",
+  "calc-random": "The Random menu, on Integer",
+  "binompdf-empty": "The Binomial Pdf box, before typing",
+  "binompdf-exactly": "The Binomial Pdf box with 20, 0.10 and 4 typed in",
+  "binomcdf-empty": "The Binomial Cdf box, before typing",
+  "binomcdf-at-least": "The Binomial Cdf box with 20, 0.10, 4 and 20 typed in",
+  "binomcdf-at-most": "The Binomial Cdf box with 20, 0.10, 0 and 4 typed in",
+  "binomcdf-between": "The Binomial Cdf box with 20, 0.10, 2 and 4 typed in",
+  "normcdf-empty": "The Normal Cdf box, before typing",
+  "normcdf-above": "The Normal Cdf box with 120, 1E99, 100 and 15 typed in",
+  "normcdf-below": "The Normal Cdf box with −1E99, 85, 100 and 15 typed in",
+  "normcdf-between": "The Normal Cdf box with 85, 120, 100 and 15 typed in",
+  "invnorm-empty": "The Inverse Normal box, before typing",
+  "invnorm-top": "The Inverse Normal box with 0.90, 100 and 15 typed in",
+  "list-empty": "An empty Lists & Spreadsheet page",
+  "list-hours": "The hours list with all five values typed in",
+  "sum-hours": "sum(hours) typed on a Calculator page, before pressing enter",
+  "list-minutes": "The minutes list with all five values typed in",
+  "stats-menu": "Lists & Spreadsheet menu: Statistics, then Stat Calculations",
+  "onevar-lists": "The box that asks for the number of lists",
+  "onevar-minutes": "The One-Variable Statistics box with minutes chosen",
+  "list-sleep": "The sleep list with all five values typed in",
+  "data-empty": "A new Data & Statistics page, before choosing a variable",
+  "dotplot-sleep": "The dotplot of sleep",
+  "plot-type": "The Plot Type menu",
+  "histogram-sleep": "The histogram of sleep",
+  "list-apps": "The apps list with all six values typed in",
+  "dotplot-apps": "The dotplot of apps",
+  "boxplot-apps": "The boxplot of apps, with the pointer on the box so Q1 and Q3 show",
+  "list-hands": "The left and right lists, both filled in",
+  "boxplot-left": "The boxplot of left",
+  "add-variable": "The Plot Properties menu, on Add X Variable",
+  "boxplot-hands": "Both boxplots on one scale",
+  "list-pets": "The pets and prob lists, both filled in",
+  "onevar-pets": "The One-Variable Statistics box with pets as the list and prob as the frequency",
+  "randint-class": "randInt(1,25) typed, before pressing enter",
+  "randint-shots": "randInt(1,10,10) typed, before pressing enter",
+  "settings": "The Document Settings box, on Display Digits",
+  "settings-fix4": "The Document Settings box with Fix 4 chosen",
+  "divide": "2.0÷3 typed on a Calculator page, before pressing enter",
+  "multiply": "0.35×120 typed on a Calculator page, before pressing enter",
+};
+
+// ---- Steps that many pages share ----
+const save = "If it asks whether to save, choose No, unless you still need the old work.";
+const menuTip = "Press esc to close the menu, then press menu to start again.";
+const typedTip = "If you typed a wrong number, press del to erase it. Press tab to move to the next line.";
+const filled = "When it’s all filled in, it looks like this.";
+
+const newDoc = step("Start a new document.", "On the home screen, 1 is New.", ["on", "1"], "add-page", { stuck: save });
+const calcPage = [newDoc, step("Add a Calculator page.", "It’s number 1 in the list.", ["1"], "calc-empty", { stuck: "If you’re not sure what page you’re on, go back to step 1 and start a new document." })];
+const listPage = [newDoc, step("Add a Lists & Spreadsheet page.", "It’s number 4 in the list.", ["4"], "list-empty")];
+
+const distribution = (name, id, not) => [
+  ...calcPage,
+  step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu", { stuck: "If the menu has no Probability in it, you’re not on a Calculator page. Go back to step 1." }),
+  step("Choose Probability.", "It’s in the list on your screen.", ["down", "enter"], "calc-probability", { stuck: menuTip }),
+  step("Choose Distributions.", "It’s in the list on your screen.", ["down", "enter"], `calc-dist-${id}`, { stuck: menuTip }),
+  step(`Choose ${name}.`, not.why, ["down", "enter"], `${id}-empty`, { stuck: not.stuck }),
+];
+const type = (say, why, value, screen, last) => step(say, why, [...digits(value), ...(last ? [] : ["tab"])], screen, { yours: digits(value), stuck: typedTip, ...(last ? {} : { note: filled }) });
+const enter = (why = "Your calculator shows the answer. Check it below.", stuck) => step("Press enter.", why, ["enter"], null, { stuck });
+
+const listStep = (names, screen) => step(`Type your data into ${names}.`, "Name the list in the top cell, then type one value in each row.", ["enter"], screen, { press: "Press <b>enter</b> after each value.", help: "enter-data", stuck: "The name goes in the very top cell, above row 1. If old numbers are in the column, delete them first." });
+const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty");
+const pickVariable = (name, screen, more = {}) => step(`Choose ${name} for the bottom axis.`, "Move the pointer to “Click to add variable” at the bottom.", ["click"], screen, { press: `Press <b>click</b>, then choose <b>${name}</b>.`, stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell.", ...more });
+
+// ---- Binomial: one situation, four questions ----
+const N = 20, P = 0.1;
+const cdf = (lo, hi) => binomCdf(N, P, lo, hi);
+const bulbs = "10% of the bulbs a factory makes are defective. Your problem will have different numbers, but the steps are the same.";
+const binomialUse = "Use this when there’s a fixed number of tries, each one is a yes or a no, the chance stays the same, and the tries don’t affect each other.";
+const said = {
+  "4-20": "That’s the chance of at least 4.", "5-20": "That’s the chance of more than 4.", "4-4": "That’s the chance of exactly 4.",
+  "0-4": "That’s the chance of at most 4.", "0-3": "That’s the chance of 3 or fewer.", "3-3": "That’s the chance of exactly 3.",
+  "2-3": "That leaves out 4.", "3-4": "That leaves out 2.",
+};
+const binomialCheck = (lo, hi, fix) => ({
+  answer: cdf(lo, hi), probability: true, fallback: fix.fallback,
+  mistakes: Object.entries(said).filter(([k]) => k !== `${lo}-${hi}` && (fix[k] || !["2-3", "3-4", "3-3"].includes(k)))
+    .map(([k, text]) => ({ value: cdf(...k.split("-").map(Number)), text: `${text} ${fix[k] ?? fix.bounds}` })),
+});
+const cdfNot = { why: "Not Binomial Pdf, which finds the chance of one exact number.", stuck: "If the box says Binomial Pdf, press esc and choose Binomial Cdf instead." };
+const binomial = (lo, hi, screen, lowWhy, highWhy) => [
+  ...distribution("Binomial Cdf", "binomcdf", cdfNot),
+  type("Type the number of tries. Here it’s 20.", "This is n, the size of your sample.", "20", screen),
+  type("Type the chance of success. Here it’s 0.10.", "Use a decimal, not 10.", "0.10", screen),
+  type(`Type your lower bound. Here it’s ${lo}.`, lowWhy, lo, screen),
+  type(`Type your upper bound. Here it’s ${hi}.`, highWhy, hi, screen, true),
+  enter(undefined, "If you see an error, go back and check your four numbers. The chance has to be a decimal, like 0.10."),
+];
+const strip = (lo, hi, max = 20, min = 0) => ({ strip: { lo, hi, min, max } });
+const wording = (first) => {
+  const rows = [["at least 4", "4 to 20"], ["more than 4", "5 to 20"], ["at most 4", "0 to 4"], ["fewer than 4", "0 to 3"]];
+  return [...rows.filter((r) => r[0] === first), ...rows.filter((r) => r[0] !== first)];
+};
+const LET_BULBS = "Let X = the number of defective bulbs in the sample.";
+const labels = "Keep the labels. Without them, you can lose credit.";
+
+// ---- Normal: one situation, four questions ----
+const scores = "Test scores are normal with a mean of 100 and a standard deviation of 15. Your problem will have different numbers, but the steps are the same.";
+const normalUse = "Use this when the problem says the values are normal, or approximately normal, and gives you the mean and the standard deviation.";
+const area = (lo, hi) => normCdf(lo, hi, 100, 15);
+const LOW = step("Type −1E99 as the lower bound.", "There’s no lowest score, so use a huge negative number.", ["neg", "1", "ee", "9", "9", "tab"], "normcdf-below", { press: "Press <b>(−)</b>, <b>1</b>, <b>EE</b>, <b>9</b>, <b>9</b>, then <b>tab</b>.", note: filled, stuck: "Use the (−) key next to enter, not the subtraction key." });
+const HIGH = step("Type 1E99 as the upper bound.", "There’s no highest score, so use a huge number.", ["1", "ee", "9", "9", "tab"], "normcdf-above", { press: "Press <b>1</b>, <b>EE</b>, <b>9</b>, <b>9</b>, then <b>tab</b>.", note: filled, stuck: "The EE key is with the letter keys, after Z." });
+const meanSd = (screen) => [
+  type("Type the mean. Here it’s 100.", "This is μ.", "100", screen),
+  type("Type the standard deviation. Here it’s 15.", "This is σ. If you’re given the variance, take its square root first.", "15", screen, true),
+];
+const normal = (...bounds) => [
+  ...distribution("Normal Cdf", "normcdf", { why: "Not Normal Pdf, which gives the height of the curve, not an area.", stuck: "If the box says Normal Pdf, press esc and choose Normal Cdf instead." }),
+  ...bounds, ...meanSd(bounds[0].screen),
+  enter(undefined, "If you get 0 or 1, check that the mean and SD aren’t still 0 and 1."),
+];
+const normalCheck = (answer, mistakes) => ({ answer, probability: true, mistakes, fallback: "Check your two bounds, then the mean (100) and the SD (15)." });
+const LET_SCORE = "Let X = the score of a randomly chosen student.";
+
+const oneVar = (screen, listName, freq) => [
+  step("Open One-Variable Statistics.", "Choose Statistics, then Stat Calculations, then One-Variable Statistics.", ["menu", "4", "1"], "stats-menu", { press: "Press <b>menu</b>, <b>4</b>, <b>1</b>, <b>1</b>.", stuck: "If Statistics isn’t number 4, you’re not on the spreadsheet page." }),
+  step("Keep the number of lists at 1.", freq ? "The probabilities don’t count as a second list." : "You have one list of data.", ["enter"], "onevar-lists"),
+  step(`Choose ${listName} as the X1 List.`, "Open the list of names and pick yours.", ["right", "click", "tab"], screen, { press: `Press <b>▶</b>, choose <b>${listName}</b>, then press <b>tab</b>.`, note: freq ? filled : undefined, stuck: "If you can’t find your list, type its name instead." }),
+  ...(freq ? [step(`Choose ${freq} as the Frequency List.`, "This tells the calculator how likely each value is.", ["right", "click"], screen, { press: `Press <b>▶</b>, then choose <b>${freq}</b>.`, stuck: "If you leave this at 1, every value counts equally and the answers are wrong." })] : []),
+  step("Press enter, then scroll down.", "The results appear in the next columns.", ["enter", "down"], null, { press: "Press <b>enter</b>, then <b>▼</b> to see the rest." }),
+];
+
+export const GROUPS = [
+  { name: "Counting successes", hint: "Defective bulbs, correct guesses, made free throws" },
+  { name: "Normal curves", hint: "Test scores, heights, battery life" },
+  { name: "A list of data", hint: "You have the actual numbers" },
+  { name: "Random variables and chance", hint: "Probability tables, random picks" },
+  { name: "Using the calculator", hint: "New to the TI-Nspire? Start here" },
+];
+
+export const QUESTIONS = [
+  {
+    slug: "exactly", topic: "binompdf", group: 0, unit: 2,
+    link: "What’s the chance that **exactly 4** out of 20 bulbs are defective?",
+    title: "What’s the chance that exactly 4 bulbs in a sample of 20 are defective?",
+    intro: [bulbs, binomialUse],
+    idea: { title: "Use binomPdf at 4", ...strip(4, 4), text: "binomPdf finds the chance of one exact number.", formula: true },
+    steps: [
+      ...distribution("Binomial Pdf", "binompdf", { why: "Not Binomial Cdf, which adds up a range of numbers.", stuck: "If the box says Binomial Cdf, press esc and choose Binomial Pdf instead." }),
+      type("Type the number of tries. Here it’s 20.", "This is n, the size of your sample.", "20", "binompdf-exactly"),
+      type("Type the chance of success. Here it’s 0.10.", "Use a decimal, not 10.", "0.10", "binompdf-exactly"),
+      type("Type the number you want. Here it’s 4.", "This line is called X Value.", "4", "binompdf-exactly", true),
+      enter(undefined, "If you see a long list of numbers, the X Value line was empty. Go back and type 4."),
+    ],
+    check: binomialCheck(4, 4, { bounds: "Choose Binomial Pdf and type 4 as the X Value.", fallback: "Compare your three numbers with these: 20, 0.10 and 4." }),
+    write: { let: LET_BULBS, line: ["P(X = 4) =", "binomPdf(n = 20,", "p = 0.10,", "x = 4)", "≈ your answer"], note: labels },
+  },
+  {
+    slug: "at-least", topic: "binomcdf", group: 0, unit: 2,
+    link: "What’s the chance that **at least 4** out of 20 bulbs are defective?",
+    title: "What’s the chance that at least 4 bulbs in a sample of 20 are defective?",
+    intro: [bulbs, binomialUse],
+    idea: { title: "Use binomCdf from 4 to 20", ...strip(4, 20), text: "binomCdf adds the chances of 4, 5, 6 and so on, up to 20.", table: wording("at least 4") },
+    steps: binomial(4, 20, "binomcdf-at-least", "“At least 4” includes 4, so start at 4.", "All 20 bulbs could be defective, so go up to 20."),
+    check: binomialCheck(4, 20, {
+      "5-20": "“At least 4” includes 4, so the lower bound is 4, not 5.", "4-4": "Choose Binomial Cdf, not Binomial Pdf.",
+      bounds: "The lower bound is 4 and the upper bound is 20.", fallback: "Compare your four numbers with these: 20, 0.10, 4 and 20.",
+    }),
+    write: { let: LET_BULBS, line: ["P(X ≥ 4) =", "binomCdf(n = 20,", "p = 0.10,", "lower = 4,", "upper = 20)", "≈ your answer"], note: labels },
+  },
+  {
+    slug: "at-most", topic: "binomcdf", group: 0, unit: 2,
+    link: "What’s the chance that **at most 4** out of 20 bulbs are defective?",
+    title: "What’s the chance that at most 4 bulbs in a sample of 20 are defective?",
+    intro: [bulbs, binomialUse],
+    idea: { title: "Use binomCdf from 0 to 4", ...strip(0, 4), text: "binomCdf adds the chances of 0, 1, 2, 3 and 4.", table: wording("at most 4") },
+    steps: binomial(0, 4, "binomcdf-at-most", "There could be no defective bulbs, so start at 0, not 1.", "“At most 4” includes 4, so stop at 4."),
+    check: binomialCheck(0, 4, {
+      "0-3": "“At most 4” includes 4, so the upper bound is 4, not 3.", "4-4": "Choose Binomial Cdf, not Binomial Pdf.",
+      bounds: "The lower bound is 0 and the upper bound is 4.", fallback: "Compare your four numbers with these: 20, 0.10, 0 and 4.",
+    }),
+    write: { let: LET_BULBS, line: ["P(X ≤ 4) =", "binomCdf(n = 20,", "p = 0.10,", "lower = 0,", "upper = 4)", "≈ your answer"], note: labels },
+  },
+  {
+    slug: "between", topic: "binomcdf", group: 0, unit: 2,
+    link: "What’s the chance that **between 2 and 4** out of 20 bulbs are defective?",
+    title: "What’s the chance that between 2 and 4 bulbs in a sample of 20 are defective?",
+    intro: [bulbs + " Here, 2 and 4 both count.", binomialUse],
+    idea: { title: "Use binomCdf from 2 to 4", ...strip(2, 4), text: "binomCdf adds the chances of 2, 3 and 4.", table: [["from 2 to 4", "2 to 4"], ["more than 2, at most 4", "3 to 4"], ["at least 2, fewer than 4", "2 to 3"]] },
+    steps: binomial(2, 4, "binomcdf-between", "2 counts, so start at 2.", "4 counts too, so stop at 4."),
+    check: binomialCheck(2, 4, {
+      "2-3": "4 counts too, so the upper bound is 4.", "3-4": "2 counts too, so the lower bound is 2.", "3-3": "2 and 4 count too, so go from 2 to 4.",
+      bounds: "The lower bound is 2 and the upper bound is 4.", fallback: "Compare your four numbers with these: 20, 0.10, 2 and 4.",
+    }),
+    write: { let: LET_BULBS, line: ["P(2 ≤ X ≤ 4) =", "binomCdf(n = 20,", "p = 0.10,", "lower = 2,", "upper = 4)", "≈ your answer"], note: labels },
+  },
+  {
+    slug: "normal-above", topic: "normcdf", group: 1, unit: 2,
+    link: "What proportion of scores is **above 120**?",
+    title: "What proportion of scores is above 120?",
+    intro: [scores, normalUse],
+    idea: { title: "Use normCdf from 120 up", bell: { lo: 120, marks: [100, 120] }, text: "normCdf finds the shaded area. There’s no highest score, so the upper bound is a huge number, 1E99." },
+    steps: normal(type("Type your lower bound. Here it’s 120.", "The shading starts at 120.", "120", "normcdf-above"), HIGH),
+    check: normalCheck(area(120, 1e99), [{ value: area(-1e99, 120), text: "That’s the proportion below 120. Make 120 the lower bound and 1E99 the upper bound." }]),
+    write: { let: LET_SCORE, line: ["P(X > 120) =", "normCdf(lower = 120,", "upper = ∞,", "μ = 100,", "σ = 15)", "≈ your answer"], note: "Write ∞, not 1E99. If you can’t type a symbol, use the word: infinity, mean, SD." },
+  },
+  {
+    slug: "normal-below", topic: "normcdf", group: 1, unit: 2,
+    link: "What proportion of scores is **below 85**?",
+    title: "What proportion of scores is below 85?",
+    intro: [scores, normalUse],
+    idea: { title: "Use normCdf up to 85", bell: { hi: 85, marks: [85, 100] }, text: "normCdf finds the shaded area. There’s no lowest score, so the lower bound is a huge negative number, −1E99." },
+    steps: normal(LOW, type("Type your upper bound. Here it’s 85.", "The shading stops at 85.", "85", "normcdf-below")),
+    check: normalCheck(area(-1e99, 85), [{ value: area(85, 1e99), text: "That’s the proportion above 85. Make −1E99 the lower bound and 85 the upper bound." }]),
+    write: { let: LET_SCORE, line: ["P(X < 85) =", "normCdf(lower = −∞,", "upper = 85,", "μ = 100,", "σ = 15)", "≈ your answer"], note: "Write −∞, not −1E99. If you can’t type a symbol, use the word: infinity, mean, SD." },
+  },
+  {
+    slug: "normal-between", topic: "normcdf", group: 1, unit: 2,
+    link: "What proportion of scores is **between 85 and 120**?",
+    title: "What proportion of scores is between 85 and 120?",
+    intro: [scores, normalUse],
+    idea: { title: "Use normCdf from 85 to 120", bell: { lo: 85, hi: 120, marks: [85, 100, 120] }, text: "normCdf finds the shaded area between the two scores." },
+    steps: normal(type("Type your lower bound. Here it’s 85.", "This is the smaller score.", "85", "normcdf-between"), type("Type your upper bound. Here it’s 120.", "This is the larger score.", "120", "normcdf-between")),
+    check: normalCheck(area(85, 120), [
+      { value: area(-1e99, 120), text: "That’s everything below 120. The lower bound should be 85." },
+      { value: area(85, 1e99), text: "That’s everything above 85. The upper bound should be 120." },
+      { value: -area(85, 120), text: "Your bounds are the wrong way around. The smaller score goes first." },
+    ]),
+    write: { let: LET_SCORE, line: ["P(85 < X < 120) =", "normCdf(lower = 85,", "upper = 120,", "μ = 100,", "σ = 15)", "≈ your answer"], note: labels },
+  },
+  {
+    slug: "normal-cutoff", topic: "invnorm", group: 1, unit: 2,
+    link: "What score cuts off the **top 10%**?",
+    title: "What score cuts off the top 10%?",
+    intro: [scores, "Use this when you know a percent or a percentile and need the value. If you have the value and need the percent, use one of the other normal pages."],
+    idea: { title: "Use invNorm with area 0.90", bell: { hi: invNorm(0.9, 100, 15), marks: [100], question: true }, text: "invNorm always wants the area to the left. If 10% is above, 90% is below, so type 0.90.", table: [["top 10%", "0.90"], ["bottom 10%", "0.10"], ["75th percentile", "0.75"]] },
+    steps: [
+      ...distribution("Inverse Normal", "invnorm", { why: "It goes from an area back to a value.", stuck: "If the box asks for two bounds, you chose Normal Cdf. Press esc and try again." }),
+      type("Type the area to the left. Here it’s 0.90.", "The top 10% leaves 90% below it.", "0.90", "invnorm-top"),
+      ...meanSd("invnorm-top"),
+      enter(undefined, "If you get a small number like 1.28, the mean and SD are still 0 and 1."),
+    ],
+    check: {
+      answer: invNorm(0.9, 100, 15), fallback: "Compare your three numbers with these: 0.90, 100 and 15.",
+      mistakes: [
+        { value: invNorm(0.1, 100, 15), text: "That’s the bottom 10%. The area to the left is 0.90, not 0.10." },
+        { value: invNorm(0.9, 0, 1), text: "That’s a z-score. Type 100 for the mean and 15 for the SD." },
+      ],
+    },
+    write: { let: "Let x = the score that cuts off the top 10%.", line: ["x =", "invNorm(area = 0.90,", "μ = 100,", "σ = 15)", "≈ your answer"], note: labels },
+  },
+  {
+    slug: "mean-sd", topic: "one-var-stats", group: 2, unit: 1,
+    link: "What are the **mean, SD and quartiles**?",
+    title: "What are the mean, standard deviation and quartiles?",
+    intro: ["Five friends wrote down their homework minutes: 12, 15, 11, 18 and 14. Your data will be different, but the steps are the same."],
+    idea: { title: "Use One-Variable Statistics", text: "It works out everything at once. Copy only what the question asks for.", table: [["mean", "x̄"], ["standard deviation", "sx"], ["how many values", "n"], ["quartiles", "Q₁X and Q₃X"], ["median", "MedianX"]], after: "Use sx, not σx, when your data is a sample. It almost always is." },
+    steps: [...listPage, listStep("a list named minutes", "list-minutes"), ...oneVar("onevar-minutes", "minutes")],
+    check: {
+      answer: Math.sqrt(7.5), label: "What is the standard deviation, sx?", fallback: "Check that n is 5. If it isn’t, a value is missing or there’s an extra one.",
+      mistakes: [{ value: Math.sqrt(6), text: "That’s σx. Your data is a sample, so use sx." }, { value: 14, text: "That’s the mean. Scroll down to sx." }, { value: 7.5, text: "That’s the variance. The standard deviation is its square root." }],
+    },
+    write: { line: ["Mean homework time: x̄ = your answer minutes", "Standard deviation: sx ≈ your answer minutes"], stack: true, note: "Say what you measured, and include the units." },
+  },
+  {
+    slug: "histogram", topic: "histogram-dotplot", group: 2, unit: 1,
+    link: "How do I make a **histogram or dotplot**?",
+    title: "How do I make a histogram or dotplot?",
+    intro: ["Five students slept 6, 7, 7, 8 and 9 hours. Your data will be different, but the steps are the same."],
+    idea: { title: "Make the dotplot first", text: "The calculator always starts with a dotplot. If that’s what you need, stop at step 5. For a histogram, change the plot type.", table: [["dotplot", "shows every value"], ["histogram", "groups values into bars"]], after: "If the question gives a bar width, use it. A different width can change the shape." },
+    steps: [
+      ...listPage, listStep("a list named sleep", "list-sleep"), graphPage, pickVariable("sleep", "dotplot-sleep"),
+      step("Open Plot Type.", "It’s number 1 in the menu.", ["menu", "1"], "plot-type", { stuck: "If you don’t see Plot Type, click on the graph first." }),
+      step("Choose Histogram.", "It’s number 3 in the list.", ["3"], "histogram-sleep"),
+      step("Set the bar width, if you need to.", "Choose Plot Properties, then Histogram Properties, then Bin Settings.", ["menu", "2"], "histogram-sleep", { press: "Press <b>menu</b>, <b>2</b>, then choose <b>Histogram Properties</b>.", stuck: "Skip this if the question doesn’t give a width." }),
+    ],
+    check: { answer: 2, label: "In the dotplot, how many dots are in the tallest stack?", fallback: "Look back at step 5 and count the dots in the tallest stack.", mistakes: [{ value: 7, text: "That’s where the tallest stack is. Count how many dots are in it." }] },
+    write: { line: ["Label the bottom axis: Hours of sleep", "Label the side axis: Number of students", "Show the numbers along both axes"], stack: true, note: "Your calculator doesn’t label the graph for you. A graph with no labels or scale loses credit." },
+  },
+  {
+    slug: "boxplot", topic: "boxplot", group: 2, unit: 1,
+    link: "How do I make a **boxplot** and check for **outliers**?",
+    title: "How do I make a boxplot and check for outliers?",
+    intro: ["Six students counted the apps on their home screen: 6, 25, 3, 8, 5 and 6. Is 25 an outlier? Your data will be different, but the steps are the same."],
+    idea: { title: "Find the fences yourself", box: true, text: "A value is an outlier if it’s past a fence. IQR means Q3 − Q1.", table: [["lower fence", "Q1 − 1.5 × IQR"], ["upper fence", "Q3 + 1.5 × IQR"]] },
+    steps: [
+      ...listPage, listStep("a list named apps", "list-apps"), graphPage, pickVariable("apps", "dotplot-apps"),
+      step("Open Plot Type.", "It’s number 1 in the menu.", ["menu", "1"], "plot-type", { stuck: "If you don’t see Plot Type, click on the graph first." }),
+      step("Choose Box Plot.", "It’s number 2 in the list.", ["2"], "boxplot-apps"),
+      step("Read Q1 and Q3.", "Move the pointer over the box and the numbers appear. Use them to find the fences.", ["left", "right"], "boxplot-apps", { press: "Use the touchpad to move the pointer over the box." }),
+    ],
+    check: {
+      answer: 12.5, label: "What is the upper fence, Q3 + 1.5 × IQR?", fallback: "Subtract to get the IQR, multiply it by 1.5, then add Q3.",
+      mistakes: [{ value: 3, text: "That’s the IQR. Multiply it by 1.5, then add Q3." }, { value: 4.5, text: "That’s 1.5 × IQR. Now add Q3." }, { value: 0.5, text: "That’s the lower fence. For the upper one, add to Q3." }, { value: 9.5, text: "That adds to Q1. Add to Q3 instead." }, { value: 10.5, text: "That adds to the median. Add to Q3 instead." }],
+    },
+    write: { line: ["IQR = Q3 − Q1 = your numbers", "Upper fence = Q3 + 1.5 × IQR = your answer", "25 is greater than the fence, so 25 is an outlier."], stack: true, note: "Show the fence calculation. A dot on the graph isn’t enough for credit." },
+  },
+  {
+    slug: "compare-groups", topic: "side-by-side", group: 2, unit: 1,
+    link: "How do I **compare two groups**?",
+    title: "How do I compare two groups with boxplots?",
+    intro: ["A student timed their reactions in milliseconds, five times with each hand. Left: 310, 290, 335, 300, 325. Right: 280, 270, 300, 265, 290. Your data will be different, but the steps are the same."],
+    idea: { title: "Put both boxplots on one scale", text: "Then compare four things, using words like “greater than”.", table: [["center", "the medians"], ["spread", "the IQRs or ranges"], ["shape", "skewed or symmetric"], ["outliers", "which group has any"]] },
+    steps: [
+      ...listPage, listStep("two lists named left and right", "list-hands"), graphPage, pickVariable("left", "boxplot-left", { note: "It looks like this after step 6." }),
+      step("Change it to a box plot.", "Choose Plot Type, then Box Plot.", ["menu", "1", "2"], "boxplot-left", { stuck: "If you don’t see Plot Type, click on the graph first." }),
+      step("Add the second group.", "Choose Plot Properties, then Add X Variable.", ["menu", "2"], "add-variable", { press: "Press <b>menu</b>, <b>2</b>, then choose <b>Add X Variable</b>." }),
+      step("Choose right.", "Both boxplots now share one scale.", ["down", "enter"], "boxplot-hands"),
+      step("Read the medians and quartiles.", "Move the pointer over each box and the numbers appear.", ["left", "right"], "boxplot-hands", { press: "Use the touchpad to move the pointer over each box." }),
+    ],
+    check: { answer: 30, label: "How much greater is the left hand’s median, in milliseconds?", fallback: "Read the median of each box, then subtract.", mistakes: [{ value: 31, text: "That’s the difference between the means. Use the medians, the lines inside the boxes." }] },
+    write: { line: ["The left hand’s median reaction time (your number ms) is greater than the right hand’s (your number ms)."], stack: true, note: "Compare in one sentence, with numbers and what they measure. Do the same for spread, shape and outliers." },
+  },
+  {
+    slug: "probability-table", topic: "discrete-rv", group: 3, unit: 2,
+    link: "What are the mean and SD of a **probability table**?",
+    title: "What are the mean and standard deviation of a probability table?",
+    intro: ["X is the number of pets in a randomly chosen household. The table gives the chance of 0, 1, 2 or 3 pets. Your table will be different, but the steps are the same."],
+    idea: { title: "Multiply each value by its chance, then add", dist: { x: [0, 1, 2, 3], p: ["0.1", "0.3", "0.4", "0.2"] }, text: "That gives the mean. The calculator does it if you put the chances in the Frequency List.", table: [["mean", "x̄ on the calculator, μ in your answer"], ["standard deviation", "σx"]], after: "Use σx, not sx. This table is the whole distribution, not a sample." },
+    steps: [...listPage, listStep("two lists named pets and prob", "list-pets"), ...oneVar("onevar-pets", "pets", "prob")],
+    check: {
+      answer: 0.9, label: "What is the standard deviation, σx?", fallback: "Check that prob is the Frequency List and that the chances add to 1.",
+      mistakes: [{ value: 0.81, text: "That’s the variance. The standard deviation is its square root." }, { value: 1.7, text: "That’s the mean. Scroll down to σx." }, { value: 1.5, text: "That’s the mean with every value counted equally. Set the Frequency List to prob." }, { value: Math.sqrt(1.25), text: "Every value was counted equally. Set the Frequency List to prob." }, { value: Math.sqrt(5 / 3), text: "That’s sx, with every value counted equally. Set the Frequency List to prob, then use σx." }],
+    },
+    write: { line: ["μ = 0(0.1) + 1(0.3) + 2(0.4) + 3(0.2) = your answer pets", "σ = √[(0 − μ)²(0.1) + (1 − μ)²(0.3) + (2 − μ)²(0.4) + (3 − μ)²(0.2)] ≈ your answer pets"], stack: true, note: "Show the calculation with your numbers. The answer alone can lose credit." },
+  },
+  {
+    slug: "random-sample", topic: "random-numbers", group: 3, unit: 1,
+    link: "How do I pick a **random sample** or random groups?",
+    title: "How do I pick a random sample or random groups?",
+    intro: ["Your class has 25 students and you need 4 at random. Your numbers will be different, but the steps are the same."],
+    idea: { title: "Label everyone, then use randInt", ...strip(1, 25, 25, 1), text: "Give each student a number from 1 to 25. randInt picks one of those numbers at random.", after: "The same number can come up twice. When you’re choosing people, skip repeats." },
+    steps: [
+      ...calcPage,
+      step("Open the Random menu.", "Choose Probability, then Random.", ["menu", "down", "enter"], "calc-random", { press: "Press <b>menu</b>, choose <b>Probability</b>, then <b>Random</b>.", stuck: menuTip }),
+      step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-class", { note: "It looks like this after step 5." }),
+      step("Type 1, a comma, then 25.", "These are your first and last labels.", ["1", "comma", "2", "5"], "randint-class", { press: "Press <b>1</b>, the <b>comma</b> key, then <b>25</b>. Put your own last number in place of 25.", yours: ["2", "5"], stuck: "The comma key is with the letter keys, at the bottom left." }),
+      step("Press enter to get one number.", "Keep pressing enter for more. Skip repeats, and stop when you have 4 different numbers.", ["enter"], null, { stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
+    ],
+    result: { title: "Your numbers will be different", text: ["Everyone gets different random numbers, so there’s no answer to check. You’re done when you have 4 different labels from 1 to 25.", "For two groups, keep going until the first group is full. Everyone left goes in the second group."] },
+    write: { line: ["Label the students 1 to 25.", "Use randInt(lower = 1, upper = 25) to pick labels. Skip repeats.", "Stop at 4 different labels. Survey those 4 students."], stack: true, note: "Describe the whole process. The command alone isn’t enough." },
+  },
+  {
+    slug: "simulation", topic: "simulation", group: 3, unit: 2,
+    link: "How do I estimate a chance with a **simulation**?",
+    title: "How do I estimate a chance with a simulation?",
+    intro: ["A player makes 70% of her free throws. You want to simulate a game of 10 shots. Your numbers will be different, but the steps are the same."],
+    idea: { title: "Let 1 to 7 mean a make", ...strip(1, 7, 10, 1), text: "7 of the 10 numbers are makes, which matches 70%. 8, 9 and 10 are misses.", after: "One trial is a whole game of 10 shots, not one shot." },
+    steps: [
+      ...calcPage,
+      step("Open the Random menu.", "Choose Probability, then Random.", ["menu", "down", "enter"], "calc-random", { press: "Press <b>menu</b>, choose <b>Probability</b>, then <b>Random</b>.", stuck: menuTip }),
+      step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-shots", { note: "It looks like this after step 5." }),
+      step("Type 1, 10 and 10, with commas.", "Numbers from 1 to 10, and 10 of them for 10 shots.", ["1", "0", "comma"], "randint-shots", { press: "Press <b>1</b>, <b>comma</b>, <b>10</b>, <b>comma</b>, <b>10</b>. The last number is how many you want.", stuck: "The comma key is with the letter keys, at the bottom left." }),
+      step("Press enter to play one game.", "Count the numbers from 1 to 7. Those are the makes. Press enter again for another game.", ["enter"], null, { stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
+    ],
+    result: { title: "Your numbers will be different", text: ["Write down the makes in each game. After many games, count how many had the result you want, then divide by the number of games.", "More games give a better estimate."] },
+    write: { line: ["Let 1 to 7 = make and 8 to 10 = miss.", "One trial: randInt(lower = 1, upper = 10, n = 10). Count the makes.", "Repeat many times. Estimate = games with your result ÷ total games."], stack: true, note: "Say what the numbers stand for before you give the command." },
+  },
+  {
+    slug: "new-document", topic: "new-document", group: 4, unit: 0,
+    link: "How do I open a **new document**?",
+    title: "How do I open a new document?",
+    intro: ["Start here for almost every problem. You’ll open an empty page and use it to find 35% of 120."],
+    idea: { title: "Keys that are easy to mix up", text: "These two look alike but do different jobs.", table: [["negative number", "(−), next to enter"], ["subtract", "−, on the right side"], ["power", "^, then the number"]] },
+    steps: [
+      ...calcPage,
+      step("Type 0.35 × 120.", "35% as a decimal is 0.35.", ["0", "dot", "3", "5", "times", "1", "2"], "multiply", { press: "Press <b>0.35</b>, <b>×</b>, <b>120</b>." }),
+      enter(),
+    ],
+    check: { answer: 42, fallback: "Check that you typed 0.35, not 35 or 3.5.", mistakes: [{ value: 4200, text: "35% is 0.35 as a decimal, not 35." }, { value: 420, text: "35% is 0.35 as a decimal, not 3.5." }] },
+  },
+  {
+    slug: "enter-data", topic: "enter-data", group: 4, unit: 0,
+    link: "How do I **enter data**?",
+    title: "How do I enter data?",
+    intro: ["Five students slept 3, 7, 4, 6 and 5 hours before a test. You’ll put the numbers in a list named hours, then check your typing."],
+    idea: { title: "One list for each variable", text: "Each column is a list. Give it a short name with no spaces, so you can find it later.", after: "Old numbers left in a column get counted too. Start a new document if you’re not sure." },
+    steps: [
+      ...listPage,
+      step("Move to the top of column A.", "Go up until the cell beside the letter A is selected.", ["up"], "list-empty", { press: "Press <b>▲</b> until you reach the top." }),
+      step("Type the name hours.", "Use the letter keys.", ["h", "o", "u", "r", "s", "enter"], "list-hours", { press: "Type <b>hours</b>, then press <b>enter</b>.", note: "It looks like this after step 5.", stuck: "If you see an error, the name may have a space in it, or you typed it one row too low." }),
+      step("Type your numbers, starting in row 1.", "One number in each row.", ["3", "7", "4", "6", "5", "enter"], "list-hours", { press: "Press <b>enter</b> after each number.", yours: ["3", "7", "4", "6", "5"], stuck: "The gray row under the name is for formulas. Your first number goes in row 1, below it." }),
+      step("Add a Calculator page.", "You’ll use it to check your typing.", ["ctrl", "doc", "1"], "calc-empty"),
+      step("Type sum(hours).", "This adds up your list.", ["s", "u", "m", "lparen", "h", "o", "r", "rparen"], "sum-hours", { press: "Type <b>sum(hours)</b>." }),
+      enter("If the sum is right, your numbers are too. Check it below."),
+    ],
+    check: { answer: 25, label: "What is sum(hours)?", fallback: "Go back to the spreadsheet page and compare each row with 3, 7, 4, 6 and 5.", mistakes: [] },
+  },
+  {
+    slug: "decimal-places", topic: "decimal-places", group: 4, unit: 0,
+    link: "How do I change the **decimal places**?",
+    title: "How do I change the decimal places?",
+    intro: ["You want every answer to show 4 decimal places. You’ll change the setting, then test it with 2.0 ÷ 3."],
+    idea: { title: "Set Display Digits to Fix 4", text: "“Fix 4” always shows 4 decimal places. “Float” shows as many as fit.", after: "This only changes what you see. The calculator still uses the full number, so round just once, at the end." },
+    steps: [
+      step("Open Settings.", "On the home screen, 5 is Settings.", ["on", "5"], "home"),
+      step("Choose Document Settings.", "It’s in the list on your screen.", ["down", "enter"], "settings"),
+      step("Change Display Digits to Fix 4.", "It’s the first line in the box.", ["right", "down", "enter"], "settings-fix4", { press: "Press <b>▶</b>, move down to <b>Fix 4</b>, then press <b>enter</b>.", stuck: "“Float 4” is different: it shows 4 digits in total, not 4 decimal places." }),
+      step("Go to OK and press enter.", "Keep pressing tab until OK is selected.", ["tab", "enter"], "settings-fix4", { press: "Press <b>tab</b> until you reach OK, then <b>enter</b>." }),
+      ...calcPage.map((s) => ({ ...s })),
+      step("Type 2.0 ÷ 3.", "The decimal point tells it you want a decimal, not a fraction.", ["2", "dot", "0", "divide", "3"], "divide", { press: "Press <b>2.0</b>, <b>÷</b>, <b>3</b>.", stuck: "If you get 2/3, press ctrl, then enter, to see a decimal." }),
+      enter(),
+    ],
+    check: { answer: 0.6667, exact: 4, fallback: "Check that you chose Fix 4, then type 2.0 ÷ 3 again.", mistakes: [] },
+  },
+];
