@@ -27,7 +27,7 @@
 |---|---|---|---|
 | 1 | Losing credit for unlabeled calculator work | Very strong: College Board, 2023–2026 | Put the exam line on every task page, and don't hide it |
 | 2 | Not knowing where to start | Strong: 6 students, 2017–2026 | A "Start here" path |
-| 3 | The teacher or materials use a TI-84 | Strong, but may not apply if the whole class has TI-Nspires | Let search understand TI-84 names |
+| 3 | The teacher or materials use a TI-84 | Strong, but may not apply if the whole class has TI-Nspires | Add a search box that understands TI-84 names (the site has none yet) |
 | 4 | pdf or cdf? Which bounds for "at least"? | Strong on the idea, thin on the TI-Nspire | Name tasks by the question: "At least k successes" |
 | 5 | Too many menus and presses | Medium: some teachers prefer the TI-Nspire for statistics | Show the whole key sequence on one line |
 | 6 | Answers show as fractions, not decimals | Medium: common, but rarely about statistics | Keep the decimals page in "Start here" |
@@ -68,7 +68,7 @@ Guided key pressing isn't new: Carey Math Lab does it for AP Precalculus. I foun
 
 These are recommendations, not findings.
 
-1. **Lead with finding a task.** A search box and "What do you need to do?" come before any explanation of the site.
+1. **Lead with finding a task.** A search box (new) and "What do you need to do?" come before any explanation of the site.
 2. **Then the units**, in course order, for students following along in class.
 3. **Then "Start here"**, for students new to the calculator.
 4. **Say plainly who it's for:** AP Statistics, TI-Nspire CX II, the 2026–27 course.
@@ -119,6 +119,6 @@ Not made yet.
 
 - [Pain points](notes/pain-points.md): quotes, dates and links
 - [Existing guides](notes/competitors.md): what each covers, and how 13 of them are organized
-- [Keywords](notes/keywords.md): search volumes, and words the search box should understand
+- [Keywords](notes/keywords.md): search volumes, and words a search box should understand
 - [2027 exam](notes/exam-2027.md): rules, scoring, removed topics
 - [Class handouts](notes/class-materials.md): the two PDFs compared with the site

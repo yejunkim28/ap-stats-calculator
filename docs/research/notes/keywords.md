@@ -4,7 +4,7 @@ Checked 24 December 2026. US, English, unless noted.
 
 **How to read the numbers.** Volumes are Google Ads averages per month (via DataForSEO). Google rounds them into buckets and often merges close variants, so treat them as sizes, not counts. "–" means Google reports too little data. General phrases (such as "desmos histogram") include people who aren't in AP Statistics.
 
-**Why this matters if the link comes from a teacher.** Ranking on Google isn't the goal. The keywords are still useful for three things: page titles, the words the site's search box should understand, and which tasks to build first.
+**Why this matters if the link comes from a teacher.** Ranking on Google isn't the goal. The keywords are still useful for three things: page titles, the words a search box on the site would need to understand, and which tasks to build first.
 
 ## What students type, by task
 
@@ -52,7 +52,9 @@ Two patterns stand out:
 1. **Students use TI-84 names everywhere.** They ask how to do "normalcdf" and "binomcdf" on Desmos, which calls them `normaldist` and `binomialdist`. TI-Nspire calls the first one `normCdf`.
 2. **They ask "which one?" as often as "which keys?"** Sx or σx, pdf or cdf, normalcdf or invNorm, "at least" or "at most".
 
-## Words the site's search box should understand
+## Words a search box should understand
+
+The site has no search box yet. If one is added, it should handle these.
 
 | Student types | Send them to |
 |---|---|
@@ -64,8 +66,6 @@ Two patterns stand out:
 | parallel box plot, double box plot, compare box plots | Side-by-side boxplots |
 | fraction to decimal, float, decimals, rounding | Decimals |
 | randint, random number, seed, simple random sample | Random numbers |
-
-I didn't test the search box against this list.
 
 ## When they search
 
