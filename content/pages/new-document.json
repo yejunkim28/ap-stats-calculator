@@ -1,6 +1,6 @@
 {
   "slug": "new-document",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Open a new document and add a Calculator page",

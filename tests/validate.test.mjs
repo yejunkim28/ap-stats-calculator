@@ -155,3 +155,20 @@ test("task that isn't a Find-by-task group → error", () => {
     ['fixture-binomcdf: task "I need a probabilty" is not a Find-by-task group'],
   );
 });
+
+const practiceOnly = () => ({ ...draft(), draft: undefined, practiceOnly: true });
+
+test("practice-only page needs no steps, keyStrip or screens", () => {
+  assert.deepEqual(validatePage(practiceOnly(), { screenCount: 0 }), []);
+});
+
+test("practice-only page is still checked for everything else", () => {
+  const p = practiceOnly();
+  p.useItWhen = "";
+  assert.deepEqual(validatePage(p, { screenCount: 0 }), ["fixture-draft: missing field useItWhen"]);
+});
+
+test("practice-only page that has steps → error, so the flag isn't left behind", () => {
+  const p = { ...valid(), practiceOnly: true };
+  assert.deepEqual(validatePage(p, { screenCount: 4 }), ["fixture-binomcdf: has steps, so remove practiceOnly"]);
+});

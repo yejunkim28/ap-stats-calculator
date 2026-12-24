@@ -184,3 +184,26 @@ test("find page with nothing published says coming soon", () => {
   assert.match(html, /Coming soon/);
   assert.ok(!html.includes("<h2>I need a probability</h2>"));
 });
+
+const practiceOnly = () => ({ ...load("draft-page.json"), draft: undefined, practiceOnly: true });
+
+test("practice-only page shows practice and says the walkthrough is coming, with no empty calculator", () => {
+  const p = practiceOnly();
+  const html = renderPage(p, site(), [p]);
+  assert.match(html, /walkthrough for this page is coming/);
+  assert.ok(html.includes('id="panel-practice"'));
+  for (const s of ['id="panel-calc"', 'role="tab"', 'class="keystrip"', "static/screens/", "Step 1 of 0"]) {
+    assert.ok(!html.includes(s), s);
+  }
+});
+
+test("home doesn't promise key-by-key walkthroughs until a page has one", () => {
+  const p = practiceOnly();
+  const none = renderHome(site(), [p]);
+  assert.ok(!none.includes("shows the keys one at a time"));
+  assert.match(none, /walkthroughs are being added/);
+  assert.ok(none.includes('href="./fixture-draft/"'));
+  const some = renderHome(site(), [p, load("valid-page.json")]);
+  assert.match(some, /shows the keys one at a time/);
+  assert.equal(some.split("Practice only").length - 1, 1, "only the practice-only card is tagged");
+});

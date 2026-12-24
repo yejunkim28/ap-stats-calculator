@@ -1,6 +1,6 @@
 {
   "slug": "binomcdf",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Binomial: at most / at least / between (binomCdf)",

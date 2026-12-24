@@ -23,7 +23,7 @@ npm run sample   # demo task page with placeholder screens, at http://localhost:
 
 A page is `content/pages/<slug>.json` plus its screenshots in `static/screens/<slug>/`.
 
-Pages start as drafts (`"draft": true`): their text and practice problems are written, but they stay off the site until their screenshots and steps are in.
+A page without its screenshots and steps yet is marked `"practiceOnly": true`: it is live with its practice problems, exam lines and traps, and says the walkthrough is coming. `"draft": true` hides a page completely.
 
 ### 1. Capture the screens
 
@@ -41,7 +41,7 @@ Use the numbers from the page's `problem` in its JSON file.
 node tools/ingest.mjs captures/<name> <slug>
 ```
 
-This copies the captures, in the order they were taken, to `static/screens/<slug>/00.png, 01.png, …` and prints their size. On a draft with no steps yet, it adds one empty step per key press.
+This copies the captures, in the order they were taken, to `static/screens/<slug>/00.png, 01.png, …` and prints their size. On a page with no steps yet, it adds one empty step per key press.
 
 Converting non-PNG captures only works on a Mac; TI's capture app saves PNG by default.
 
@@ -49,7 +49,7 @@ Converting non-PNG captures only works on a Mac; TI's capture app saves PNG by d
 
 For each step fill in `key` (the key's id from `src/keypad/layout.js`, e.g. `menu`, `enter`, `tab`, `5`, `dot`, `down`), `say` (Guided: "Press 6 for Statistics.") and `goal` (Your turn: "Choose Statistics."). Each line is one short sentence. Screenshot `NN.png` is what the student sees before pressing step `NN+1`; the last screenshot is the final answer, so there is one more screenshot than steps.
 
-Then write `keyStrip` (the whole sequence on one line), check the page text still matches the real screens, and remove `"draft": true`.
+Then write `keyStrip` (the whole sequence on one line), check the page text still matches the real screens, and remove `"practiceOnly": true`.
 
 ### 4. Check and publish
 

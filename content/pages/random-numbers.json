@@ -1,6 +1,6 @@
 {
   "slug": "random-numbers",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Random numbers for choosing a sample or assigning treatments",

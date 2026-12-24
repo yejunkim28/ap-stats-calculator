@@ -57,10 +57,11 @@ export function validatePage(page, { screenCount, taskGroups } = {}) {
   const slug = page?.slug || "(no slug)";
   const errors = [];
   const err = (m) => errors.push(`${slug}: ${m}`);
-  const draft = page.draft === true;
+  // Drafts are hidden; practice-only pages are live without a walkthrough.
+  const noSteps = page.draft === true || page.practiceOnly === true;
 
   for (const f of FIELDS) {
-    if (draft && STEP_FIELDS.has(f)) continue;
+    if (noSteps && STEP_FIELDS.has(f)) continue;
     if (isMissing(page[f])) err(`missing field ${f}`);
   }
   if (page.problem && typeof page.problem === "object") {
@@ -78,7 +79,8 @@ export function validatePage(page, { screenCount, taskGroups } = {}) {
   }
 
   const steps = Array.isArray(page.steps) ? page.steps : [];
-  if (!draft) {
+  if (page.practiceOnly === true && steps.length > 0) err("has steps, so remove practiceOnly");
+  if (!noSteps) {
     steps.forEach((s, i) => {
       if (!KEY_IDS.has(s.key)) err(`step ${i + 1} has unknown key "${s.key}"`);
     });

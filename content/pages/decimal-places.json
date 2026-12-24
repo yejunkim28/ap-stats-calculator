@@ -1,6 +1,6 @@
 {
   "slug": "decimal-places",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Change the number of decimal places shown",
@@ -12,13 +12,13 @@
     "Calculator setup"
   ],
   "problem": {
-    "line": "Display Digits → Fix 4, then 2 ÷ 3",
-    "story": "Your calculator shows 0.666666667 but you want 4 decimal places. Set Display Digits to Fix 4 and check it with 2 ÷ 3."
+    "line": "Display Digits → Fix 4, then 2.0 ÷ 3",
+    "story": "Your calculator shows 0.666667 but you want 4 decimal places. Set Display Digits to Fix 4 and check it with 2.0 ÷ 3."
   },
-  "doneText": "2 ÷ 3 now shows 0.6667.",
+  "doneText": "2.0 ÷ 3 now shows 0.6667.",
   "practice": [
     {
-      "q": "Set Display Digits to Fix 2. What does 2 ÷ 7 show?",
+      "q": "Set Display Digits to Fix 2. What does 2.0 ÷ 7 show?",
       "calc": {
         "fn": "value",
         "args": [
@@ -28,7 +28,7 @@
       "answer": 0.29
     },
     {
-      "q": "Set Display Digits to Fix 3. What does 5 ÷ 6 show?",
+      "q": "Set Display Digits to Fix 3. What does 5.0 ÷ 6 show?",
       "calc": {
         "fn": "value",
         "args": [
@@ -39,6 +39,7 @@
     }
   ],
   "traps": [
+    "If you get a fraction like 2/3, type a decimal point (2.0 ÷ 3) or press ctrl + enter to see a decimal.",
     "Rounding the display doesn't change what's stored: later results still use full precision.",
     "Document Settings apply to the current document; a new document goes back to the default.",
     "On the exam, round only the final answer, not the steps in between."

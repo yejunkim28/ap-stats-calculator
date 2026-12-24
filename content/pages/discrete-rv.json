@@ -1,6 +1,6 @@
 {
   "slug": "discrete-rv",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Mean and SD of a discrete random variable",

@@ -1,6 +1,6 @@
 {
   "slug": "binompdf",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Binomial: exactly k (binomPdf)",

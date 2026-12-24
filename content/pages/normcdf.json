@@ -1,6 +1,6 @@
 {
   "slug": "normcdf",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Normal: area from a value (normCdf)",

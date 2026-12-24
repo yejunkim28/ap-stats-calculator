@@ -1,6 +1,6 @@
 {
   "slug": "side-by-side",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Compare two groups with side-by-side boxplots",

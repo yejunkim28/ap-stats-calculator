@@ -1,6 +1,6 @@
 {
   "slug": "invnorm",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Normal: value from an area (invNorm)",

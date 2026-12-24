@@ -24,6 +24,8 @@ function jsonForScript(value) {
 
 const published = (pages) => pages.filter((p) => !p.draft);
 
+const anyWalkthrough = (pages) => published(pages).some((p) => !p.practiceOnly);
+
 const trimSlash = (u) => String(u).replace(/\/+$/, "");
 
 export function unitName(site, n) {
@@ -152,10 +154,9 @@ export function renderPage(page, site, pages = [page]) {
     return { expected, minDecimals: minDecimalsFor(expected) };
   });
 
-  const body = `<p class="crumbs"><a href="${root}">Home</a><span aria-hidden="true"> › </span>${esc(unit)} ${tag}</p>
-<h1 class="title">${esc(page.title)}</h1>
-<p class="useit"><strong>Use it when</strong> ${esc(page.useItWhen)}</p>
-<p class="keystrip"><span class="keystrip__label">Keys</span> <span class="keystrip__keys">${esc(page.keyStrip)}</span></p>
+  const walkthrough = page.practiceOnly
+    ? `<p class="soon"><strong>Practice is ready.</strong> The key-by-key walkthrough for this page is coming.</p>\n`
+    : `<p class="keystrip"><span class="keystrip__label">Keys</span> <span class="keystrip__keys">${esc(page.keyStrip)}</span></p>
 
 <div class="tabs" role="tablist" aria-label="How do you want to learn it?">
   <button type="button" role="tab" id="tab-guided" class="tab" data-tab="guided" aria-controls="panel-calc" aria-selected="true">Guided</button>
@@ -194,10 +195,14 @@ ${allSteps}
 </ol><p>${esc(page.doneText)}</p></details>
     </div>
   </div>
-</section>
+</section>\n`;
 
-<section class="panel panel--practice" id="panel-practice" role="tabpanel" aria-labelledby="tab-practice">
-  <h2 class="panel__title nojs-only">Practice</h2>
+  const body = `<p class="crumbs"><a href="${root}">Home</a><span aria-hidden="true"> › </span>${esc(unit)} ${tag}</p>
+<h1 class="title">${esc(page.title)}</h1>
+<p class="useit"><strong>Use it when</strong> ${esc(page.useItWhen)}</p>
+${walkthrough}
+<section class="panel panel--practice" id="panel-practice" ${page.practiceOnly ? 'aria-label="Practice"' : 'role="tabpanel" aria-labelledby="tab-practice"'}>
+  <h2 class="panel__title${page.practiceOnly ? "" : " nojs-only"}">Practice</h2>
 ${practiceHtml(page)}
 </section>
 
@@ -215,8 +220,10 @@ ${practiceHtml(page)}
   });
 }
 
-function card(p, root) {
-  const tag = p.tps ? ` <span class="tag">TPS ${esc(p.tps)}</span>` : "";
+// tagPractice: mark practice-only pages, once some pages have a walkthrough.
+function card(p, root, tagPractice) {
+  const tag = (p.tps ? ` <span class="tag">TPS ${esc(p.tps)}</span>` : "") +
+    (tagPractice && p.practiceOnly ? ` <span class="tag">Practice only</span>` : "");
   return `<li><a class="card" href="${root}${esc(p.slug)}/"><span class="card__title">${esc(p.title)}</span>${tag}<span class="card__use">${esc(p.useItWhen)}</span></a></li>`;
 }
 
@@ -227,7 +234,7 @@ function unitLists(site, pages, root) {
       const items = u.pages.filter((s) => bySlug.has(s));
       const list = items.length
         ? `<ul class="cards">\n${items
-            .map((s) => card(bySlug.get(s), root))
+            .map((s) => card(bySlug.get(s), root, anyWalkthrough(pages)))
             .join("\n")}\n</ul>`
         : `<p class="muted">Coming soon.</p>`;
       return `<section class="unit"><h2>${esc(u.name)}</h2>\n${list}\n</section>`;
@@ -237,12 +244,21 @@ function unitLists(site, pages, root) {
 
 export function renderHome(site, pages) {
   const root = "./";
-  const body = `<h1 class="title">The exact keys to press on your TI-Nspire, for AP Statistics.</h1>
-<p class="lede">Pick a task. Each page shows the keys one at a time on a drawn calculator with the real screen, then lets you try it and practice.</p>
+  const keys = anyWalkthrough(pages);
+  const title = keys
+    ? "The exact keys to press on your TI-Nspire, for AP Statistics."
+    : "TI-Nspire calculator practice for AP Statistics.";
+  const lede = keys
+    ? "Pick a task. Each page shows the keys one at a time on a drawn calculator with the real screen, then lets you try it and practice."
+    : "Pick a task. Each page has practice problems that check your answer, how to write it on the exam, and common traps. Key-by-key walkthroughs are being added.";
+  const body = `<h1 class="title">${title}</h1>
+<p class="lede">${lede}</p>
 ${unitLists(site, pages, root)}`;
   return shell(site, pages, {
-    title: `${site.name}: TI-Nspire CX II keystrokes for AP Statistics`,
-    description: "Step-by-step TI-Nspire CX II keystrokes for AP Statistics: 1-Var Stats, binomCdf, normCdf, invNorm and more, with the real calculator screens.",
+    title: `${site.name}: TI-Nspire CX II ${keys ? "keystrokes" : "practice"} for AP Statistics`,
+    description: keys
+      ? "Step-by-step TI-Nspire CX II keystrokes for AP Statistics: 1-Var Stats, binomCdf, normCdf, invNorm and more, with the real calculator screens."
+      : "TI-Nspire CX II practice for AP Statistics: 1-Var Stats, binomCdf, normCdf, invNorm and more, with answers and how to write them on the exam.",
     path: "",
     root,
     body,
@@ -258,7 +274,7 @@ export function renderFindByTask(site, pages) {
   const list = groups.length
     ? groups
         .map(({ g, items }) => `<section class="unit"><h2>${esc(g)}</h2>\n<ul class="cards">\n${items
-          .map((p) => card(p, root))
+          .map((p) => card(p, root, anyWalkthrough(pages)))
           .join("\n")}\n</ul>\n</section>`)
         .join("\n")
     : `<p class="muted">Coming soon. Pages appear here as they're finished.</p>`;

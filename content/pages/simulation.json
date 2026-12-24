@@ -1,6 +1,6 @@
 {
   "slug": "simulation",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Simulation with random numbers",

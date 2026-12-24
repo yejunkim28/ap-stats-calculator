@@ -1,6 +1,6 @@
 {
   "slug": "boxplot",
-  "draft": true,
+  "practiceOnly": true,
   "keyStrip": "",
   "steps": [],
   "title": "Boxplot and checking for outliers",
