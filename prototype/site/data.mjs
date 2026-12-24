@@ -1,4 +1,5 @@
-// Every question page. **bold** marks the words that make a question different.
+// Every page. `name` is its title; `example` is a question like the ones it answers.
+// **bold** marks the words that make an example different.
 // Steps are drafts until they have been tried on a real calculator: set CHECKED to true then.
 import { binomPdf, binomCdf, normCdf, invNorm } from "../../build/stats.js";
 
@@ -143,18 +144,25 @@ const oneVar = (screen, listName, freq) => [
 ];
 
 export const GROUPS = [
-  { name: "Counting successes", hint: "Defective bulbs, correct guesses, made free throws" },
+  { name: "Binomial: counting successes", hint: "Defective bulbs, correct guesses, made free throws" },
   { name: "Normal curves", hint: "Test scores, heights, battery life" },
   { name: "A list of data", hint: "You have the actual numbers" },
   { name: "Random variables and chance", hint: "Probability tables, random picks" },
   { name: "Using the calculator", hint: "New to the TI-Nspire? Start here" },
 ];
 
+export const PRACTICE_NAMES = {
+  binompdf: "Practice: binomial, exactly",
+  binomcdf: "Practice: binomial, at least, at most and between",
+  normcdf: "Practice: normal areas",
+  invnorm: "Practice: normal, value from a percent",
+};
+
 export const QUESTIONS = [
   {
     slug: "exactly", topic: "binompdf", group: 0, unit: 2,
-    link: "What’s the chance that **exactly 4** out of 20 bulbs are defective?",
-    title: "What’s the chance that exactly 4 bulbs in a sample of 20 are defective?",
+    name: "Binomial: exactly",
+    example: "What’s the chance that **exactly 4** out of 20 bulbs are defective?",
     intro: [bulbs, binomialUse],
     idea: { title: "Use binomPdf at 4", ...strip(4, 4), text: "binomPdf finds the chance of one exact number.", formula: true },
     steps: [
@@ -169,8 +177,8 @@ export const QUESTIONS = [
   },
   {
     slug: "at-least", topic: "binomcdf", group: 0, unit: 2,
-    link: "What’s the chance that **at least 4** out of 20 bulbs are defective?",
-    title: "What’s the chance that at least 4 bulbs in a sample of 20 are defective?",
+    name: "Binomial: at least",
+    example: "What’s the chance that **at least 4** out of 20 bulbs are defective?",
     intro: [bulbs, binomialUse],
     idea: { title: "Use binomCdf from 4 to 20", ...strip(4, 20), text: "binomCdf adds the chances of 4, 5, 6 and so on, up to 20.", table: wording("at least 4") },
     steps: binomial(4, 20, "binomcdf-at-least", "“At least 4” includes 4, so start at 4.", "All 20 bulbs could be defective, so go up to 20."),
@@ -182,8 +190,8 @@ export const QUESTIONS = [
   },
   {
     slug: "at-most", topic: "binomcdf", group: 0, unit: 2,
-    link: "What’s the chance that **at most 4** out of 20 bulbs are defective?",
-    title: "What’s the chance that at most 4 bulbs in a sample of 20 are defective?",
+    name: "Binomial: at most",
+    example: "What’s the chance that **at most 4** out of 20 bulbs are defective?",
     intro: [bulbs, binomialUse],
     idea: { title: "Use binomCdf from 0 to 4", ...strip(0, 4), text: "binomCdf adds the chances of 0, 1, 2, 3 and 4.", table: wording("at most 4") },
     steps: binomial(0, 4, "binomcdf-at-most", "There could be no defective bulbs, so start at 0, not 1.", "“At most 4” includes 4, so stop at 4."),
@@ -195,8 +203,8 @@ export const QUESTIONS = [
   },
   {
     slug: "between", topic: "binomcdf", group: 0, unit: 2,
-    link: "What’s the chance that **between 2 and 4** out of 20 bulbs are defective?",
-    title: "What’s the chance that between 2 and 4 bulbs in a sample of 20 are defective?",
+    name: "Binomial: between",
+    example: "What’s the chance that **between 2 and 4** out of 20 bulbs are defective?",
     intro: [bulbs + " Here, 2 and 4 both count.", binomialUse],
     idea: { title: "Use binomCdf from 2 to 4", ...strip(2, 4), text: "binomCdf adds the chances of 2, 3 and 4.", table: [["from 2 to 4", "2 to 4"], ["more than 2, at most 4", "3 to 4"], ["at least 2, fewer than 4", "2 to 3"]] },
     steps: binomial(2, 4, "binomcdf-between", "2 counts, so start at 2.", "4 counts too, so stop at 4."),
@@ -208,8 +216,8 @@ export const QUESTIONS = [
   },
   {
     slug: "normal-above", topic: "normcdf", group: 1, unit: 2,
-    link: "What proportion of scores is **above 120**?",
-    title: "What proportion of scores is above 120?",
+    name: "Normal: area above a value",
+    example: "What proportion of scores is **above 120**?",
     intro: [scores, normalUse],
     idea: { title: "Use normCdf from 120 up", bell: { lo: 120, marks: [100, 120] }, text: "normCdf finds the shaded area. There’s no highest score, so the upper bound is a huge number, 1E99." },
     steps: normal(type("Type your lower bound. Here it’s 120.", "The shading starts at 120.", "120", "normcdf-above"), HIGH),
@@ -218,8 +226,8 @@ export const QUESTIONS = [
   },
   {
     slug: "normal-below", topic: "normcdf", group: 1, unit: 2,
-    link: "What proportion of scores is **below 85**?",
-    title: "What proportion of scores is below 85?",
+    name: "Normal: area below a value",
+    example: "What proportion of scores is **below 85**?",
     intro: [scores, normalUse],
     idea: { title: "Use normCdf up to 85", bell: { hi: 85, marks: [85, 100] }, text: "normCdf finds the shaded area. There’s no lowest score, so the lower bound is a huge negative number, −1E99." },
     steps: normal(LOW, type("Type your upper bound. Here it’s 85.", "The shading stops at 85.", "85", "normcdf-below")),
@@ -228,8 +236,8 @@ export const QUESTIONS = [
   },
   {
     slug: "normal-between", topic: "normcdf", group: 1, unit: 2,
-    link: "What proportion of scores is **between 85 and 120**?",
-    title: "What proportion of scores is between 85 and 120?",
+    name: "Normal: area between two values",
+    example: "What proportion of scores is **between 85 and 120**?",
     intro: [scores, normalUse],
     idea: { title: "Use normCdf from 85 to 120", bell: { lo: 85, hi: 120, marks: [85, 100, 120] }, text: "normCdf finds the shaded area between the two scores." },
     steps: normal(type("Type your lower bound. Here it’s 85.", "This is the smaller score.", "85", "normcdf-between"), type("Type your upper bound. Here it’s 120.", "This is the larger score.", "120", "normcdf-between")),
@@ -242,8 +250,8 @@ export const QUESTIONS = [
   },
   {
     slug: "normal-cutoff", topic: "invnorm", group: 1, unit: 2,
-    link: "What score cuts off the **top 10%**?",
-    title: "What score cuts off the top 10%?",
+    name: "Normal: value from a percent",
+    example: "What score cuts off the **top 10%**?",
     intro: [scores, "Use this when you know a percent or a percentile and need the value. If you have the value and need the percent, use one of the other normal pages."],
     idea: { title: "Use invNorm with area 0.90", bell: { hi: invNorm(0.9, 100, 15), marks: [100], question: true }, text: "invNorm always wants the area to the left. If 10% is above, 90% is below, so type 0.90.", table: [["top 10%", "0.90"], ["bottom 10%", "0.10"], ["75th percentile", "0.75"]] },
     steps: [
@@ -263,8 +271,8 @@ export const QUESTIONS = [
   },
   {
     slug: "mean-sd", topic: "one-var-stats", group: 2, unit: 1,
-    link: "What are the **mean, SD and quartiles**?",
-    title: "What are the mean, standard deviation and quartiles?",
+    name: "Mean, SD and quartiles",
+    example: "What’s the average, and how spread out is the data?",
     intro: ["Five friends wrote down their homework minutes: 12, 15, 11, 18 and 14. Your data will be different, but the steps are the same."],
     idea: { title: "Use One-Variable Statistics", text: "It works out everything at once. Copy only what the question asks for.", table: [["mean", "x̄"], ["standard deviation", "sx"], ["how many values", "n"], ["quartiles", "Q₁X and Q₃X"], ["median", "MedianX"]], after: "Use sx, not σx, when your data is a sample. It almost always is." },
     steps: [...listPage, listStep("a list named minutes", "list-minutes"), ...oneVar("onevar-minutes", "minutes")],
@@ -276,8 +284,8 @@ export const QUESTIONS = [
   },
   {
     slug: "histogram", topic: "histogram-dotplot", group: 2, unit: 1,
-    link: "How do I make a **histogram or dotplot**?",
-    title: "How do I make a histogram or dotplot?",
+    name: "Histogram and dotplot",
+    example: "What shape does the data have?",
     intro: ["Five students slept 6, 7, 7, 8 and 9 hours. Your data will be different, but the steps are the same."],
     idea: { title: "Make the dotplot first", text: "The calculator always starts with a dotplot. If that’s what you need, stop at step 5. For a histogram, change the plot type.", table: [["dotplot", "shows every value"], ["histogram", "groups values into bars"]], after: "If the question gives a bar width, use it. A different width can change the shape." },
     steps: [
@@ -291,8 +299,8 @@ export const QUESTIONS = [
   },
   {
     slug: "boxplot", topic: "boxplot", group: 2, unit: 1,
-    link: "How do I make a **boxplot** and check for **outliers**?",
-    title: "How do I make a boxplot and check for outliers?",
+    name: "Boxplot and outliers",
+    example: "Is 25 an outlier?",
     intro: ["Six students counted the apps on their home screen: 6, 25, 3, 8, 5 and 6. Is 25 an outlier? Your data will be different, but the steps are the same."],
     idea: { title: "Find the fences yourself", box: true, text: "A value is an outlier if it’s past a fence. IQR means Q3 − Q1.", table: [["lower fence", "Q1 − 1.5 × IQR"], ["upper fence", "Q3 + 1.5 × IQR"]] },
     steps: [
@@ -309,8 +317,8 @@ export const QUESTIONS = [
   },
   {
     slug: "compare-groups", topic: "side-by-side", group: 2, unit: 1,
-    link: "How do I **compare two groups**?",
-    title: "How do I compare two groups with boxplots?",
+    name: "Comparing two groups",
+    example: "Which hand reacts faster?",
     intro: ["A student timed their reactions in milliseconds, five times with each hand. Left: 310, 290, 335, 300, 325. Right: 280, 270, 300, 265, 290. Your data will be different, but the steps are the same."],
     idea: { title: "Put both boxplots on one scale", text: "Then compare four things, using words like “greater than”.", table: [["center", "the medians"], ["spread", "the IQRs or ranges"], ["shape", "skewed or symmetric"], ["outliers", "which group has any"]] },
     steps: [
@@ -325,8 +333,8 @@ export const QUESTIONS = [
   },
   {
     slug: "probability-table", topic: "discrete-rv", group: 3, unit: 2,
-    link: "What are the mean and SD of a **probability table**?",
-    title: "What are the mean and standard deviation of a probability table?",
+    name: "Mean and SD of a probability table",
+    example: "What’s the average number of pets, given the chances?",
     intro: ["X is the number of pets in a randomly chosen household. The table gives the chance of 0, 1, 2 or 3 pets. Your table will be different, but the steps are the same."],
     idea: { title: "Multiply each value by its chance, then add", dist: { x: [0, 1, 2, 3], p: ["0.1", "0.3", "0.4", "0.2"] }, text: "That gives the mean. The calculator does it if you put the chances in the Frequency List.", table: [["mean", "x̄ on the calculator, μ in your answer"], ["standard deviation", "σx"]], after: "Use σx, not sx. This table is the whole distribution, not a sample." },
     steps: [...listPage, listStep("two lists named pets and prob", "list-pets"), ...oneVar("onevar-pets", "pets", "prob")],
@@ -338,8 +346,8 @@ export const QUESTIONS = [
   },
   {
     slug: "random-sample", topic: "random-numbers", group: 3, unit: 1,
-    link: "How do I pick a **random sample** or random groups?",
-    title: "How do I pick a random sample or random groups?",
+    name: "Random sample and random groups",
+    example: "Which 4 of 25 students should I survey?",
     intro: ["Your class has 25 students and you need 4 at random. Your numbers will be different, but the steps are the same."],
     idea: { title: "Label everyone, then use randInt", ...strip(1, 25, 25, 1), text: "Give each student a number from 1 to 25. randInt picks one of those numbers at random.", after: "The same number can come up twice. When you’re choosing people, skip repeats." },
     steps: [
@@ -354,8 +362,8 @@ export const QUESTIONS = [
   },
   {
     slug: "simulation", topic: "simulation", group: 3, unit: 2,
-    link: "How do I estimate a chance with a **simulation**?",
-    title: "How do I estimate a chance with a simulation?",
+    name: "Simulation",
+    example: "How many of 10 free throws might go in?",
     intro: ["A player makes 70% of her free throws. You want to simulate a game of 10 shots. Your numbers will be different, but the steps are the same."],
     idea: { title: "Let 1 to 7 mean a make", ...strip(1, 7, 10, 1), text: "7 of the 10 numbers are makes, which matches 70%. 8, 9 and 10 are misses.", after: "One trial is a whole game of 10 shots, not one shot." },
     steps: [
@@ -370,8 +378,8 @@ export const QUESTIONS = [
   },
   {
     slug: "new-document", topic: "new-document", group: 4, unit: 0,
-    link: "How do I open a **new document**?",
-    title: "How do I open a new document?",
+    name: "New document",
+    example: "Start here for almost every problem.",
     intro: ["Start here for almost every problem. You’ll open an empty page and use it to find 35% of 120."],
     idea: { title: "Keys that are easy to mix up", text: "These two look alike but do different jobs.", table: [["negative number", "(−), next to enter"], ["subtract", "−, on the right side"], ["power", "^, then the number"]] },
     steps: [
@@ -383,8 +391,8 @@ export const QUESTIONS = [
   },
   {
     slug: "enter-data", topic: "enter-data", group: 4, unit: 0,
-    link: "How do I **enter data**?",
-    title: "How do I enter data?",
+    name: "Entering data",
+    example: "Type your numbers into a list.",
     intro: ["Five students slept 3, 7, 4, 6 and 5 hours before a test. You’ll put the numbers in a list named hours, then check your typing."],
     idea: { title: "One list for each variable", text: "Each column is a list. Give it a short name with no spaces, so you can find it later.", after: "Old numbers left in a column get counted too. Start a new document if you’re not sure." },
     steps: [
@@ -400,8 +408,8 @@ export const QUESTIONS = [
   },
   {
     slug: "decimal-places", topic: "decimal-places", group: 4, unit: 0,
-    link: "How do I change the **decimal places**?",
-    title: "How do I change the decimal places?",
+    name: "Decimal places",
+    example: "Show 4 decimal places in every answer.",
     intro: ["You want every answer to show 4 decimal places. You’ll change the setting, then test it with 2.0 ÷ 3."],
     idea: { title: "Set Display Digits to Fix 4", text: "“Fix 4” always shows 4 decimal places. “Float” shows as many as fit.", after: "This only changes what you see. The calculator still uses the full number, so round just once, at the end." },
     steps: [

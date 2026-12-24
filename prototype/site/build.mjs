@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { KEYS, KEY_IDS } from "../../src/keypad/layout.js";
 import { computePractice, minDecimalsFor } from "../../build/validate.js";
-import { CHECKED, GROUPS, QUESTIONS, SCREENS } from "./data.mjs";
+import { CHECKED, GROUPS, PRACTICE_NAMES, QUESTIONS, SCREENS } from "./data.mjs";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
@@ -46,10 +46,10 @@ function pages(link) {
   const out = [];
   const add = (id, title, body, data = {}) => out.push({ id, title, body, data });
 
-  add("", "TI-Nspire Guide for AP Statistics", `<div class="wide"><h1>Which question looks like yours?</h1><p>Pick the closest one. The numbers don’t have to match.</p>${GROUPS.map((g, i) => `<section class="g2"><div><h2>${g.name}</h2><p>${g.hint}</p></div><ul>${QUESTIONS.filter((q) => q.group === i).map((q) => `<li><a href="${link(q.slug)}">${rich(q.link)}</a></li>`).join("")}</ul></section>`).join("")}</div>`);
+  add("", "TI-Nspire Guide for AP Statistics", `<div class="wide"><h1>What do you need to do?</h1><p>Find the example closest to your problem. The numbers don’t have to match.</p>${GROUPS.map((g, i) => `<section class="g2"><div><h2>${g.name}</h2><p>${g.hint}</p></div><ul>${QUESTIONS.filter((q) => q.group === i).map((q) => `<li><a href="${link(q.slug)}">${esc(q.name)}</a><p>${rich(q.example)}</p></li>`).join("")}</ul></section>`).join("")}</div>`);
 
   const units = [[1, "Unit 1", "Exploring and collecting data"], [2, "Unit 2", "Probability, random variables and normal distributions"], [0, "Any unit", "Using the calculator"]];
-  add("units", "All pages by unit", `<div class="wide"><h1>All pages by unit</h1><p>Every page has its own link, so you can share just the one you need.</p>${units.map(([n, name, about]) => `<section class="g2 units"><div><h2>${name}</h2><p>${about}</p></div><ul>${QUESTIONS.filter((q) => q.unit === n).map((q) => `<li><a href="${link(q.slug)}">${rich(q.link)}</a><a href="${link(`${q.slug}/practice`)}">Practice</a></li>`).join("")}</ul></section>`).join("")}</div>`);
+  add("units", "All topics by unit", `<div class="wide"><h1>All topics by unit</h1><p>Every page has its own link, so you can share just the one you need.</p>${units.map(([n, name, about]) => `<section class="g2 units"><div><h2>${name}</h2><p>${about}</p></div><ul>${QUESTIONS.filter((q) => q.unit === n).map((q) => `<li><a href="${link(q.slug)}">${esc(q.name)}</a><a href="${link(`${q.slug}/practice`)}">Practice</a></li>`).join("")}</ul></section>`).join("")}</div>`);
 
   for (const q of QUESTIONS) {
     const { idea, check, write, result } = q;
@@ -61,7 +61,7 @@ function pages(link) {
     const exam = write
       ? `<section><h2>Write it like this, with your numbers</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${esc(s)}</span>`).join(" ")}</p><p>${esc(write.note)}</p>${more}</section>`
       : `<section><h2>Try it again on your own</h2><p>Do the same steps with new numbers, without looking.</p>${more}</section>`;
-    add(q.slug, q.title, `<section class="q"><h1>${esc(q.title)}</h1>${q.intro.map((t) => `<p>${esc(t)}</p>`).join("")}</section>
+    add(q.slug, q.name, `<section class="q"><h1>${esc(q.name)}</h1><p class="eg">${esc(q.example.replace(/\*\*/g, ""))}</p>${q.intro.map((t) => `<p>${esc(t)}</p>`).join("")}</section>
 <div class="steps-area"><section class="left"><p class="own">Press these on your own calculator. The picture shows you where each key is.</p><div id="walk"><div class="say"><div aria-live="polite"><p class="count" id="count"></p><p id="do"></p><p id="why"></p><p id="keys"></p></div><p id="help"><a href="${link("enter-data")}">Show me how to enter data</a></p></div><div class="nav"><button class="g" id="back">Back</button><button id="next">Next</button></div><details id="stuck"><summary>Screen looks different?</summary><p id="tip"></p></details>${CALC}</div></section>${right}</div>
 <div class="after">${left}${exam}</div>`, {
       steps: q.steps,
@@ -70,8 +70,8 @@ function pages(link) {
     });
 
     const practice = topic(q.topic).practice;
-    const binomial = q.group === 0;
-    add(`${q.slug}/practice`, `Practice: ${q.title}`, `<div class="wide"><h1>${binomial ? "Practice: counting successes" : `Practice: ${esc(topic(q.topic).title.replace(/^(\w)/, (c) => c.toLowerCase()).replace(/^normal/, "normal"))}`}</h1><p>Use your own calculator, then check each answer. <a href="${link(q.slug)}">Stuck? Go back to the steps</a></p>${practice.map((p, i) => `<form class="p"><h2><label for="p${i}">${esc(p.q)}</label></h2><div><div class="ans"><input id="p${i}" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div></div>${p.examLine ? `<details class="show" hidden><summary>Show the answer and how to write it</summary><p class="good">${esc(p.examLine)}</p>${p.badLine ? `<p class="gap"><b>Loses credit:</b> ${esc(p.badLine)}${p.badWhy ? ` (${esc(p.badWhy)})` : " (numbers not labeled)"}</p>` : ""}</details>` : ""}</form>`).join("")}</div>`, {
+    const title = PRACTICE_NAMES[q.topic] ?? `Practice: ${q.name[0].toLowerCase()}${q.name.slice(1)}`;
+    add(`${q.slug}/practice`, title, `<div class="wide"><h1>${esc(title)}</h1><p>Use your own calculator, then check each answer. <a href="${link(q.slug)}">Stuck? Go back to the steps</a></p>${practice.map((p, i) => `<form class="p"><h2><label for="p${i}">${esc(p.q)}</label></h2><div><div class="ans"><input id="p${i}" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div></div>${p.examLine ? `<details class="show" hidden><summary>Show the answer and how to write it</summary><p class="good">${esc(p.examLine)}</p>${p.badLine ? `<p class="gap"><b>Loses credit:</b> ${esc(p.badLine)}${p.badWhy ? ` (${esc(p.badWhy)})` : " (numbers not labeled)"}</p>` : ""}</details>` : ""}</form>`).join("")}</div>`, {
       practice: practice.map((p) => {
         const value = computePractice(p);
         return { answer: value, minDecimals: minDecimalsFor(value), probability: /Pdf$|Cdf$/.test(p.calc.fn), fallback: p.examLine ? "Check your numbers and try again, or open the answer below." : "Check what you typed and try again." };
@@ -92,7 +92,7 @@ export function build(target = path.join(dir, "dist")) {
   const css = [400, 500, 700].map((w) => `@font-face{font-family:archivo;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `archivo-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
   const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)};\n${read("page.js")}`;
   const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${[!CHECKED && "the calculator steps haven’t been checked on a real calculator", missing && "screenshots are missing"].filter(Boolean).join(", and ")}.</p>`;
-  const shell = (title, link, style, main, script) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>${style}</head><body>${draft}<header><a href="${link("")}">TI-Nspire Guide</a><a href="${link("")}">All questions</a><a href="${link("units")}">By unit</a></header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
+  const shell = (title, link, style, main, script) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>${style}</head><body>${draft}<header><a href="${link("")}">TI-Nspire Guide</a><a href="${link("")}">All topics</a><a href="${link("units")}">By unit</a></header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
 
   fs.rmSync(target, { recursive: true, force: true });
   fs.mkdirSync(target, { recursive: true });
@@ -130,7 +130,7 @@ addEventListener("popstate", here);</script>`));
   const order = [];
   for (const g of GROUPS.keys()) for (const q of QUESTIONS.filter((x) => x.group === g)) for (const s of q.steps) if (s.screen && !order.some((o) => o.name === s.screen)) order.push({ name: s.screen, q });
   const sections = QUESTIONS.map((q) => ({ q, shots: order.filter((o) => o.q === q) })).filter((s) => s.shots.length);
-  fs.writeFileSync(path.join(dir, "SCREENSHOTS.md"), `# Screenshots to take\n\n${order.length} in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.\nSave each as \`screens/<name>.png\`, then run \`node prototype/site/build.mjs\`. This file is made by that command.\n${sections.map(({ q, shots }) => `\n## ${q.title}\n\n${shots.map((s) => `- [${images[s.name] ? "x" : " "}] \`${s.name}\`: ${SCREENS[s.name]}`).join("\n")}\n`).join("")}`);
+  fs.writeFileSync(path.join(dir, "SCREENSHOTS.md"), `# Screenshots to take\n\n${order.length} in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.\nSave each as \`screens/<name>.png\`, then run \`node prototype/site/build.mjs\`. This file is made by that command.\n${sections.map(({ q, shots }) => `\n## ${q.name}\n\n${shots.map((s) => `- [${images[s.name] ? "x" : " "}] \`${s.name}\`: ${SCREENS[s.name]}`).join("\n")}\n`).join("")}`);
   return { pages: ids.length, screens: order.length, missing };
 }
 
