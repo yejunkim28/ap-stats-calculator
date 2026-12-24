@@ -1,16 +1,82 @@
 {
   "checked": false,
   "steps": [
-    { "do": "Open a Calculator page.", "why": "Start from the home screen, open a new document and add a Calculator page.", "keys": ["on"], "screen": "1-calculator-page" },
-    { "do": "Press menu.", "why": "The menu opens over the page.", "keys": ["menu"], "screen": "2-menu" },
-    { "do": "Choose Probability.", "why": "Move down to it, then press enter.", "keys": ["down", "enter"], "screen": "3-probability" },
-    { "do": "Choose Distributions.", "why": "Move down to it, then press enter.", "keys": ["down", "enter"], "screen": "4-distributions" },
-    { "do": "Choose Binomial Cdf.", "why": "Not Binomial Pdf: that one finds exactly one number.", "keys": ["down", "enter"], "screen": "5-empty-box" },
-    { "do": "Type the number of tries. Here it’s 20.", "why": "Then press tab to move to the next line.", "keys": ["2", "0", "tab"], "screen": "6-filled-box" },
-    { "do": "Type the chance of success. Here it’s 0.10.", "why": "Use a decimal, not 10. Then press tab.", "keys": ["0", "dot", "1", "0", "tab"], "screen": "6-filled-box" },
-    { "do": "Type your lower bound. Here it’s 4.", "why": "“At least 4” includes 4. Then press tab.", "keys": ["4", "tab"], "screen": "6-filled-box" },
-    { "do": "Type your upper bound. Here it’s 20.", "why": "All 20 bulbs could be defective, so go up to 20.", "keys": ["2", "0"], "screen": "6-filled-box" },
-    { "do": "Press enter.", "why": "Your calculator shows the answer. Check it below.", "keys": ["enter"], "screen": null }
+    {
+      "do": "Open a Calculator page.",
+      "why": "Start from the home screen, open a new document and add a Calculator page.",
+      "keys": ["on"],
+      "screen": "1-calculator-page"
+    },
+    {
+      "do": "Press menu.",
+      "why": "The menu opens over the page.",
+      "keys": ["menu"],
+      "screen": "2-menu",
+      "stuck": "If the menu has no Probability in it, you’re not on a Calculator page. Go back to step 1."
+    },
+    {
+      "do": "Choose Probability.",
+      "why": "It’s in the list on your screen.",
+      "keys": ["down", "enter"],
+      "screen": "3-probability",
+      "stuck": "Press esc to close the menu, then press menu to start again."
+    },
+    {
+      "do": "Choose Distributions.",
+      "why": "It’s in the list on your screen.",
+      "keys": ["down", "enter"],
+      "screen": "4-distributions",
+      "stuck": "Press esc to close the menu, then press menu to start again."
+    },
+    {
+      "do": "Choose Binomial Cdf.",
+      "why": "Not Binomial Pdf, which finds the chance of one exact number.",
+      "keys": ["down", "enter"],
+      "screen": "5-empty-box",
+      "stuck": "If the box says Binomial Pdf, press esc and choose Binomial Cdf instead."
+    },
+    {
+      "do": "Type the number of tries. Here it’s 20.",
+      "why": "This is n, the size of your sample.",
+      "keys": ["2", "0", "tab"],
+      "screen": "6-filled-box",
+      "yours": ["2", "0"],
+      "stuck": "If you typed a wrong number, press del to erase it. Press tab to move to the next line.",
+      "note": "When all four are filled in, it looks like this."
+    },
+    {
+      "do": "Type the chance of success. Here it’s 0.10.",
+      "why": "Use a decimal, not 10.",
+      "keys": ["0", "dot", "1", "0", "tab"],
+      "screen": "6-filled-box",
+      "yours": ["0", "dot", "1", "0"],
+      "stuck": "If you typed a wrong number, press del to erase it. Press tab to move to the next line.",
+      "note": "When all four are filled in, it looks like this."
+    },
+    {
+      "do": "Type your lower bound. Here it’s 4.",
+      "why": "“At least 4” includes 4, so start at 4.",
+      "keys": ["4", "tab"],
+      "screen": "6-filled-box",
+      "yours": ["4"],
+      "stuck": "If you typed a wrong number, press del to erase it. Press tab to move to the next line.",
+      "note": "When all four are filled in, it looks like this."
+    },
+    {
+      "do": "Type your upper bound. Here it’s 20.",
+      "why": "All 20 bulbs could be defective, so go up to 20.",
+      "keys": ["2", "0"],
+      "screen": "6-filled-box",
+      "yours": ["2", "0"],
+      "stuck": "If you typed a wrong number, press del to erase it. Press tab to move to the next line."
+    },
+    {
+      "do": "Press enter.",
+      "why": "Your calculator shows the answer. Check it below.",
+      "keys": ["enter"],
+      "screen": null,
+      "stuck": "If you see an error, go back and check your four numbers. The chance has to be a decimal, like 0.10."
+    }
   ],
   "screens": {
     "1-calculator-page": "The empty Calculator page",

@@ -17,3 +17,8 @@ Problem: 20 tries, 10% chance, at least 4. Start from the home screen, time your
 5. The Binomial Cdf box, before typing
 6. The box with all four numbers typed in
 7. The answer (only for checking; the page never shows it)
+
+## What to check
+
+- Every key in `steps.json`, in order. `yours` marks the keys that change with the student's own numbers.
+- Each `stuck` tip: does esc close the menu, does del erase a number, and does tab move to the next line?

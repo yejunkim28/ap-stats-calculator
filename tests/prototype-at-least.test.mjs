@@ -24,3 +24,15 @@ test("names the likely mistake", () => {
 test("never gives the answer away in a hint", () => {
   for (const a of ["0.0432", "0.0898", "0.13", "0.5", "x", "7"]) { const r = checkAnswer(a); assert.doesNotMatch(r.title + r.text, /0\.13/); }
 });
+
+test("steps mark the student's own numbers first, and every key exists", async () => {
+  const { KEY_IDS } = await import("../src/keypad/layout.js");
+  const { readFileSync } = await import("node:fs");
+  const { steps, screens } = JSON.parse(readFileSync(new URL("../prototype/at-least/steps.json", import.meta.url)));
+  for (const s of steps) {
+    for (const k of s.keys) assert.ok(KEY_IDS.has(k), k);
+    assert.deepEqual(s.keys.slice(0, (s.yours ?? []).length), s.yours ?? []);
+    if (s.screen) assert.ok(screens[s.screen], s.screen);
+  }
+  assert.deepEqual(steps.filter((s) => s.yours).map((s) => s.yours.join("")), ["20", "0dot10", "4", "20"]);
+});

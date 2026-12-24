@@ -5,8 +5,21 @@ const box = $("#screen"), draw = () => {
   $("#count").textContent = `Step ${at + 1} of ${DATA.steps.length}`;
   $("#do").textContent = s.do;
   $("#why").textContent = s.why;
-  $("#keys").replaceChildren(...s.keys.map((id) => Object.assign(document.createElement("span"), { textContent: document.querySelector(`[data-key="${id}"]`).textContent })));
-  document.querySelectorAll(".key").forEach((k) => k.classList.toggle("now", s.keys.includes(k.dataset.key)));
+const yours = s.yours ?? [], name = (id) => document.querySelector(`[data-key="${id}"]`).textContent;
+  const bold = (t) => Object.assign(document.createElement("b"), { textContent: t });
+  const rest = s.keys.slice(yours.length).map(name), line = ["Press "];
+  if (yours.length) line.push(bold(yours.map(name).join("")), rest.length ? ", then " : "");
+  rest.forEach((t, i) => line.push(i ? ", then " : "", bold(t), t === "▼" ? " until you reach it" : ""));
+  line.push(".", yours.length ? ` Put your own number in place of ${yours.map(name).join("")}.` : "");
+  $("#keys").replaceChildren(...line);
+  $("#note").textContent = s.note ?? "";
+  $("#stuck").hidden = !s.stuck;
+  $("#stuck").open = false;
+  $("#tip").textContent = s.stuck ?? "";
+  document.querySelectorAll(".key").forEach((k) => {
+    k.classList.toggle("now", s.keys.includes(k.dataset.key));
+    k.classList.toggle("yours", yours.includes(k.dataset.key));
+  });
   document.querySelectorAll("#list button").forEach((b, i) => i === at ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
   $("#back").disabled = at === 0;
   $("#next").textContent = last ? "Check your answer" : "Next";
