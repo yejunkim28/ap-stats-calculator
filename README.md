@@ -75,7 +75,7 @@ One-time setup on GitHub:
 1. Make the repo **public** (free GitHub Pages needs a public repo).
 2. Settings → Pages → Source: **GitHub Actions**.
 
-The site's address is `baseUrl` in `content/site.json` (`https://yejunkim28.github.io/nspire-guide`). If the repo is renamed, change it there too.
+The site's address is `baseUrl` in `content/site.json` (`https://yejunkim28.github.io/ap-stats-calculator`). Renaming the repo changes the address and breaks old links, so change it there too only if you must.
 
 Google Search Console: add the site as a URL-prefix property, put the verification code in `googleVerification` in `content/site.json`, push, then verify. Submit `sitemap.xml` once the first task page is live.
 
