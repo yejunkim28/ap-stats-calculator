@@ -7,6 +7,7 @@ import { checkNumber } from "../prototype/site/check.js";
 import { GROUPS, QUESTIONS, SCREENS } from "../prototype/site/topics.mjs";
 import { PRACTICE } from "../prototype/site/practice.mjs";
 import * as S from "../prototype/site/stats.mjs";
+import { SCENES } from "../prototype/site/scenes.mjs";
 import { minDecimalsFor } from "../build/validate.js";
 import { build } from "../prototype/site/build.mjs";
 
@@ -136,5 +137,17 @@ test("new practice answers pass their own check", () => {
   for (const [slug, list] of Object.entries(PRACTICE)) for (const p of list) {
     assert.ok(QUESTIONS.some((q) => q.slug === slug), slug);
     assert.ok(checkNumber(p.answer.toFixed(4), { ...p, minDecimals: minDecimalsFor(p.answer) }).ok, `${slug}: ${p.q}`);
+  }
+});
+
+test("every topic with a question has a picture of it, and the picture never shows the answer", () => {
+  assert.deepEqual(Object.keys(SCENES).sort(), QUESTIONS.filter((q) => q.unit > 0).map((q) => q.slug).sort());
+  for (const q of QUESTIONS.filter((x) => x.unit > 0)) {
+    const { art, label, text, h } = SCENES[q.slug];
+    assert.ok(h > 0 && label && text, q.slug);
+    assert.ok(!/NaN|undefined/.test(art), q.slug);
+    if (!q.check || q.check.answer === Math.round(q.check.answer)) continue;
+    const shown = [...art.matchAll(/<text[^>]*>([^<]*)/g)].map((m) => m[1]).join(" ") + label + text;
+    for (const digits of [1, 2, 3, 4]) assert.ok(!shown.includes(q.check.answer.toFixed(digits)), `${q.slug} shows its answer`);
   }
 });

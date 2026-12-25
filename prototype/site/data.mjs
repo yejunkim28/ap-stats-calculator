@@ -302,7 +302,7 @@ export const QUESTIONS = [
     name: "Boxplot and outliers",
     example: "Is 25 an outlier?",
     intro: ["Six students counted the apps on their home screen: 6, 25, 3, 8, 5 and 6. Is 25 an outlier? Your data will be different, but the steps are the same."],
-    idea: { title: "Find the fences yourself", box: true, text: "A value is an outlier if it’s past a fence. IQR means Q3 − Q1.", table: [["lower fence", "Q1 − 1.5 × IQR"], ["upper fence", "Q3 + 1.5 × IQR"]] },
+    idea: { title: "Find the fences yourself", box: true, text: "This boxplot is an example, not your data. A value is an outlier if it’s past a fence. IQR means Q3 − Q1.", table: [["lower fence", "Q1 − 1.5 × IQR"], ["upper fence", "Q3 + 1.5 × IQR"]] },
     steps: [
       ...listPage, listStep("a list named apps", "list-apps"), graphPage, pickVariable("apps", "dotplot-apps"),
       step("Open Plot Type.", "It’s number 1 in the menu.", ["menu", "1"], "plot-type", { stuck: "If you don’t see Plot Type, click on the graph first." }),

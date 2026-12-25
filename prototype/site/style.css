@@ -69,3 +69,5 @@ nav{display:flex;flex-wrap:wrap;gap:4px 28px}nav [aria-current]{color:var(--ink)
 /* The question as a picture, beside its words */
 .ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 64px;align-items:start}.ask figure{margin-top:20px}.ask svg{display:block;width:100%;max-width:542px}.ask figcaption{font-size:18px;line-height:1.45;margin-top:10px;max-width:30em}
 @media(max-width:900px){.ask{display:block}.ask figcaption{font-size:17px}}
+.ask svg text{font:700 21px guide,Verdana,sans-serif;fill:var(--ink)}
+@media(max-width:900px){.ask svg text{font-size:24px}}
