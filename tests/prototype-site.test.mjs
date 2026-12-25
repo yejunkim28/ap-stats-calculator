@@ -70,3 +70,19 @@ test("every page builds and every link goes somewhere", () => {
   }
   fs.rmSync(out, { recursive: true });
 });
+
+test("the web build has clean links that all work, no preview, and asks not to be indexed", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
+  build(out, true);
+  assert.ok(!fs.existsSync(path.join(out, "preview.html")));
+  for (const f of fs.readdirSync(out, { recursive: true }).filter((x) => x.endsWith("index.html"))) {
+    const html = fs.readFileSync(path.join(out, f), "utf8");
+    assert.match(html, /name="robots" content="noindex"/);
+    for (const [, href] of html.matchAll(/href="([^"]*)"/g)) {
+      assert.ok(href && !href.includes("index.html"), `${f} -> ${href}`);
+      const to = path.join(out, path.dirname(f), href);
+      assert.ok(fs.existsSync(href.endsWith("/") ? path.join(to, "index.html") : to), `${f} -> ${href}`);
+    }
+  }
+  fs.rmSync(out, { recursive: true });
+});

@@ -1,6 +1,7 @@
 // Builds the prototype. Run: node prototype/site/build.mjs
 //   dist/            one folder per page, like the real site
 //   dist/preview.html  every page in one file, for trying it out
+// With a folder (npm run build uses dist/draft), it writes the pages there for the web, without the preview.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -82,7 +83,7 @@ function pages(link) {
 }
 
 // ---- Output ----
-export function build(target = path.join(dir, "dist")) {
+export function build(target = path.join(dir, "dist"), web = false) {
   const images = {};
   for (const name of Object.keys(SCREENS)) {
     const file = path.join(dir, "screens", `${name}.png`);
@@ -92,7 +93,7 @@ export function build(target = path.join(dir, "dist")) {
   const css = [400, 500, 700].map((w) => `@font-face{font-family:archivo;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `archivo-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
   const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)};\n${read("page.js")}`;
   const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${[!CHECKED && "the calculator steps haven’t been checked on a real calculator", missing && "screenshots are missing"].filter(Boolean).join(", and ")}.</p>`;
-  const shell = (title, link, style, main, script) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>${style}</head><body>${draft}<header><a href="${link("")}">TI-Nspire Guide</a><a href="${link("")}">All topics</a><a href="${link("units")}">By unit</a></header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
+  const shell = (title, link, style, main, script) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${draft}<header><a href="${link("")}">TI-Nspire Guide</a><a href="${link("")}">All topics</a><a href="${link("units")}">By unit</a></header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
 
   fs.rmSync(target, { recursive: true, force: true });
   fs.mkdirSync(target, { recursive: true });
@@ -101,7 +102,7 @@ export function build(target = path.join(dir, "dist")) {
   const ids = pages(() => "").map((p) => p.id);
   ids.forEach((id, i) => {
     const up = "../".repeat(id ? id.split("/").length : 0);
-    const link = (to) => `${up}${to ? `${to}/` : ""}index.html`;
+    const link = (to) => `${up}${to ? `${to}/` : ""}${web ? "" : "index.html"}` || "./";
     const p = pages(link)[i];
     const file = path.join(target, id, "index.html");
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -110,7 +111,7 @@ export function build(target = path.join(dir, "dist")) {
 
   const hash = (id) => `#/${id}`;
   const all = Object.fromEntries(pages(hash).map((p) => [p.id, p]));
-  fs.writeFileSync(path.join(target, "preview.html"), shell("TI-Nspire Guide", hash, `<style>${css}</style>`, "", `<script>${js}
+  if (!web) fs.writeFileSync(path.join(target, "preview.html"), shell("TI-Nspire Guide", hash, `<style>${css}</style>`, "", `<script>${js}
 const PAGES = ${json(all)};
 function show(hash) {
   const p = PAGES[hash.replace(/^#\\/?/, "")] ?? PAGES[""], root = document.getElementById("page");
@@ -135,6 +136,6 @@ addEventListener("popstate", here);</script>`));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const r = build();
+  const r = process.argv[2] ? build(path.resolve(process.argv[2]), true) : build();
   console.log(`Built ${r.pages} pages. ${r.screens - r.missing} of ${r.screens} screenshots in.`);
 }
