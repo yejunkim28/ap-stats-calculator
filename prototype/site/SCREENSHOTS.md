@@ -1,6 +1,6 @@
 # Screenshots to take
 
-123 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+121 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -29,13 +29,11 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 ## Binomial: at most
 
 - [x] `binomcdf-at-most-upper`: The Binomial Cdf box with 4 typed as the upper bound
-- [ ] `binomcdf-at-most-ok`: The Binomial Cdf box, all filled in, with OK highlighted
 
 ## Binomial: between
 
-- [ ] `binomcdf-between-lower`: The Binomial Cdf box with 2 typed as the lower bound
+- [x] `binomcdf-between-lower`: The Binomial Cdf box with 2 typed as the lower bound
 - [x] `binomcdf-between-upper`: The Binomial Cdf box with 4 typed as the upper bound
-- [ ] `binomcdf-between-ok`: The Binomial Cdf box, all filled in, with OK highlighted
 
 ## Normal: area above a value
 

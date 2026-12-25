@@ -29,10 +29,8 @@ export const SCREENS = {
   "binomcdf-at-least-upper": "The Binomial Cdf box with 20 typed as the upper bound",
   "binomcdf-at-least-ok": "The Binomial Cdf box, all filled in, with OK highlighted",
   "binomcdf-at-most-upper": "The Binomial Cdf box with 4 typed as the upper bound",
-  "binomcdf-at-most-ok": "The Binomial Cdf box, all filled in, with OK highlighted",
   "binomcdf-between-lower": "The Binomial Cdf box with 2 typed as the lower bound",
   "binomcdf-between-upper": "The Binomial Cdf box with 4 typed as the upper bound",
-  "binomcdf-between-ok": "The Binomial Cdf box, all filled in, with OK highlighted",
   "normcdf-empty": "The Normal Cdf box, before typing",
   "normcdf-above": "The Normal Cdf box with 120, 1E99, 100 and 15 typed in",
   "normcdf-below": "The Normal Cdf box with −1E99, 85, 100 and 15 typed in",
@@ -183,7 +181,8 @@ const binomial = (lo, hi, screen, lowWhy, highWhy) => [
     ? { ...own("Type your lower bound. Here it’s 0.", lowWhy, 0, "binomcdf-p"), note: "The 0 may already be there, like it is here." }
     : own(`Type your lower bound. Here it’s ${lo}.`, lowWhy, lo, `${screen}-lower`),
   own(`Type your upper bound. Here it’s ${hi}.`, highWhy, hi, `${screen}-upper`),
-  pressOk(`${screen}-ok`),
+  // Without a picture of OK highlighted, the filled-in box still shows the numbers to check.
+  `${screen}-ok` in SCREENS ? pressOk(`${screen}-ok`) : { ...pressOk(`${screen}-upper`), note: "On your calculator, OK is blue now." },
   enter(undefined, "If you see an error, go back and check your four numbers. The chance has to be a decimal, like 0.10."),
 ];
 const strip = (lo, hi, max = 20, min = 0) => ({ strip: { lo, hi, min, max } });
