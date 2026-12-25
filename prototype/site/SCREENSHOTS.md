@@ -1,11 +1,11 @@
 # Screenshots to take
 
-73 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+77 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
 
-- [ ] `add-page`: The list of page types after choosing New
+- [x] `add-page`: The list of page types after choosing New
 - [ ] `calc-empty`: An empty Calculator page
 - [ ] `calc-menu`: The menu on a Calculator page, just opened
 - [ ] `calc-probability`: The Probability menu
@@ -49,11 +49,15 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Mean, SD and quartiles
 
-- [ ] `list-empty`: An empty Lists & Spreadsheet page
-- [ ] `list-minutes`: The minutes list with all five values typed in
-- [ ] `stats-menu`: Lists & Spreadsheet menu: Statistics, then Stat Calculations
-- [ ] `onevar-lists`: The box that asks for the number of lists
-- [ ] `onevar-minutes`: The One-Variable Statistics box with minutes chosen
+- [x] `list-empty`: An empty Lists & Spreadsheet page
+- [x] `list-named`: The name minutes at the top of column A
+- [x] `list-minutes`: The minutes list with all five values typed in
+- [x] `stats-menu`: The spreadsheet menu, open on Statistics
+- [x] `stats-list`: The Stat Calculations list, on One-Variable Statistics
+- [x] `onevar-lists`: The box that asks for the number of lists
+- [x] `onevar-minutes`: The One-Variable Statistics box, with a[] as the X1 List
+- [x] `onevar-results`: The results in columns B and C, with the values replaced by question marks
+- [x] `onevar-more`: The rest of the results: the quartiles, the median and the maximum, with the values replaced by question marks
 
 ## Histogram and dotplot
 

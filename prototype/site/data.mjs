@@ -35,10 +35,14 @@ export const SCREENS = {
   "list-empty": "An empty Lists & Spreadsheet page",
   "list-hours": "The hours list with all five values typed in",
   "sum-hours": "sum(hours) typed on a Calculator page, before pressing enter",
+  "list-named": "The name minutes at the top of column A",
   "list-minutes": "The minutes list with all five values typed in",
-  "stats-menu": "Lists & Spreadsheet menu: Statistics, then Stat Calculations",
+  "stats-menu": "The spreadsheet menu, open on Statistics",
+  "stats-list": "The Stat Calculations list, on One-Variable Statistics",
   "onevar-lists": "The box that asks for the number of lists",
-  "onevar-minutes": "The One-Variable Statistics box with minutes chosen",
+  "onevar-minutes": "The One-Variable Statistics box, with a[] as the X1 List",
+  "onevar-results": "The results in columns B and C, with the values replaced by question marks",
+  "onevar-more": "The rest of the results: the quartiles, the median and the maximum, with the values replaced by question marks",
   "list-sleep": "The sleep list with all five values typed in",
   "data-empty": "A new Data & Statistics page, before choosing a variable",
   "dotplot-sleep": "The dotplot of sleep",
@@ -81,7 +85,7 @@ const distribution = (name, id, not) => [
 export const type = (say, why, value, screen, last) => step(say, why, [...digits(value), ...(last ? [] : ["tab"])], screen, { yours: digits(value), stuck: typedTip, ...(last ? {} : { note: filled }) });
 const enter = (why = "Your calculator shows the answer. Check it below.", stuck) => step("Press enter.", why, ["enter"], null, { stuck });
 
-export const listStep = (names, screen) => step(`Type your data into ${names}.`, "Name the list in the top cell, then type one value in each row.", ["enter"], screen, { press: "Press <b>enter</b> after each value.", help: "enter-data", stuck: "The name goes in the very top cell, above row 1. If old numbers are in the column, delete them first." });
+export const listStep = (names, screen) => step(`Type your data into ${names}.`, "Name the list in the very top cell. Then go down past the gray = row and start in row 1.", ["enter"], screen, { press: "Press <b>enter</b> after the name and after each value.", help: "enter-data", stuck: "The name goes in the very top cell, above row 1. If old numbers are in the column, delete them first." });
 export const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty");
 export const pickVariable = (name, screen, more = {}) => step(`Choose ${name} for the bottom axis.`, "Move the pointer to “Click to add variable” at the bottom.", ["click"], screen, { press: `Press <b>click</b>, then choose <b>${name}</b>.`, stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell.", ...more });
 
@@ -136,11 +140,18 @@ const normalCheck = (answer, mistakes) => ({ answer, probability: true, mistakes
 const LET_SCORE = "Let X = the score of a randomly chosen student.";
 
 const oneVar = (screen, listName, freq) => [
-  step("Open One-Variable Statistics.", "Choose Statistics, then Stat Calculations, then One-Variable Statistics.", ["menu", "4", "1"], "stats-menu", { press: "Press <b>menu</b>, <b>4</b>, <b>1</b>, <b>1</b>.", stuck: "If Statistics isn’t number 4, you’re not on the spreadsheet page." }),
-  step("Keep the number of lists at 1.", freq ? "The probabilities don’t count as a second list." : "You have one list of data.", ["enter"], "onevar-lists"),
-  step(`Choose ${listName} as the X1 List.`, "Open the list of names and pick yours.", ["right", "click", "tab"], screen, { press: `Press <b>▶</b>, choose <b>${listName}</b>, then press <b>tab</b>.`, note: freq ? filled : undefined, stuck: "If you can’t find your list, type its name instead." }),
-  ...(freq ? [step(`Choose ${freq} as the Frequency List.`, "This tells the calculator how likely each value is.", ["right", "click"], screen, { press: `Press <b>▶</b>, then choose <b>${freq}</b>.`, stuck: "If you leave this at 1, every value counts equally and the answers are wrong." })] : []),
-  step("Press enter, then scroll down.", "The results appear in the next columns.", ["enter", "down"], null, { press: "Press <b>enter</b>, then <b>▼</b> to see the rest." }),
+  step("Open Statistics.", "It’s number 4 in the menu.", ["menu", "4"], "stats-menu", { stuck: "If Statistics isn’t number 4, you’re not on the spreadsheet page." }),
+  step("Open Stat Calculations.", "It’s number 1 in the list.", ["1"], "stats-list", { stuck: menuTip }),
+  step("Choose One-Variable Statistics.", "It’s number 1 in the list.", ["1"], "onevar-lists", { stuck: "If a different box opens, press esc and try again." }),
+  step("Keep the number of lists at 1.", freq ? "The probabilities don’t count as a second list." : "You have one list of data.", ["enter"], "onevar-minutes", { stuck: "The box may call it “Num of Lists”. If it doesn’t say 1, type 1." }),
+  ...(freq ? [
+    step(`Check that X1 List is ${listName}.`, "The calculator may fill in a[], which means column A. If that’s your list, leave it.", ["tab"], screen, { note: filled, stuck: `If it shows something else, type ${listName}, then press tab.` }),
+    step(`Choose ${freq} as the Frequency List.`, "This tells the calculator how likely each value is.", ["right", "click"], screen, { press: `Press <b>▶</b>, then choose <b>${freq}</b>.`, stuck: `If you can’t find your list, type ${freq} instead. If you leave this at 1, every value counts equally and the answers are wrong.` }),
+    step("Press enter, then scroll down.", "The results appear in the next columns.", ["enter", "down"], null, { press: "Press <b>enter</b>, then <b>▼</b> to see the rest." }),
+  ] : [
+    step("Check the X1 List, then press enter.", "a[] means column A. That’s your data, so leave it.", ["enter"], "onevar-results", { note: "Your own numbers appear where the ? marks are.", stuck: `If X1 List shows something else, type ${listName} in it before you press enter.` }),
+    step("Scroll down for the rest.", "n, the median and the quartiles are below sx.", ["down"], "onevar-more", { press: "Press <b>▼</b> until you reach them.", note: "Your own numbers appear where the ? marks are." }),
+  ]),
 ];
 
 export const GROUPS = [
@@ -275,7 +286,12 @@ export const QUESTIONS = [
     example: "What’s the average, and how spread out is the data?",
     intro: ["Five friends wrote down their homework minutes: 12, 15, 11, 18 and 14. Your data will be different, but the steps are the same."],
     idea: { title: "Use One-Variable Statistics", text: "It works out everything at once. Copy only what the question asks for.", table: [["mean", "x̄"], ["standard deviation", "sx"], ["how many values", "n"], ["quartiles", "Q₁X and Q₃X"], ["median", "MedianX"]], after: "Use sx, not σx, when your data is a sample. It almost always is." },
-    steps: [...listPage, listStep("a list named minutes", "list-minutes"), ...oneVar("onevar-minutes", "minutes")],
+    steps: [
+      ...listPage,
+      step("Name the list minutes.", "The name goes at the very top, beside the letter A.", ["up", "enter"], "list-named", { press: "Press <b>▲</b> until you reach the top. Type <b>minutes</b>, then press <b>enter</b>.", help: "enter-data", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." }),
+      step("Type your data, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["down", "enter"], "list-minutes", { press: "Press <b>▼</b> once. Then type each value and press <b>enter</b>.", stuck: "Leave the gray = row empty. Your first value goes in row 1. If old numbers are in the column, delete them first." }),
+      ...oneVar("onevar-minutes", "minutes"),
+    ],
     check: {
       answer: Math.sqrt(7.5), label: "What is the standard deviation, sx?", fallback: "Check that n is 5. If it isn’t, a value is missing or there’s an extra one.",
       mistakes: [{ value: Math.sqrt(6), text: "That’s σx. Your data is a sample, so use sx." }, { value: 14, text: "That’s the mean. Scroll down to sx." }, { value: 7.5, text: "That’s the variance. The standard deviation is its square root." }],
@@ -399,7 +415,7 @@ export const QUESTIONS = [
       ...listPage,
       step("Move to the top of column A.", "Go up until the cell beside the letter A is selected.", ["up"], "list-empty", { press: "Press <b>▲</b> until you reach the top." }),
       step("Type the name hours.", "Use the letter keys.", ["h", "o", "u", "r", "s", "enter"], "list-hours", { press: "Type <b>hours</b>, then press <b>enter</b>.", note: "It looks like this after step 5.", stuck: "If you see an error, the name may have a space in it, or you typed it one row too low." }),
-      step("Type your numbers, starting in row 1.", "One number in each row.", ["3", "7", "4", "6", "5", "enter"], "list-hours", { press: "Press <b>enter</b> after each number.", yours: ["3", "7", "4", "6", "5"], stuck: "The gray row under the name is for formulas. Your first number goes in row 1, below it." }),
+      step("Type your numbers, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["3", "7", "4", "6", "5", "enter"], "list-hours", { press: "Press <b>▼</b> once. Then type each number and press <b>enter</b>.", yours: ["3", "7", "4", "6", "5"], stuck: "The gray row under the name is for formulas. Your first number goes in row 1, below it." }),
       step("Add a Calculator page.", "You’ll use it to check your typing.", ["ctrl", "doc", "1"], "calc-empty"),
       step("Type sum(hours).", "This adds up your list.", ["s", "u", "m", "lparen", "h", "o", "r", "rparen"], "sum-hours", { press: "Type <b>sum(hours)</b>." }),
       enter("If the sum is right, your numbers are too. Check it below."),

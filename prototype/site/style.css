@@ -71,3 +71,5 @@ nav{display:flex;flex-wrap:wrap;gap:4px 28px}nav [aria-current]{color:var(--ink)
 @media(max-width:900px){.ask{display:block}.ask figcaption{font-size:17px}}
 .ask svg text{font:700 21px guide,Verdana,sans-serif;fill:var(--ink)}
 @media(max-width:900px){.ask svg text{font-size:24px}}
+.s>button{column-gap:8px}@media(max-width:900px){.calc .screen:has(img){padding:0;border-radius:4px}}
+@media(min-width:901px){.more{padding-left:42px}}

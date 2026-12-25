@@ -226,7 +226,7 @@ export const QUESTIONS = [
     idea: { title: "Subtract first, then test one list", grid: { head: ["Student", "A", "B", "C", "D", "E", "F"], rows: [["Before", 70, 65, 80, 74, 68, 77], ["After", 75, 68, 79, 81, 72, 80], ["After − before", ...DIFFS.map((d) => String(d).replace("-", "−"))]] }, text: "Six pairs become six differences. That’s one list, so it’s a one-sample t test on the differences." },
     steps: [
       ...listPage, listStep("a list named diff", "list-diff"),
-      step("Open Stat Tests.", "Stay on the spreadsheet page.", ["menu", "4"], "calc-tests", { press: "Press <b>menu</b>, <b>4</b>, then choose <b>Stat Tests</b>.", stuck: "If Statistics isn’t number 4, you’re not on the spreadsheet page." }),
+      step("Open Stat Tests.", "Stay on the spreadsheet page.", ["menu", "4"], "calc-tests", { press: "Press <b>menu</b>, <b>4</b>, <b>4</b>.", stuck: "If Statistics isn’t number 4, you’re not on the spreadsheet page." }),
       step("Choose t Test, then Data.", "Data means you have a list.", ["down", "enter"], "input-method", { press: "Choose <b>t Test</b>. Then pick <b>Data</b> and press <b>enter</b>.", stuck: "Don’t choose 2-Sample t Test. The pairs are already one list." }),
       step("Type 0 for μ₀.", "H₀ says the mean difference is 0.", ["0", "tab"], "pairs-test", { note: filled }),
       step("Choose diff as the List.", "Leave the Frequency List at 1.", ["right", "click", "tab"], "pairs-test", { press: "Press <b>▶</b>, choose <b>diff</b>, then press <b>tab</b>.", note: filled }),
@@ -291,7 +291,7 @@ export const QUESTIONS = [
     idea: { title: "Use Linear Regression (a+bx)", plot: "line", text: "One command gives you all four numbers.", table: [["a", "the y-intercept"], ["b", "the slope"], ["r", "strength and direction, from −1 to 1"], ["r²", "how much of the variation in y the line explains"]] },
     steps: [
       ...listPage, studyList,
-      step("Open Linear Regression (a+bx).", "Choose Statistics, then Stat Calculations.", ["menu", "4", "1"], "regression-box", { press: "Press <b>menu</b>, <b>4</b>, <b>1</b>, then choose <b>Linear Regression (a+bx)</b>.", note: filled, stuck: "There’s also an (mx+b) version. The line is the same, but the letters are different, so use (a+bx)." }),
+      step("Open Linear Regression (a+bx).", "Choose Statistics, then Stat Calculations.", ["menu", "4", "1"], "regression-box", { press: "Press <b>menu</b>, <b>4</b>, <b>1</b>, <b>4</b>.", note: filled, stuck: "There’s also an (mx+b) version. The line is the same, but the letters are different, so use (a+bx)." }),
       step("Choose hours as the X List.", "X is what you predict from.", ["right", "click", "tab"], "regression-box", { press: "Press <b>▶</b>, choose <b>hours</b>, then press <b>tab</b>.", note: filled }),
       step("Choose score as the Y List.", "Y is what you predict.", ["right", "click"], "regression-box", { press: "Press <b>▶</b>, then choose <b>score</b>.", note: filled, stuck: "If you swap X and Y, r stays the same but the line is wrong." }),
       step("Press enter, then scroll down.", "a, b, r² and r appear in the next columns.", ["enter", "down"], null, { press: "Press <b>enter</b>, then <b>▼</b> to see the rest." }),
