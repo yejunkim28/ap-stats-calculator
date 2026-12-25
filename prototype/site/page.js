@@ -57,7 +57,7 @@ function start(root, data) {
       if (mine && s.color) k.classList.add(s.color);
       if (on || mine) k.parentNode.append(k); // on top, so the next key doesn't cover its outline
     });
-    calc.classList.toggle("letters", [...s.keys, ...yours].some((k) => LETTER_KEYS.includes(k)));
+    calc.classList.toggle("letters", s.letters);
     const image = IMAGES[s.screen];
     if (image) $("#screen").replaceChildren(Object.assign(new Image(), { src: image, alt: SCREENS[s.screen] }));
     else $("#screen").innerHTML = s.sketch;

@@ -9,7 +9,7 @@ import { PRACTICE } from "../prototype/site/practice.mjs";
 import * as S from "../prototype/site/stats.mjs";
 import { SCENES } from "../prototype/site/scenes.mjs";
 import { minDecimalsFor } from "../build/validate.js";
-import { build } from "../prototype/site/build.mjs";
+import { build, needsLetters } from "../prototype/site/build.mjs";
 
 const withCheck = QUESTIONS.filter((q) => q.check).map((q) => [q.slug, { ...q.check, minDecimals: minDecimalsFor(q.check.answer) }]);
 const get = (slug) => withCheck.find(([s]) => s === slug)[1];
@@ -163,4 +163,12 @@ test("the steps show the real calculator drawing, with its own screen taken out"
   assert.equal((svg.match(/<g[ >]/g) ?? []).length, (svg.match(/<\/g>/g) ?? []).length);
   for (const q of QUESTIONS) for (const s of q.steps) for (const k of [...s.keys, ...(s.yours ?? [])]) assert.ok(svg.includes(`data-key="${k}"`), `${q.slug}: ${k}`);
   fs.rmSync(out, { recursive: true });
+});
+
+test("the letter keys show on a phone whenever a step has you type a word", () => {
+  const shown = (slug) => QUESTIONS.find((q) => q.slug === slug).steps.filter(needsLetters).map((s) => s.do);
+  assert.deepEqual(shown("mean-sd"), ["Name the list minutes."]);
+  assert.deepEqual(shown("chi-square"), ["Store it as obs."]);
+  for (const slug of ["histogram", "boxplot", "compare-groups", "probability-table", "matched-pairs", "scatterplot"]) assert.ok(shown(slug).some((t) => / named /.test(t)), slug);
+  assert.deepEqual(shown("exactly"), []);
 });

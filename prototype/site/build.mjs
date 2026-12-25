@@ -84,7 +84,9 @@ const CALC_SVG = DRAWING
   .replace(/ id="/g, ' id="cx-').replace(/url\(#/g, "url(#cx-");
 for (const id of KEY_IDS) if (!CALC_SVG.includes(`data-key="${id}"`)) throw new Error(`calculator.svg has no "${id}" key`);
 const KEY_NAMES = Object.fromEntries(KEYS.map((k) => [k.id, k.label]));
-const LETTER_KEYS = KEYS.filter((k) => k.area === "letters").map((k) => k.id);
+const LETTER_KEYS = new Set(KEYS.filter((k) => k.area === "letters").map((k) => k.id));
+// A step needs the letter keys if it presses one, or if you type a word: "a list named sleep", "Type <b>obs</b>".
+export const needsLetters = (s) => [...s.keys, ...(s.yours ?? [])].some((k) => LETTER_KEYS.has(k)) || /\bnamed [a-z]/.test(s.do) || /\btype <b>[a-z]{2,}/i.test(s.press ?? "");
 const CALC = `<div class="calc" aria-hidden="true"><div class="device"></div><p class="cap" id="cap"></p><div class="screen" id="screen"></div></div>`;
 
 // Long number lines skip the middle: 0 to 6, then the last number.
@@ -211,7 +213,7 @@ ${write
     ? `<section><h2>Write this on the exam</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${H(s)}</span>`).join(" ")}</p><p>${esc(write.note)}</p>${practice}</section>`
     : `<section><h2>Try it again on your own</h2><p>Do the same steps with new numbers, without looking.</p>${practice}</section>`}
 ${wording ? `<section><h2>If your problem says something else</h2>${table(idea.table.map(([a, b]) => [`“${a}”`, `use ${b}`]))}</section>` : ""}${idea.formula ? FORMULA : ""}${q.intro[1] ? `<section><h2>Is this the right page?</h2><p>${esc(q.intro[1])}</p></section>` : ""}`, {
-      steps: q.steps.map((s, i) => ({ ...s, sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
+      steps: q.steps.map((s, i) => ({ ...s, letters: needsLetters(s), sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
       check: check && { ...check, minDecimals: minDecimalsFor(check.answer) },
       done: write ? "Now write the whole line, with the labels." : "You’re ready for the practice problems.",
     }, q.unit);
@@ -237,7 +239,7 @@ export function build(target = path.join(dir, "dist"), web = false) {
   }
   const missing = Object.keys(SCREENS).length - Object.keys(images).length;
   const css = [400, 600, 700].map((w) => `@font-face{font-family:guide;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `lexend-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
-  const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)}, CALC_SVG = ${json(CALC_SVG)}, KEY_NAMES = ${json(KEY_NAMES)}, LETTER_KEYS = ${json(LETTER_KEYS)};\n${read("page.js")}`;
+  const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)}, CALC_SVG = ${json(CALC_SVG)}, KEY_NAMES = ${json(KEY_NAMES)};\n${read("page.js")}`;
   const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${CHECKED ? "some screenshots are missing" : "calculator steps not checked yet"}.</p>`;
   const nav = (link, unit) => `<a href="${link("")}">TI-Nspire Guide</a><nav aria-label="Units">${UNITS.map((u) => `<a href="${link("", u.id)}" data-unit="${u.unit}"${u.unit === unit ? ' aria-current="true"' : ""}>${u.nav}</a>`).join("")}</nav>`;
   const shell = (title, link, style, main, script, unit) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${draft}<header>${nav(link, unit)}</header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
