@@ -33,6 +33,7 @@ export const SCREENS = {
   "invnorm-empty": "The Inverse Normal box, before typing",
   "invnorm-top": "The Inverse Normal box with 0.90, 100 and 15 typed in",
   "list-empty": "An empty Lists & Spreadsheet page",
+  "list-top": "The top cell of column A, selected",
   "list-hours": "The hours list with all five values typed in",
   "sum-hours": "sum(hours) typed on a Calculator page, before pressing enter",
   "list-named": "The name minutes at the top of column A",
@@ -63,9 +64,18 @@ export const SCREENS = {
   "window-zoom": "The Window/Zoom list, just opened",
   "zoom-out": "The graph after choosing Zoom - Out, with a magnifying glass as the pointer",
   "histogram-zoomed": "The whole histogram after zooming out",
-  "list-apps": "The apps list with all six values typed in",
+  "apps-named": "The name apps at the top of column A",
+  "list-apps": "The apps list, showing the first five of its six values",
+  "data-apps": "A new Data & Statistics page with the apps values as scattered dots",
+  "variable-apps": "The list of names that opens at the bottom of the graph, showing apps",
   "dotplot-apps": "The dotplot of apps",
-  "boxplot-apps": "The boxplot of apps, with the pointer on the box so Q1 and Q3 show",
+  "apps-menu": "The menu, open over the dotplot of apps",
+  "apps-plot-type": "The Plot Type menu, open over the dotplot of apps",
+  "boxplot-apps": "The boxplot of apps, with a separate dot at 25",
+  "boxplot-q1": "The boxplot with the pointer on the left end of the box, showing Q1: 5",
+  "boxplot-median": "The boxplot with the pointer on the line inside the box, showing Median: 6",
+  "boxplot-q3": "The boxplot with the pointer on the right end of the box, showing Q3: 8",
+  "boxplot-dot": "The boxplot with the pointer on the separate dot, showing 25",
   "list-hands": "The left and right lists, both filled in",
   "boxplot-left": "The boxplot of left",
   "add-variable": "The Plot Properties menu, on Add X Variable",
@@ -107,6 +117,13 @@ const nameList = (name, screen) => step(`Name the list ${name}.`, "The name goes
 const typeData = (screen) => step("Type your data, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["down", "enter"], screen, { press: "Press <b>▼</b> once. Then type each value and press <b>enter</b>.", stuck: "Leave the gray = row empty. Your first value goes in row 1. If old numbers are in the column, delete them first." });
 export const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty", { note: "This picture uses a list named sleep. Yours shows your own list." });
 export const pickVariable = (name, screen, more = {}) => step(`Choose ${name} for the bottom axis.`, "Move the pointer to “Click to add variable” at the bottom.", ["click"], screen, { press: `Press <b>click</b>, then choose <b>${name}</b>.`, stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell.", ...more });
+// Both pages reach this at step 6, which the "go back" tip relies on.
+const dotplot = (name, dots, names, plot) => [
+  step("Open the list of pages.", "You’ll add a second page for the graph.", ["ctrl", "doc"], "page-list", { press: "Press and let go of <b>ctrl</b>, then press <b>doc</b>.", stuck: "If the list doesn’t open, press esc and try both keys again." }),
+  step("Choose Data & Statistics.", "This is the page that draws graphs.", ["5"], dots, { press: "Press <b>5</b> (Add Data & Statistics).", note: "The dots stay scattered until you choose a list.", stuck: "If a different page opens, press ctrl, then esc to undo, and go back to step 6." }),
+  step("Click the bottom of the graph.", "A list of names opens. Use the bottom one, not the one on the left side.", ["click"], names, { press: "Move the pointer to “Click to add variable” at the bottom, then press <b>click</b>.", stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell." }),
+  step(`Choose ${name}.`, "The dots line up into a dotplot.", ["enter"], plot, { stuck: "If the numbers run up the left side, you clicked the left one. Press ctrl, then esc to undo, and click the bottom one." }),
+];
 
 // ---- Binomial: one situation, four questions ----
 const N = 20, P = 0.1;
@@ -325,10 +342,7 @@ export const QUESTIONS = [
     steps: [
       ...listPage,
       nameList("sleep", "sleep-named"), typeData("list-sleep"),
-      step("Open the list of pages.", "You’ll add a second page for the graph.", ["ctrl", "doc"], "page-list", { press: "Press and let go of <b>ctrl</b>, then press <b>doc</b>.", stuck: "If the list doesn’t open, press esc and try both keys again." }),
-      step("Choose Data & Statistics.", "This is the page that draws graphs.", ["5"], "data-empty", { press: "Press <b>5</b> (Add Data & Statistics).", note: "The dots stay scattered until you choose a list.", stuck: "If a different page opens, press ctrl, then esc to undo, and go back to step 6." }),
-      step("Click the bottom of the graph.", "A list of names opens. Use the bottom one, not the one on the left side.", ["click"], "variable-list", { press: "Move the pointer to “Click to add variable” at the bottom, then press <b>click</b>.", stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell." }),
-      step("Choose sleep.", "The dots line up into a dotplot.", ["enter"], "dotplot-sleep", { stuck: "If the numbers run up the left side, you clicked the left one. Press ctrl, then esc to undo, and click the bottom one." }),
+      ...dotplot("sleep", "data-empty", "variable-list", "dotplot-sleep"),
       step("Press menu.", "The menu opens over the graph.", ["menu"], "graph-menu", { stuck: "If you don’t see Plot Type, press esc, click on the graph, and try again." }),
       step("Choose Plot Type.", "It’s number 1 in the menu.", ["1"], "plot-type", { stuck: menuTip }),
       step("Choose Histogram.", "It’s number 3 in the list.", ["3"], "histogram-sleep"),
@@ -354,10 +368,16 @@ export const QUESTIONS = [
     intro: ["Six students counted the apps on their home screen: 6, 25, 3, 8, 5 and 6. Is 25 an outlier? Your data will be different, but the steps are the same."],
     idea: { title: "Find the fences yourself", box: true, text: "This boxplot is an example, not your data. A value is an outlier if it’s past a fence. IQR means Q3 − Q1.", table: [["lower fence", "Q1 − 1.5 × IQR"], ["upper fence", "Q3 + 1.5 × IQR"]] },
     steps: [
-      ...listPage, listStep("a list named apps", "list-apps"), graphPage, pickVariable("apps", "dotplot-apps"),
-      step("Open Plot Type.", "It’s number 1 in the menu.", ["menu", "1"], "plot-type", { note: "The graph behind the menu is from another example.", stuck: "If you don’t see Plot Type, click on the graph first." }),
-      step("Choose Box Plot.", "It’s number 2 in the list.", ["2"], "boxplot-apps"),
-      step("Read Q1 and Q3.", "Move the pointer over the box and the numbers appear. Use them to find the fences.", ["left", "right"], "boxplot-apps", { press: "Use the touchpad to move the pointer over the box." }),
+      ...listPage,
+      nameList("apps", "apps-named"), { ...typeData("list-apps"), note: "The sixth value is just below these." },
+      ...dotplot("apps", "data-apps", "variable-apps", "dotplot-apps"),
+      step("Press menu.", "The menu opens over the graph.", ["menu"], "apps-menu", { stuck: "If you don’t see Plot Type, press esc, click on the graph, and try again." }),
+      step("Choose Plot Type.", "It’s number 1 in the menu.", ["1"], "apps-plot-type", { stuck: menuTip }),
+      step("Choose Box Plot.", "It’s number 2 in the list.", ["2"], "boxplot-apps", { note: "The 3 shows because the pointer is on the lowest value." }),
+      step("Read Q1.", "It’s the left end of the box. Write it down for the fences.", ["left", "right"], "boxplot-q1", { press: "Move the pointer to the <b>left end</b> of the box.", stuck: "The numbers show one at a time. Move the pointer slowly until you see Q1." }),
+      step("Read the median.", "It’s the line inside the box. You don’t need it for the fences.", ["left", "right"], "boxplot-median", { press: "Move the pointer to the <b>line inside</b> the box." }),
+      step("Read Q3.", "It’s the right end of the box. Write it down too.", ["left", "right"], "boxplot-q3", { press: "Move the pointer to the <b>right end</b> of the box." }),
+      step("Check the separate dot.", "The calculator draws an outlier as its own dot. On the exam, you still have to show the fences.", ["left", "right"], "boxplot-dot", { press: "Move the pointer to the <b>dot</b>.", stuck: "If there’s no separate dot, your data has no outliers." }),
     ],
     check: {
       answer: 12.5, label: "What is the upper fence, Q3 + 1.5 × IQR?", fallback: "Subtract to get the IQR, multiply it by 1.5, then add Q3.",
@@ -447,7 +467,7 @@ export const QUESTIONS = [
     idea: { title: "One list for each variable", text: "Each column is a list. Give it a short name with no spaces, so you can find it later.", after: "Old numbers left in a column get counted too. Start a new document if you’re not sure." },
     steps: [
       ...listPage,
-      step("Move to the top of column A.", "Go up until the cell beside the letter A is selected.", ["up"], "list-empty", { press: "Press <b>▲</b> until you reach the top." }),
+      step("Move to the top of column A.", "Go up until the cell beside the letter A is selected.", ["up"], "list-top", { press: "Press <b>▲</b> until you reach the top." }),
       step("Type the name hours.", "Use the letter keys.", ["h", "o", "u", "r", "s", "enter"], "list-hours", { press: "Type <b>hours</b>, then press <b>enter</b>.", note: "It looks like this after step 6.", stuck: "If you see an error, the name may have a space in it, or you typed it one row too low." }),
       step("Type your numbers, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["3", "7", "4", "6", "5", "enter"], "list-hours", { press: "Press <b>▼</b> once. Then type each number and press <b>enter</b>.", yours: ["3", "7", "4", "6", "5"], stuck: "The gray row under the name is for formulas. Your first number goes in row 1, below it." }),
       step("Add a Calculator page.", "You’ll use it to check your typing.", ["ctrl", "doc", "1"], "calc-empty", { note: "Yours is page 1.2, next to your list." }),

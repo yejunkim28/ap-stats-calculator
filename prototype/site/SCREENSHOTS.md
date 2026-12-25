@@ -1,6 +1,6 @@
 # Screenshots to take
 
-93 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+103 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -85,9 +85,18 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Boxplot and outliers
 
-- [ ] `list-apps`: The apps list with all six values typed in
+- [x] `apps-named`: The name apps at the top of column A
+- [x] `list-apps`: The apps list, showing the first five of its six values
+- [x] `data-apps`: A new Data & Statistics page with the apps values as scattered dots
+- [x] `variable-apps`: The list of names that opens at the bottom of the graph, showing apps
 - [ ] `dotplot-apps`: The dotplot of apps
-- [ ] `boxplot-apps`: The boxplot of apps, with the pointer on the box so Q1 and Q3 show
+- [x] `apps-menu`: The menu, open over the dotplot of apps
+- [x] `apps-plot-type`: The Plot Type menu, open over the dotplot of apps
+- [x] `boxplot-apps`: The boxplot of apps, with a separate dot at 25
+- [x] `boxplot-q1`: The boxplot with the pointer on the left end of the box, showing Q1: 5
+- [x] `boxplot-median`: The boxplot with the pointer on the line inside the box, showing Median: 6
+- [x] `boxplot-q3`: The boxplot with the pointer on the right end of the box, showing Q3: 8
+- [x] `boxplot-dot`: The boxplot with the pointer on the separate dot, showing 25
 
 ## Comparing two groups
 
@@ -116,6 +125,7 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Entering data
 
+- [x] `list-top`: The top cell of column A, selected
 - [ ] `list-hours`: The hours list with all five values typed in
 - [ ] `sum-hours`: sum(hours) typed on a Calculator page, before pressing enter
 
