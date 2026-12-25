@@ -29,14 +29,17 @@ table{border-collapse:collapse}.dist th,.dist td{border:2px solid var(--line);pa
 .s>button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:34px 1fr;width:100%;padding:6px 0;color:var(--soft)}.s>button:hover{color:var(--ink);text-decoration:underline}.s>button:focus-visible{outline:3px solid var(--link)}
 .s.on{border-color:var(--ink);padding-top:12px;padding-bottom:18px}.s.on>button{color:var(--ink);font-size:26px;line-height:1.25;font-weight:700;text-decoration:none;cursor:default}
 .more{padding-left:34px}.press{font-size:22px;margin-top:4px}.press b{font-weight:700}.why{margin-top:4px}.odd{color:var(--soft);font-size:18px;margin-top:10px}.help{margin-top:8px}.next{margin-top:16px}
-.calc{position:sticky;top:20px;margin-top:34px;background:#DCE1E8;border-radius:22px 22px 34px 34px;padding:18px 18px 22px}
-.screen{background:#fff;border-radius:6px;aspect-ratio:4/3;overflow:hidden;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;font-size:19px;line-height:1.35}.screen:has(img){padding:0}.screen img{width:100%;height:100%;object-fit:contain}
-.screen .pick{background:var(--ink);color:#fff;font-weight:700;padding:8px 14px;border-radius:4px;font-size:22px}.screen .see{color:var(--soft);font-size:17px;margin-bottom:4px}.screen dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}.screen dd{margin:0;min-width:92px;height:34px;border:2px solid var(--line);border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:20px}.screen dd.now{border-color:var(--ink)}
-.cap{font-size:15px;color:#3E4858;text-align:center;margin-top:7px}
-.top,.main,.let{display:grid;gap:6px;margin-top:12px}.top{grid-template-columns:repeat(4,1fr);grid-auto-rows:31px}.pad{grid-row:1/4;grid-column:2/4;place-self:center;width:104px;height:104px;border-radius:50%;background:#EDF0F4;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}.main{grid-template-columns:repeat(6,1fr);grid-auto-rows:38px}.let{grid-template-columns:repeat(7,1fr);grid-auto-rows:26px;gap:4px}
-.key{display:grid;place-items:center;background:#EDF0F4;color:#667080;border-radius:6px;font-size:14px;line-height:1}.key.dig{font-size:19px}.pad .key{background:none;font-size:12px}
-.key.now{background:var(--ink)!important;color:#fff;font-weight:700;font-size:16px}.key.now.dig{font-size:22px}.key.yours{color:var(--ink);box-shadow:0 0 0 3px var(--ink);background:var(--a)!important}.key.yours.b{background:var(--b)!important}.key.yours.c{background:var(--c)!important}.key.yours.d{background:var(--d)!important}
-.calc:not(.letters) .let{display:none}
+.calc{--w:min(100%,max(300px,calc((100vh - 40px)*.478)));position:sticky;top:20px;margin-top:34px;width:var(--w);justify-self:center;container-type:inline-size}
+.device svg{display:block;width:100%;height:auto}
+/* The screen's place on the drawing. 1cqw is 1% of the calculator's width. */
+.screen{position:absolute;left:15.75cqw;top:20.8cqw;width:68.3cqw;height:51.3cqw;background:#fff;overflow:hidden;padding:3cqw 3.6cqw;display:flex;flex-direction:column;justify-content:center;font-size:4.5cqw;line-height:1.35}.screen:has(img){padding:0}.screen img{width:100%;height:100%;display:block}
+.screen .pick{background:var(--ink);color:#fff;font-weight:700;padding:.4em .6em;border-radius:4px;font-size:1.15em}.screen .see{color:var(--soft);font-size:.9em;margin-bottom:.2em}.screen dl{display:grid;grid-template-columns:1fr auto;gap:.3em .6em;align-items:center}.screen dd{margin:0;min-width:4.6em;height:1.75em;border:2px solid var(--line);border-radius:4px;display:grid;place-items:center;font-weight:700}.screen dd.now{border-color:var(--ink)}
+.cap{position:absolute;left:15.75cqw;top:2cqw;width:68.3cqw;height:17cqw;display:grid;place-items:center;font-size:max(13px,3.8cqw);line-height:1.3;color:#E4E8EE;text-align:center}
+/* Keys to press light up: white, or the highlighter color of the number being typed */
+.now,.yours{--on:#fff;--ring:#FF9D1C}.yours{--on:var(--a);--ring:var(--on)}.yours.b{--on:var(--b)}.yours.c{--on:var(--c)}.yours.d{--on:var(--d)}
+[data-key]:is(.now,.yours) rect{fill:var(--on)}[data-key]:is(.now,.yours) rect:first-child{stroke:var(--ring);stroke-width:12}
+[data-key]:is(.now,.yours) :is(path,circle)[fill="#F2F4F6"]{fill:var(--ink)}[data-key]:is(.now,.yours) path[stroke="#F2F4F6"]{stroke:var(--ink)}
+:is([data-key=up],[data-key=down],[data-key=left],[data-key=right]).now path{fill:#FF9D1C!important;stroke:#FF9D1C;stroke-width:14;stroke-linejoin:round}
 
 /* Check, write, extras */
 .ans{display:flex;gap:10px;margin-top:14px;max-width:400px}.ans input{font:700 26px guide,Verdana,sans-serif;color:inherit;border:2px solid var(--ink);border-radius:8px;height:56px;width:100%;min-width:0;padding:0 14px}
@@ -45,6 +48,8 @@ table{border-collapse:collapse}.dist th,.dist td{border:2px solid var(--line);pa
 .go{display:inline-block;font-size:22px;margin-top:12px}.formula .f{font-size:30px;font-weight:700;margin:12px 0}.formula sub,.formula sup{font-size:.62em;line-height:0}.formula ul{padding-left:24px}.formula li{margin:4px 0}
 
 /* Home, units, practice */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 56px;align-items:center}.hero img{display:block;width:210px;height:auto}.hero h1{font-size:52px}
+@media(max-width:900px){.hero{gap:20px}.hero img{width:clamp(96px,29vw,170px)}.hero h1{font-size:clamp(27px,7.6vw,42px)}}
 .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 56px}.unit+.unit{border-top:2px solid var(--line);padding-top:44px}.unit>p{font-size:21px}.part{margin-top:30px}.part h3{font-size:23px}.part h3+p{margin-top:2px}.part h3~.group{margin-top:18px}
 .pick2{display:grid;grid-template-columns:148px minmax(0,1fr);gap:22px;align-items:center;color:inherit;text-decoration:none;font-weight:400;min-height:84px}.pick2 svg{width:148px;height:auto;display:block}.pick2 b{display:block;font-size:23px;line-height:1.25;color:var(--link);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.pick2:hover b{text-decoration-thickness:3px}.pick2 span span{display:block;font-size:18px;line-height:1.35;margin-top:3px;color:var(--soft)}
 .plain .pick2{grid-template-columns:minmax(0,1fr);min-height:0}
@@ -55,15 +60,17 @@ body{font-size:18px}main{padding-top:28px}h1{font-size:32px}h2{font-size:27px}se
 .strip{font-size:19px}.strip li{flex:1;width:auto;height:46px}.strip .gap{flex:.8;width:auto}.bell text{font-size:24px}
 .dist th,.dist td{padding:8px 12px;font-size:19px}.words th,.words td{padding-right:20px}
 .work{display:block}.s{padding-left:14px}.s>button{grid-template-columns:30px 1fr}.s.on>button{font-size:23px}.more{padding-left:0}.press{font-size:20px}
-.calc{position:static;margin:14px 0 0;padding:12px 12px 14px;border-radius:16px}.calc .screen{aspect-ratio:auto;min-height:118px;padding:12px 16px}.screen dl{gap:4px 12px}.screen dd{height:28px}.top,.main{gap:5px;margin-top:9px}.top{grid-auto-rows:25px}.main{grid-auto-rows:31px}.pad{width:84px;height:84px}
+.calc{position:relative;top:0;width:100%;margin:14px 0 0}
+/* On a phone the letter keys fade out until a step needs them, so the keys and the button stay close */
+.calc:not(.letters) .device{height:170cqw;overflow:hidden;-webkit-mask:linear-gradient(#000 163cqw,transparent);mask:linear-gradient(#000 163cqw,transparent)}
 .next button{width:100%}.line{font-size:21px}.line.stack>span{font-size:20px}
 .group{grid-template-columns:minmax(0,1fr);gap:16px}.unit>p{font-size:19px}.pick2{grid-template-columns:112px minmax(0,1fr);gap:16px;min-height:66px}.pick2 svg{width:112px}.pick2 b{font-size:21px}}
 @media(max-width:900px){header{font-size:16px;gap:4px 16px}.bell.box text{font-size:19px}}
-.problem,p{text-wrap:pretty}#check p+p{margin-top:12px}.idea p+table{margin-top:14px}.pad .key.now{font-size:11px;border-radius:50%}
+.problem,p{text-wrap:pretty}#check p+p{margin-top:12px}.idea p+table{margin-top:14px}
 @media(max-width:900px){.calc,.more .next{max-width:420px}}
 nav{display:flex;flex-wrap:wrap;gap:4px 28px}nav [aria-current]{color:var(--ink);text-decoration-thickness:4px;text-decoration-color:var(--ink)}
 @media(max-width:900px){header>a{width:100%}nav{gap:4px 20px}.unit+.unit{padding-top:34px}}
-.scroll{overflow-x:auto}.screen dl.many{gap:2px 12px;font-size:16px}.screen dl.many dd{height:25px;font-size:16px}
+.scroll{overflow-x:auto}.screen dl.many{gap:.1em .6em;font-size:.82em}.screen dl.many dd{height:1.55em}
 .line.stack mark{font-weight:400}
 @media(max-width:900px){.scroll .dist th,.scroll .dist td{padding:7px 9px;font-size:16px}}
 /* The question as a picture, beside its words */
@@ -71,5 +78,5 @@ nav{display:flex;flex-wrap:wrap;gap:4px 28px}nav [aria-current]{color:var(--ink)
 @media(max-width:900px){.ask{display:block}.ask figcaption{font-size:17px}}
 .ask svg text{font:700 21px guide,Verdana,sans-serif;fill:var(--ink)}
 @media(max-width:900px){.ask svg text{font-size:24px}}
-.s>button{column-gap:8px}@media(max-width:900px){.calc .screen:has(img){padding:0;border-radius:4px}}
+.s>button{column-gap:8px}
 @media(min-width:901px){.more{padding-left:42px}}

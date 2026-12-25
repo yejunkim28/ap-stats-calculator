@@ -9,7 +9,7 @@ import { PRACTICE } from "../prototype/site/practice.mjs";
 import * as S from "../prototype/site/stats.mjs";
 import { SCENES } from "../prototype/site/scenes.mjs";
 import { minDecimalsFor } from "../build/validate.js";
-import { build } from "../prototype/site/build.mjs";
+import { build, needsLetters } from "../prototype/site/build.mjs";
 
 const withCheck = QUESTIONS.filter((q) => q.check).map((q) => [q.slug, { ...q.check, minDecimals: minDecimalsFor(q.check.answer) }]);
 const get = (slug) => withCheck.find(([s]) => s === slug)[1];
@@ -68,6 +68,8 @@ test("every page builds and every link goes somewhere", () => {
   const home = fs.readFileSync(path.join(out, "index.html"), "utf8");
   for (const id of ["unit-1", "unit-2", "unit-3", "unit-4", "unit-5", "basics"]) assert.ok(home.includes(`id="${id}"`), id);
   assert.equal(r.screens, Object.keys(SCREENS).length);
+  assert.ok(home.includes('src="calculator.svg"') && fs.existsSync(path.join(out, "calculator.svg")));
+  assert.ok(!fs.readFileSync(path.join(out, "preview.html"), "utf8").includes('src=\\"calculator.svg'));
   for (const f of fs.readdirSync(out, { recursive: true }).filter((x) => x.endsWith("index.html"))) {
     const html = fs.readFileSync(path.join(out, f), "utf8");
     assert.ok(!html.includes("undefined"), f);
@@ -150,4 +152,23 @@ test("every topic with a question has a picture of it, and the picture never sho
     const shown = [...art.matchAll(/<text[^>]*>([^<]*)/g)].map((m) => m[1]).join(" ") + label + text;
     for (const digits of [1, 2, 3, 4]) assert.ok(!shown.includes(q.check.answer.toFixed(digits)), `${q.slug} shows its answer`);
   }
+});
+
+test("the steps show the real calculator drawing, with its own screen taken out", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
+  build(out, true);
+  const js = fs.readFileSync(path.join(out, "site.js"), "utf8");
+  const svg = JSON.parse(/CALC_SVG = ("(?:[^"\\]|\\.)*")/.exec(js)[1]);
+  assert.ok(!svg.includes("calculator-screen") && !svg.includes("<title"));
+  assert.equal((svg.match(/<g[ >]/g) ?? []).length, (svg.match(/<\/g>/g) ?? []).length);
+  for (const q of QUESTIONS) for (const s of q.steps) for (const k of [...s.keys, ...(s.yours ?? [])]) assert.ok(svg.includes(`data-key="${k}"`), `${q.slug}: ${k}`);
+  fs.rmSync(out, { recursive: true });
+});
+
+test("the letter keys show on a phone whenever a step has you type a word", () => {
+  const shown = (slug) => QUESTIONS.find((q) => q.slug === slug).steps.filter(needsLetters).map((s) => s.do);
+  assert.deepEqual(shown("mean-sd"), ["Name the list minutes."]);
+  assert.deepEqual(shown("chi-square"), ["Store it as obs."]);
+  for (const slug of ["histogram", "boxplot", "compare-groups", "probability-table", "matched-pairs", "scatterplot"]) assert.ok(shown(slug).some((t) => / named /.test(t)), slug);
+  assert.deepEqual(shown("exactly"), []);
 });

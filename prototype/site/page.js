@@ -16,7 +16,8 @@ function start(root, data) {
   if (!data.steps) return;
   let at = 0;
   const calc = $(".calc"), items = [...root.querySelectorAll(".s")], phone = matchMedia("(max-width:900px)");
-  const keyName = (id) => calc.querySelector(`[data-key="${id}"]`).textContent;
+  const keyName = (id) => KEY_NAMES[id];
+  $(".device").innerHTML = CALC_SVG;
   const para = (name, ...inside) => { const p = el("p", ""); p.className = name; p.append(...inside); return p; };
   const press = (s) => {
     const p = para("press");
@@ -48,14 +49,15 @@ function start(root, data) {
     more.lastChild.append(next);
     if (s.stuck) more.append(para("odd", el("b", "Looks different? "), s.stuck));
     items[at].append(more);
-    calc.querySelectorAll(".key").forEach((k) => {
+    calc.querySelectorAll("[data-key]").forEach((k) => {
       const mine = yours.includes(k.dataset.key), on = s.keys.includes(k.dataset.key);
       k.classList.remove("a", "b", "c", "d");
       k.classList.toggle("yours", mine);
       k.classList.toggle("now", on && !mine);
       if (mine && s.color) k.classList.add(s.color);
+      if (on || mine) k.parentNode.append(k); // on top, so the next key doesn't cover its outline
     });
-    calc.classList.toggle("letters", !!calc.querySelector(".let .now"));
+    calc.classList.toggle("letters", s.letters);
     const image = IMAGES[s.screen];
     if (image) $("#screen").replaceChildren(Object.assign(new Image(), { src: image, alt: SCREENS[s.screen] }));
     else $("#screen").innerHTML = s.sketch;

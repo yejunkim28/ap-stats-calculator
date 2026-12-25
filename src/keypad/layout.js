@@ -2,8 +2,8 @@
 // area "top":     4-column block around the touchpad (left keys col 0, right keys col 3,
 //                 ctrl / shift / var / del on row 3).
 // area "pad":     the round touchpad, a 3x3 grid (arrows + click in the middle).
-// area "main":    6 columns: 2 function columns, 3 digit columns, 1 operator column.
-// area "letters": 7-column letter block.
+// area "main":    7 columns: 2 function columns, 3 digit columns, 2 operator columns.
+// area "letters": 9 columns: symbols on both sides of 7 letter columns.
 
 function k(id, label, area, row, col, extra = {}) {
   return { id, label, area, row, col, ...extra };
@@ -32,47 +32,46 @@ export const KEYS = [
   // main block
   k("equals", "=", "main", 0, 0, { ariaLabel: "equals" }),
   k("trig", "trig", "main", 0, 1),
-  k("templates", "templ", "main", 0, 3, { ariaLabel: "templates" }),
-  k("catalog", "catalog", "main", 0, 4),
-  k("divide", "÷", "main", 0, 5, { ariaLabel: "divide" }),
+  k("7", "7", "main", 0, 2),
+  k("8", "8", "main", 0, 3),
+  k("9", "9", "main", 0, 4),
+  k("templates", "templ", "main", 0, 5, { ariaLabel: "templates" }),
+  k("catalog", "catalog", "main", 0, 6),
 
   k("caret", "^", "main", 1, 0, { ariaLabel: "caret (power)" }),
   k("square", "x²", "main", 1, 1, { ariaLabel: "x squared" }),
-  k("7", "7", "main", 1, 2),
-  k("8", "8", "main", 1, 3),
-  k("9", "9", "main", 1, 4),
+  k("4", "4", "main", 1, 2),
+  k("5", "5", "main", 1, 3),
+  k("6", "6", "main", 1, 4),
   k("times", "×", "main", 1, 5, { ariaLabel: "times" }),
+  k("divide", "÷", "main", 1, 6, { ariaLabel: "divide" }),
 
   k("exp", "eˣ", "main", 2, 0, { ariaLabel: "e to the x" }),
   k("tenpow", "10ˣ", "main", 2, 1, { ariaLabel: "10 to the x" }),
-  k("4", "4", "main", 2, 2),
-  k("5", "5", "main", 2, 3),
-  k("6", "6", "main", 2, 4),
-  k("minus", "−", "main", 2, 5, { ariaLabel: "minus" }),
+  k("1", "1", "main", 2, 2),
+  k("2", "2", "main", 2, 3),
+  k("3", "3", "main", 2, 4),
+  k("plus", "+", "main", 2, 5, { ariaLabel: "plus" }),
+  k("minus", "−", "main", 2, 6, { ariaLabel: "minus" }),
 
   k("lparen", "(", "main", 3, 0, { ariaLabel: "left parenthesis" }),
   k("rparen", ")", "main", 3, 1, { ariaLabel: "right parenthesis" }),
-  k("1", "1", "main", 3, 2),
-  k("2", "2", "main", 3, 3),
-  k("3", "3", "main", 3, 4),
-  k("plus", "+", "main", 3, 5, { ariaLabel: "plus" }),
-
-  k("0", "0", "main", 4, 2),
-  k("dot", ".", "main", 4, 3, { ariaLabel: "decimal point" }),
-  k("neg", "(−)", "main", 4, 4, { ariaLabel: "negative" }),
-  k("enter", "enter", "main", 4, 5),
+  k("0", "0", "main", 3, 2),
+  k("dot", ".", "main", 3, 3, { ariaLabel: "decimal point" }),
+  k("neg", "(−)", "main", 3, 4, { ariaLabel: "negative" }),
+  k("enter", "enter", "main", 3, 5, { span: 2 }),
 
   // letter block
   ..."abcdefghijklmnopqrstuvwxyz".split("").map((c, i) =>
-    k(c, c.toUpperCase(), "letters", Math.floor(i / 7), i % 7)
+    k(c, c.toUpperCase(), "letters", Math.floor(i / 7), (i % 7) + 1)
   ),
-  k("ee", "EE", "letters", 3, 5),
-  k("pi", "π▸", "letters", 3, 6, { ariaLabel: "pi" }),
-  k("comma", ",", "letters", 4, 0, { ariaLabel: "comma" }),
-  k("question", "?!▸", "letters", 4, 1, { ariaLabel: "question mark" }),
-  k("flag", "flag", "letters", 4, 2),
-  k("space", "space", "letters", 4, 3, { span: 2 }),
-  k("return", "↵", "letters", 4, 5, { span: 2, ariaLabel: "return" }),
+  k("ee", "EE", "letters", 0, 0),
+  k("question", "?!▸", "letters", 0, 8, { ariaLabel: "question mark" }),
+  k("pi", "π▸", "letters", 1, 0, { ariaLabel: "pi" }),
+  k("flag", "flag", "letters", 1, 8),
+  k("comma", ",", "letters", 2, 0, { ariaLabel: "comma" }),
+  k("return", "↵", "letters", 2, 8, { ariaLabel: "return" }),
+  k("space", "space", "letters", 3, 6, { span: 2 }),
 ];
 
 export const KEY_IDS = new Set(KEYS.map((key) => key.id));

@@ -75,9 +75,19 @@ function sketches(q) {
 }
 
 // ---- Pictures ----
-const digit = (id) => /^\d$/.test(id) || id === "dot" || id === "neg";
-const keys = (area) => KEYS.filter((k) => k.area === area).map((k) => `<span class="key${digit(k.id) ? " dig" : ""}" data-key="${k.id}" style="grid-row:${k.row + 1};grid-column:${k.col + 1}/span ${k.span ?? 1}">${k.label}</span>`).join("");
-const CALC = `<div class="calc" aria-hidden="true"><div class="screen" id="screen"></div><p class="cap" id="cap"></p><div class="top">${keys("top")}<div class="pad">${keys("pad")}</div></div><div class="main">${keys("main")}</div><div class="let">${keys("letters")}</div></div>`;
+// The calculator is static/images/calculator.svg with its screen taken out, so the page can put its own there.
+// It goes in site.js once instead of in every page. Ids get a prefix so they can't clash with the page's.
+const DRAWING = fs.readFileSync(path.join(dir, "../../static/images/calculator.svg"), "utf8");
+const CALC_SVG = DRAWING
+  .replace(/<title[\s\S]*?<\/title>\n?/, "").replace(/ role="img" aria-labelledby="[^"]*"/, "")
+  .replace(/<g id="calculator-screen"[\s\S]*?<\/g>\n?/, "")
+  .replace(/ id="/g, ' id="cx-').replace(/url\(#/g, "url(#cx-");
+for (const id of KEY_IDS) if (!CALC_SVG.includes(`data-key="${id}"`)) throw new Error(`calculator.svg has no "${id}" key`);
+const KEY_NAMES = Object.fromEntries(KEYS.map((k) => [k.id, k.label]));
+const LETTER_KEYS = new Set(KEYS.filter((k) => k.area === "letters").map((k) => k.id));
+// A step needs the letter keys if it presses one, or if you type a word: "a list named sleep", "Type <b>obs</b>".
+export const needsLetters = (s) => [...s.keys, ...(s.yours ?? [])].some((k) => LETTER_KEYS.has(k)) || /\bnamed [a-z]/.test(s.do) || /\btype <b>[a-z]{2,}/i.test(s.press ?? "");
+const CALC = `<div class="calc" aria-hidden="true"><div class="device"></div><p class="cap" id="cap"></p><div class="screen" id="screen"></div></div>`;
 
 // Long number lines skip the middle: 0 to 6, then the last number.
 function strip({ lo, hi, min, max }) {
@@ -182,7 +192,7 @@ function pages(link) {
     const q = QUESTIONS.find((x) => x.slug === slug);
     return `<a class="pick2" href="${link(slug)}">${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b><span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span></a>`;
   };
-  add("", "TI-Nspire Guide for AP Statistics", `<h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}" id="${u.id}"><h2>${u.title}</h2>${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
+  add("", "TI-Nspire Guide for AP Statistics", `<div class="hero"><div><h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p></div><img src="calculator.svg" width="908" height="1900" alt="A drawing of the calculator, with a shaded normal curve on its screen."></div>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}" id="${u.id}"><h2>${u.title}</h2>${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
 
   for (const q of QUESTIONS) {
     const { idea, check, write, result } = q, H = (t) => hi(q.slug, t);
@@ -203,7 +213,7 @@ ${write
     ? `<section><h2>Write this on the exam</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${H(s)}</span>`).join(" ")}</p><p>${esc(write.note)}</p>${practice}</section>`
     : `<section><h2>Try it again on your own</h2><p>Do the same steps with new numbers, without looking.</p>${practice}</section>`}
 ${wording ? `<section><h2>If your problem says something else</h2>${table(idea.table.map(([a, b]) => [`“${a}”`, `use ${b}`]))}</section>` : ""}${idea.formula ? FORMULA : ""}${q.intro[1] ? `<section><h2>Is this the right page?</h2><p>${esc(q.intro[1])}</p></section>` : ""}`, {
-      steps: q.steps.map((s, i) => ({ ...s, sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
+      steps: q.steps.map((s, i) => ({ ...s, letters: needsLetters(s), sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
       check: check && { ...check, minDecimals: minDecimalsFor(check.answer) },
       done: write ? "Now write the whole line, with the labels." : "You’re ready for the practice problems.",
     }, q.unit);
@@ -229,7 +239,7 @@ export function build(target = path.join(dir, "dist"), web = false) {
   }
   const missing = Object.keys(SCREENS).length - Object.keys(images).length;
   const css = [400, 600, 700].map((w) => `@font-face{font-family:guide;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `lexend-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
-  const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)};\n${read("page.js")}`;
+  const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)}, CALC_SVG = ${json(CALC_SVG)}, KEY_NAMES = ${json(KEY_NAMES)};\n${read("page.js")}`;
   const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${CHECKED ? "some screenshots are missing" : "calculator steps not checked yet"}.</p>`;
   const nav = (link, unit) => `<a href="${link("")}">TI-Nspire Guide</a><nav aria-label="Units">${UNITS.map((u) => `<a href="${link("", u.id)}" data-unit="${u.unit}"${u.unit === unit ? ' aria-current="true"' : ""}>${u.nav}</a>`).join("")}</nav>`;
   const shell = (title, link, style, main, script, unit) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${draft}<header>${nav(link, unit)}</header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
@@ -238,6 +248,7 @@ export function build(target = path.join(dir, "dist"), web = false) {
   fs.mkdirSync(target, { recursive: true });
   fs.writeFileSync(path.join(target, "site.css"), css);
   fs.writeFileSync(path.join(target, "site.js"), js);
+  fs.writeFileSync(path.join(target, "calculator.svg"), DRAWING);
   const ids = pages(() => "").map((p) => p.id);
   ids.forEach((id, i) => {
     const up = "../".repeat(id ? id.split("/").length : 0);
@@ -250,6 +261,7 @@ export function build(target = path.join(dir, "dist"), web = false) {
 
   const hash = (id, part) => `#/${part ?? id}`;
   const all = Object.fromEntries(pages(hash).map((p) => [p.id, p]));
+  all[""].body = all[""].body.replace('src="calculator.svg"', `src="data:image/svg+xml;base64,${Buffer.from(DRAWING).toString("base64")}"`); // the preview is one file
   if (!web) fs.writeFileSync(path.join(target, "preview.html"), shell("TI-Nspire Guide", hash, `<style>${css}</style>`, "", `<script>${js}
 const PAGES = ${json(all)};
 function show(hash) {

@@ -132,7 +132,7 @@ const scores = "Test scores are normal with a mean of 100 and a standard deviati
 const normalUse = "Use this when the problem says the values are normal, or approximately normal, and gives you the mean and the standard deviation.";
 const area = (lo, hi) => normCdf(lo, hi, 100, 15);
 const LOW = step("Type −1E99 as the lower bound.", "There’s no lowest score, so use a huge negative number.", ["neg", "1", "ee", "9", "9", "tab"], "normcdf-below", { press: "Press <b>(−)</b>, <b>1</b>, <b>EE</b>, <b>9</b>, <b>9</b>, then <b>tab</b>.", note: filled, stuck: "Use the (−) key next to enter, not the subtraction key." });
-const HIGH = step("Type 1E99 as the upper bound.", "There’s no highest score, so use a huge number.", ["1", "ee", "9", "9", "tab"], "normcdf-above", { press: "Press <b>1</b>, <b>EE</b>, <b>9</b>, <b>9</b>, then <b>tab</b>.", note: filled, stuck: "The EE key is with the letter keys, after Z." });
+const HIGH = step("Type 1E99 as the upper bound.", "There’s no highest score, so use a huge number.", ["1", "ee", "9", "9", "tab"], "normcdf-above", { press: "Press <b>1</b>, <b>EE</b>, <b>9</b>, <b>9</b>, then <b>tab</b>.", note: filled, stuck: "The EE key is to the left of the A key." });
 const meanSd = (screen) => [
   type("Type the mean. Here it’s 100.", "This is μ.", "100", screen),
   type("Type the standard deviation. Here it’s 15.", "This is σ. If you’re given the variance, take its square root first.", "15", screen, true),
@@ -379,7 +379,7 @@ export const QUESTIONS = [
       ...calcPage,
       step("Open the Random menu.", "Choose Probability, then Random.", ["menu", "down", "enter"], "calc-random", { press: "Press <b>menu</b>, choose <b>Probability</b>, then <b>Random</b>.", stuck: menuTip }),
       step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-class", { note: "It looks like this after step 5." }),
-      step("Type 1, a comma, then 25.", "These are your first and last labels.", ["1", "comma", "2", "5"], "randint-class", { press: "Press <b>1</b>, the <b>comma</b> key, then <b>25</b>. Put your own last number in place of 25.", yours: ["2", "5"], stuck: "The comma key is with the letter keys, at the bottom left." }),
+      step("Type 1, a comma, then 25.", "These are your first and last labels.", ["1", "comma", "2", "5"], "randint-class", { press: "Press <b>1</b>, the <b>comma</b> key, then <b>25</b>. Put your own last number in place of 25.", yours: ["2", "5"], stuck: "The comma key is to the left of the O key." }),
       step("Press enter to get one number.", "Keep pressing enter for more. Skip repeats, and stop when you have 4 different numbers.", ["enter"], null, { stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
     ],
     result: { title: "Your numbers will be different", text: ["Everyone gets different random numbers, so there’s no answer to check. You’re done when you have 4 different labels from 1 to 25.", "For two groups, keep going until the first group is full. Everyone left goes in the second group."] },
@@ -395,7 +395,7 @@ export const QUESTIONS = [
       ...calcPage,
       step("Open the Random menu.", "Choose Probability, then Random.", ["menu", "down", "enter"], "calc-random", { press: "Press <b>menu</b>, choose <b>Probability</b>, then <b>Random</b>.", stuck: menuTip }),
       step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-shots", { note: "It looks like this after step 5." }),
-      step("Type 1, 10 and 10, with commas.", "Numbers from 1 to 10, and 10 of them for 10 shots.", ["1", "0", "comma"], "randint-shots", { press: "Press <b>1</b>, <b>comma</b>, <b>10</b>, <b>comma</b>, <b>10</b>. The last number is how many you want.", stuck: "The comma key is with the letter keys, at the bottom left." }),
+      step("Type 1, 10 and 10, with commas.", "Numbers from 1 to 10, and 10 of them for 10 shots.", ["1", "0", "comma"], "randint-shots", { press: "Press <b>1</b>, <b>comma</b>, <b>10</b>, <b>comma</b>, <b>10</b>. The last number is how many you want.", stuck: "The comma key is to the left of the O key." }),
       step("Press enter to play one game.", "Count the numbers from 1 to 7. Those are the makes. Press enter again for another game.", ["enter"], null, { stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
     ],
     result: { title: "Your numbers will be different", text: ["Write down the makes in each game. After many games, count how many had the result you want, then divide by the number of games.", "More games give a better estimate."] },
