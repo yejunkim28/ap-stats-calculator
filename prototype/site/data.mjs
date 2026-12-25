@@ -43,10 +43,14 @@ export const SCREENS = {
   "onevar-minutes": "The One-Variable Statistics box, with a[] as the X1 List",
   "onevar-results": "The results in columns B and C, with the values replaced by question marks",
   "onevar-more": "The rest of the results: the quartiles, the median and the maximum, with the values replaced by question marks",
+  "sleep-named": "The name sleep at the top of column A",
   "list-sleep": "The sleep list with all five values typed in",
-  "data-empty": "A new Data & Statistics page, before choosing a variable",
+  "data-empty": "A new Data & Statistics page with scattered dots and the pointer on Click to add variable at the bottom",
+  "variable-list": "The list of names that opens at the bottom of the graph, showing sleep",
   "dotplot-sleep": "The dotplot of sleep",
-  "plot-type": "The Plot Type menu",
+  "plot-type": "The Plot Type menu, on Histogram",
+  "plot-type-box": "The Plot Type menu, on Box Plot",
+  "histogram-menu": "The Plot Properties menu, on Histogram Properties",
   "histogram-sleep": "The histogram of sleep",
   "list-apps": "The apps list with all six values typed in",
   "dotplot-apps": "The dotplot of apps",
@@ -86,7 +90,9 @@ export const type = (say, why, value, screen, last) => step(say, why, [...digits
 const enter = (why = "Your calculator shows the answer. Check it below.", stuck) => step("Press enter.", why, ["enter"], null, { stuck });
 
 export const listStep = (names, screen) => step(`Type your data into ${names}.`, "Name the list in the very top cell. Then go down past the gray = row and start in row 1.", ["enter"], screen, { press: "Press <b>enter</b> after the name and after each value.", help: "enter-data", stuck: "The name goes in the very top cell, above row 1. If old numbers are in the column, delete them first." });
-export const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty");
+const nameList = (name, screen) => step(`Name the list ${name}.`, "The name goes at the very top, beside the letter A.", ["up", "enter"], screen, { press: `Press <b>▲</b> until you reach the top. Type <b>${name}</b>, then press <b>enter</b>.`, help: "enter-data", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." });
+const typeData = (screen) => step("Type your data, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["down", "enter"], screen, { press: "Press <b>▼</b> once. Then type each value and press <b>enter</b>.", stuck: "Leave the gray = row empty. Your first value goes in row 1. If old numbers are in the column, delete them first." });
+export const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty", { note: "This picture uses a list named sleep. Yours shows your own list." });
 export const pickVariable = (name, screen, more = {}) => step(`Choose ${name} for the bottom axis.`, "Move the pointer to “Click to add variable” at the bottom.", ["click"], screen, { press: `Press <b>click</b>, then choose <b>${name}</b>.`, stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell.", ...more });
 
 // ---- Binomial: one situation, four questions ----
@@ -288,8 +294,7 @@ export const QUESTIONS = [
     idea: { title: "Use One-Variable Statistics", text: "It works out everything at once. Copy only what the question asks for.", table: [["mean", "x̄"], ["standard deviation", "sx"], ["how many values", "n"], ["quartiles", "Q₁X and Q₃X"], ["median", "MedianX"]], after: "Use sx, not σx, when your data is a sample. It almost always is." },
     steps: [
       ...listPage,
-      step("Name the list minutes.", "The name goes at the very top, beside the letter A.", ["up", "enter"], "list-named", { press: "Press <b>▲</b> until you reach the top. Type <b>minutes</b>, then press <b>enter</b>.", help: "enter-data", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." }),
-      step("Type your data, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["down", "enter"], "list-minutes", { press: "Press <b>▼</b> once. Then type each value and press <b>enter</b>.", stuck: "Leave the gray = row empty. Your first value goes in row 1. If old numbers are in the column, delete them first." }),
+      nameList("minutes", "list-named"), typeData("list-minutes"),
       ...oneVar("onevar-minutes", "minutes"),
     ],
     check: {
@@ -303,15 +308,19 @@ export const QUESTIONS = [
     name: "Histogram and dotplot",
     example: "What shape does the data have?",
     intro: ["Five students slept 6, 7, 7, 8 and 9 hours. Your data will be different, but the steps are the same."],
-    idea: { title: "Make the dotplot first", text: "The calculator always starts with a dotplot. If that’s what you need, stop at step 5. For a histogram, change the plot type.", table: [["dotplot", "shows every value"], ["histogram", "groups values into bars"]], after: "If the question gives a bar width, use it. A different width can change the shape." },
+    idea: { title: "Make the dotplot first", text: "The calculator always starts with a dotplot. If that’s what you need, stop at step 7. For a histogram, change the plot type.", table: [["dotplot", "shows every value"], ["histogram", "groups values into bars"]], after: "If the question gives a bar width, use it. A different width can change the shape." },
     steps: [
-      ...listPage, listStep("a list named sleep", "list-sleep"), graphPage, pickVariable("sleep", "dotplot-sleep"),
+      ...listPage,
+      nameList("sleep", "sleep-named"), typeData("list-sleep"),
+      { ...graphPage, note: "The dots stay scattered until you choose a list." },
+      step("Click the bottom of the graph.", "A list of names opens. Use the bottom one, not the one on the left side.", ["click"], "variable-list", { press: "Move the pointer to “Click to add variable” at the bottom, then press <b>click</b>.", stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell." }),
+      step("Choose sleep.", "The dots line up into a dotplot.", ["enter"], "dotplot-sleep", { stuck: "If the numbers run up the left side, you clicked the left one. Press ctrl, then esc to undo, and click the bottom one." }),
       step("Open Plot Type.", "It’s number 1 in the menu.", ["menu", "1"], "plot-type", { stuck: "If you don’t see Plot Type, click on the graph first." }),
       step("Choose Histogram.", "It’s number 3 in the list.", ["3"], "histogram-sleep"),
-      step("Set the bar width, if you need to.", "Choose Plot Properties, then Histogram Properties, then Bin Settings.", ["menu", "2"], "histogram-sleep", { press: "Press <b>menu</b>, <b>2</b>, then choose <b>Histogram Properties</b>.", stuck: "Skip this if the question doesn’t give a width." }),
+      step("Set the bar width, if you need to.", "Skip this if the question doesn’t give a width.", ["menu", "2"], "histogram-menu", { press: "Press <b>menu</b>, <b>2</b>, <b>2</b>, then choose <b>Bin Settings</b>.", stuck: "If the bars are cut off or too small afterward, press menu, then 5 for Window/Zoom, and choose Zoom - Data." }),
     ],
-    check: { answer: 2, label: "In the dotplot, how many dots are in the tallest stack?", fallback: "Look back at step 5 and count the dots in the tallest stack.", mistakes: [{ value: 7, text: "That’s where the tallest stack is. Count how many dots are in it." }] },
-    write: { line: ["Label the bottom axis: Hours of sleep", "Label the side axis: Number of students", "Show the numbers along both axes"], stack: true, note: "Your calculator doesn’t label the graph for you. A graph with no labels or scale loses credit." },
+    result: { title: "Does your graph match?", text: ["Compare your dotplot with the picture in step 7, and your histogram with the picture in step 9.", "If one looks different, go back to the spreadsheet and check that you typed 6, 7, 7, 8 and 9."] },
+    write: { line: ["Label the bottom axis: Hours of sleep", "Label the side axis: Number of students", "Show the numbers along both axes"], stack: true, note: "The calculator’s labels are too short to copy. Say what you measured and the units. A graph with no labels or scale loses credit." },
   },
   {
     slug: "boxplot", topic: "boxplot", group: 2, unit: 1,
@@ -321,7 +330,7 @@ export const QUESTIONS = [
     idea: { title: "Find the fences yourself", box: true, text: "This boxplot is an example, not your data. A value is an outlier if it’s past a fence. IQR means Q3 − Q1.", table: [["lower fence", "Q1 − 1.5 × IQR"], ["upper fence", "Q3 + 1.5 × IQR"]] },
     steps: [
       ...listPage, listStep("a list named apps", "list-apps"), graphPage, pickVariable("apps", "dotplot-apps"),
-      step("Open Plot Type.", "It’s number 1 in the menu.", ["menu", "1"], "plot-type", { stuck: "If you don’t see Plot Type, click on the graph first." }),
+      step("Open Plot Type.", "It’s number 1 in the menu.", ["menu", "1"], "plot-type-box", { note: "The graph behind the menu is from another example.", stuck: "If you don’t see Plot Type, click on the graph first." }),
       step("Choose Box Plot.", "It’s number 2 in the list.", ["2"], "boxplot-apps"),
       step("Read Q1 and Q3.", "Move the pointer over the box and the numbers appear. Use them to find the fences.", ["left", "right"], "boxplot-apps", { press: "Use the touchpad to move the pointer over the box." }),
     ],
@@ -340,7 +349,7 @@ export const QUESTIONS = [
     steps: [
       ...listPage, listStep("two lists named left and right", "list-hands"), graphPage, pickVariable("left", "boxplot-left", { note: "It looks like this after step 6." }),
       step("Change it to a box plot.", "Choose Plot Type, then Box Plot.", ["menu", "1", "2"], "boxplot-left", { stuck: "If you don’t see Plot Type, click on the graph first." }),
-      step("Add the second group.", "Choose Plot Properties, then Add X Variable.", ["menu", "2"], "add-variable", { press: "Press <b>menu</b>, <b>2</b>, then choose <b>Add X Variable</b>." }),
+      step("Add the second group.", "Choose Plot Properties, then Add X Variable.", ["menu", "2"], "add-variable", { press: "Press <b>menu</b>, <b>2</b>, <b>5</b>." }),
       step("Choose right.", "Both boxplots now share one scale.", ["down", "enter"], "boxplot-hands"),
       step("Read the medians and quartiles.", "Move the pointer over each box and the numbers appear.", ["left", "right"], "boxplot-hands", { press: "Use the touchpad to move the pointer over each box." }),
     ],

@@ -47,7 +47,7 @@ const PARTS = {
   exactly: dist3("Binomial Pdf", 3), "at-least": dist3("Binomial Cdf", 4), "at-most": dist3("Binomial Cdf", 4), between: dist3("Binomial Cdf", 4),
   "normal-above": dist3("Normal Cdf", 4), "normal-below": dist3("Normal Cdf", 4), "normal-between": dist3("Normal Cdf", 4), "normal-cutoff": dist3("Inverse Normal", 3),
   "mean-sd": [["Enter your data", 4], ["Open One-Variable Statistics", 3], ["Get the statistics", 3]], "probability-table": [data, ["Open One-Variable Statistics", 3], ["Get the statistics", 4]],
-  histogram: [data, ["Draw the dotplot", 2], ["Change it to a histogram", 3]],
+  histogram: [["Enter your data", 4], ["Draw the dotplot", 3], ["Change it to a histogram", 3]],
   boxplot: [data, ["Draw the graph", 2], ["Change it to a boxplot", 3]],
   "compare-groups": [data, ["Draw the first boxplot", 3], ["Add the second one", 3]],
   "random-sample": [["Open randInt", 4], ["Pick the numbers", 2]], simulation: [["Open randInt", 4], ["Play a game", 2]],

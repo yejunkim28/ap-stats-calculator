@@ -1,6 +1,6 @@
 # Screenshots to take
 
-77 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+81 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -61,16 +61,20 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Histogram and dotplot
 
-- [ ] `list-sleep`: The sleep list with all five values typed in
-- [ ] `data-empty`: A new Data & Statistics page, before choosing a variable
-- [ ] `dotplot-sleep`: The dotplot of sleep
-- [ ] `plot-type`: The Plot Type menu
-- [ ] `histogram-sleep`: The histogram of sleep
+- [x] `sleep-named`: The name sleep at the top of column A
+- [x] `list-sleep`: The sleep list with all five values typed in
+- [x] `data-empty`: A new Data & Statistics page with scattered dots and the pointer on Click to add variable at the bottom
+- [x] `variable-list`: The list of names that opens at the bottom of the graph, showing sleep
+- [x] `dotplot-sleep`: The dotplot of sleep
+- [x] `plot-type`: The Plot Type menu, on Histogram
+- [x] `histogram-sleep`: The histogram of sleep
+- [x] `histogram-menu`: The Plot Properties menu, on Histogram Properties
 
 ## Boxplot and outliers
 
 - [ ] `list-apps`: The apps list with all six values typed in
 - [ ] `dotplot-apps`: The dotplot of apps
+- [x] `plot-type-box`: The Plot Type menu, on Box Plot
 - [ ] `boxplot-apps`: The boxplot of apps, with the pointer on the box so Q1 and Q3 show
 
 ## Comparing two groups

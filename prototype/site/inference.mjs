@@ -310,8 +310,8 @@ export const QUESTIONS = [
     idea: { title: "Look for no pattern", plot: "residuals", text: "A residual is the actual value minus the predicted value. If the dots look random, a line fits. If they make a curve, it doesn’t." },
     steps: [
       ...drawScatter,
-      step("Show the regression line.", "Choose Analyze, then Regression, then Show Linear (a+bx).", ["menu", "4"], "scatter-line", { press: "Press <b>menu</b>, <b>4</b>, choose <b>Regression</b>, then <b>Show Linear (a+bx)</b>.", stuck: "If Analyze isn’t number 4, click on the graph first." }),
-      step("Show the residual plot.", "Choose Analyze, then Residuals, then Show Residual Plot.", ["menu", "4"], "residuals", { press: "Press <b>menu</b>, <b>4</b>, choose <b>Residuals</b>, then <b>Show Residual Plot</b>.", stuck: "If Residuals is gray, show the regression line first." }),
+      step("Show the regression line.", "Choose Analyze (it may say Analyse), then Regression, then Show Linear (a+bx).", ["menu", "4"], "scatter-line", { press: "Press <b>menu</b>, <b>4</b>, choose <b>Regression</b>, then <b>Show Linear (a+bx)</b>.", stuck: "If Analyze isn’t number 4, click on the graph first." }),
+      step("Show the residual plot.", "Choose Analyze (it may say Analyse), then Residuals, then Show Residual Plot.", ["menu", "4"], "residuals", { press: "Press <b>menu</b>, <b>4</b>, choose <b>Residuals</b>, then <b>Show Residual Plot</b>.", stuck: "If Residuals is gray, show the regression line first." }),
     ],
     check: {
       answer: 79 - LINE.at(5), label: "What is the residual for the student who studied 5 hours?", fallback: "Put 5 into the line’s equation. Then subtract: actual score minus predicted score.",
