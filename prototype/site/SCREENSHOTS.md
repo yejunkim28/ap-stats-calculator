@@ -60,11 +60,11 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Normal: value from a percent
 
-- [ ] `invnorm-empty`: The Inverse Normal box, just opened
-- [ ] `invnorm-area`: The Inverse Normal box with 0.90 typed as the area
-- [ ] `invnorm-mean`: The Inverse Normal box with 100 typed as the mean
-- [ ] `invnorm-sd`: The Inverse Normal box with 15 typed as the standard deviation
-- [ ] `invnorm-ok`: The Inverse Normal box all filled in, with OK highlighted
+- [x] `invnorm-empty`: The Inverse Normal box, just opened
+- [x] `invnorm-area`: The Inverse Normal box with 0.90 typed as the area
+- [x] `invnorm-mean`: The Inverse Normal box with 100 typed as the mean
+- [x] `invnorm-sd`: The Inverse Normal box with 15 typed as the standard deviation
+- [x] `invnorm-ok`: The Inverse Normal box all filled in, with OK highlighted
 
 ## Mean, SD and quartiles
 
