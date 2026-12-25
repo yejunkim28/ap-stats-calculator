@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { checkNumber } from "../prototype/site/check.js";
-import { GROUPS, QUESTIONS, SCREENS } from "../prototype/site/topics.mjs";
+import { GROUPS, QUESTIONS, READY, SCREENS } from "../prototype/site/topics.mjs";
 import { PRACTICE } from "../prototype/site/practice.mjs";
 import * as S from "../prototype/site/stats.mjs";
 import { SCENES } from "../prototype/site/scenes.mjs";
@@ -91,6 +91,27 @@ test("the web build has clean links that all work, no preview, and asks not to b
       assert.ok(href && !href.includes("index.html"), `${f} -> ${href}`);
       const to = path.join(out, path.dirname(f), href);
       assert.ok(fs.existsSync(href.endsWith("/") ? path.join(to, "index.html") : to), `${f} -> ${href}`);
+    }
+  }
+  fs.rmSync(out, { recursive: true });
+});
+
+test("the online draft shows every topic, but only the units that are ready can be opened", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
+  build(out, true, READY);
+  const ready = QUESTIONS.filter((q) => READY.includes(q.unit)).map((q) => q.slug), hidden = QUESTIONS.filter((q) => !READY.includes(q.unit));
+  const home = fs.readFileSync(path.join(out, "index.html"), "utf8");
+  assert.equal((home.match(/<a class="pick2"/g) ?? []).length, ready.length);
+  assert.equal((home.match(/<div class="pick2"/g) ?? []).length, hidden.length);
+  assert.equal((home.match(/Coming soon/g) ?? []).length, new Set(hidden.map((q) => q.unit)).size);
+  assert.deepEqual(fs.readdirSync(out, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort(), ready.sort());
+  for (const f of fs.readdirSync(out, { recursive: true }).filter((x) => x.endsWith("index.html"))) {
+    const html = fs.readFileSync(path.join(out, f), "utf8");
+    for (const q of hidden) assert.ok(!html.includes(`${q.slug}/`) && !html.includes(`#unit-${q.unit}`), `${f} leads to ${q.slug}`);
+    for (const [, full] of html.matchAll(/href="([^"]*)"/g)) {
+      const [href, part] = full.split("#"), to = path.join(out, path.dirname(f), href), file = href.endsWith("/") ? path.join(to, "index.html") : to;
+      assert.ok(fs.existsSync(file), `${f} -> ${full}`);
+      if (part) assert.ok(fs.readFileSync(file, "utf8").includes(`id="${part}"`), `${f} -> ${full}`);
     }
   }
   fs.rmSync(out, { recursive: true });
