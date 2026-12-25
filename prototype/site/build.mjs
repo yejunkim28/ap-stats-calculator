@@ -132,6 +132,13 @@ const scene = (slug, text) => {
 };
 
 const FORMULA = `<section class="formula"><h2>What the calculator is doing</h2><p class="f"><sub>20</sub>C<sub>4</sub> × (0.10)<sup>4</sup> × (0.90)<sup>16</sup></p><ul><li><sub>20</sub>C<sub>4</sub> is the number of ways to choose which 4 bulbs are defective.</li><li>(0.10)<sup>4</sup> is the chance that those 4 are defective.</li><li>(0.90)<sup>16</sup> is the chance that the other 16 are fine.</li></ul></section>`;
+// What to type in an answer box. It asks for no more than check.js does.
+export function formatHint({ answer, exact, minDecimals }) {
+  if (exact !== undefined) return "Type every decimal place you see.";
+  if (Math.abs(answer - Number(answer.toFixed(minDecimals))) < 1e-9) return "Type just the number, with no units.";
+  return `Type at least ${["", "one decimal place", "two decimal places", "three decimal places"][minDecimals]}.`;
+}
+const answerBox = (id, hint) => `<div class="ans"><input id="${id}" inputmode="text" autocomplete="off"${hint ? ` aria-describedby="${id}-hint"` : ""}><button>Check</button></div>${hint ? `<p class="hint" id="${id}-hint">${hint}</p>` : ""}`;
 const table = (rows) => `<table class="words">${rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join("")}</table>`;
 
 // Small pictures for the home page
@@ -185,54 +192,57 @@ const SHORT = { exactly: "exactly 4 are defective?", "at-least": "4 or more are 
 const shortName = (q) => { const n = q.name.replace(/^(Binomial|Normal): /, ""); return n[0].toUpperCase() + n.slice(1); };
 
 // ---- Pages. link(id) turns a page id into an address, so both outputs share the markup. ----
-function pages(link) {
+// draftOf(q) is why a topic is still a draft, or "" once it's done.
+function pages(link, draftOf) {
   const out = [];
-  const add = (id, title, body, data = {}, unit) => out.push({ id, title, body, data, unit });
+  const add = (id, title, body, data = {}, unit, draft = "") => out.push({ id, title, body, data, unit, draft });
 
   const pick = (slug) => {
     const q = QUESTIONS.find((x) => x.slug === slug);
-    return `<a class="pick2" href="${link(slug)}">${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b><span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span></a>`;
+    return `<a class="pick2" href="${link(slug)}">${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b>${draftOf(q) ? '<i class="tag">Draft</i>' : ""}<span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span></a>`;
   };
-  add("", "TI-Nspire Guide for AP Statistics", `<div class="hero"><div><h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p></div><img src="calculator.svg" width="908" height="1900" alt="A drawing of the calculator, with a shaded normal curve on its screen."></div>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}" id="${u.id}"><h2>${u.title}</h2>${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
+  add("", "TI-Nspire Guide for AP Statistics", `<div class="hero"><div><h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p>${QUESTIONS.some(draftOf) ? "<p>Topics marked Draft haven’t been fully checked on a calculator yet.</p>" : ""}</div><img src="calculator.svg" width="908" height="1900" alt="A drawing of the calculator, with a shaded normal curve on its screen."></div>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}" id="${u.id}"><h2>${u.title}</h2>${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
 
   for (const q of QUESTIONS) {
     const { idea, check, write, result } = q, H = (t) => hi(q.slug, t);
     const intro = q.intro[0].replace(/ ?Your (problem|data|table|numbers) will[^.]*\./, "");
     const ask = q.example.replace(/\*\*/g, "");
     const problem = MARKS[q.slug] || (ask.endsWith("?") && !intro.includes("?")) ? `${intro} ${ask}` : intro;
+    const ready = q.unit < 3; // Units 3 to 5 keep their first wording until they are worked on
+    const checking = check && { ...check, minDecimals: minDecimalsFor(check.answer) };
     const wording = idea.strip && idea.table;
     let n = 0;
     const steps = PARTS[q.slug].map(([name, count]) => `<li><h3>${name}</h3><ol style="padding:0;list-style:none">${q.steps.slice(n, n + count).map((s) => `<li class="s"><button type="button"><span>${++n}</span><span>${H(s.do)}</span></button></li>`).join("")}</ol></li>`).join("");
     const practice = `<a class="go" href="${link(`${q.slug}/practice`)}">Practice problems like this</a>`;
     add(q.slug, q.name, `<h1>${esc(q.name)}</h1>${scene(q.slug, `<p class="problem">${H(problem)}</p>`)}
 <section class="idea"><h2>${esc(idea.title)}</h2>${idea.strip ? strip(idea.strip) : ""}${idea.bell ? bell(idea.bell) : ""}${idea.box ? box() : ""}${idea.dist ? dist(idea.dist) : ""}${pictures(idea)}<p>${esc(idea.text)}${idea.after ? ` ${esc(idea.after)}` : ""}</p>${idea.table && !wording ? table(idea.table) : ""}</section>
-<section class="work" id="walk"><h2>Do this on your calculator</h2><p>Use your own numbers. The steps stay the same.</p><ol id="steps">${steps}</ol>${CALC}</section>
+<section class="work" id="walk"><h2>Do this on your calculator</h2><p>${ready ? "Follow along with these numbers first. For your own problem, the steps stay the same." : "Use your own numbers. The steps stay the same."}</p><ol id="steps">${steps}</ol>${CALC}</section>
 ${check
-    ? `<section><form id="check"><h2><label for="a">${esc(check.label ?? "What does your calculator show?")}</label></h2><div class="ans"><input id="a" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div></form></section>`
+    ? `<section><form id="check"><h2><label for="a">${esc(check.label ?? "What does your calculator show?")}</label></h2>${answerBox("a", ready && formatHint(checking))}<div class="res" role="status"></div></form></section>`
     : `<section id="check"><h2>${esc(result.title)}</h2>${result.text.map((t) => `<p>${esc(t)}</p>`).join("")}</section>`}
 ${write
-    ? `<section><h2>Write this on the exam</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${H(s)}</span>`).join(" ")}</p><p>${esc(write.note)}</p>${practice}</section>`
+    ? `<section><h2>${ready ? "How to write it on the exam" : "Write this on the exam"}</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${H(s)}</span>`).join(" ")}</p>${write.ends ? `<p class="line stack">${write.ends.map(([when, say]) => `<span><b>${esc(when)}</b> ${esc(say)}</span>`).join(" ")}</p>` : ""}<p>${esc(write.note)}</p>${practice}</section>`
     : `<section><h2>Try it again on your own</h2><p>Do the same steps with new numbers, without looking.</p>${practice}</section>`}
 ${wording ? `<section><h2>If your problem says something else</h2>${table(idea.table.map(([a, b]) => [`“${a}”`, `use ${b}`]))}</section>` : ""}${idea.formula ? FORMULA : ""}${q.intro[1] ? `<section><h2>Is this the right page?</h2><p>${esc(q.intro[1])}</p>${q.see ? `<p><a href="${link(q.see)}">Go to ${esc(QUESTIONS.find((o) => o.slug === q.see).name)}</a></p>` : ""}</section>` : ""}`, {
       steps: q.steps.map((s, i) => ({ ...s, letters: needsLetters(s), sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
-      check: check && { ...check, minDecimals: minDecimalsFor(check.answer) },
+      check: checking,
       done: write ? "Now write the whole line, with the labels." : "You’re ready for the practice problems.",
-    }, q.unit);
+    }, q.unit, draftOf(q));
 
     const list = PRACTICE[q.slug] ?? topic(q.topic).practice;
+    const checks = list.map((p) => {
+      const value = p.calc ? computePractice(p) : p.answer;
+      return { answer: value, minDecimals: minDecimalsFor(value), probability: p.probability ?? /Pdf$|Cdf$/.test(p.calc?.fn), fallback: p.examLine ? "Check your numbers and try again, or open the answer below." : "Check what you typed and try again." };
+    });
     const title = PRACTICE_NAMES[q.topic] ?? `Practice: ${q.name[0].toLowerCase()}${q.name.slice(1)}`;
-    add(`${q.slug}/practice`, title, `<h1>${esc(title)}</h1><p class="problem">Use your own calculator, then check each answer. <a href="${link(q.slug)}">Go back to the steps</a></p>${list.map((p, i) => `<form class="p"><h2><label for="p${i}">${esc(p.q)}</label></h2><div class="ans"><input id="p${i}" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div>${p.examLine ? `<details class="show" hidden><summary>Show the answer and how to write it</summary><p class="good">${esc(p.examLine)}</p>${p.badLine ? `<p><b>Loses credit:</b> ${esc(p.badLine)}${p.badWhy ? ` (${esc(p.badWhy)})` : " (numbers not labeled)"}</p>` : ""}</details>` : ""}</form>`).join("")}`, {
-      practice: list.map((p) => {
-        const value = p.calc ? computePractice(p) : p.answer;
-        return { answer: value, minDecimals: minDecimalsFor(value), probability: p.probability ?? /Pdf$|Cdf$/.test(p.calc?.fn), fallback: p.examLine ? "Check your numbers and try again, or open the answer below." : "Check what you typed and try again." };
-      }),
-    }, q.unit);
+    add(`${q.slug}/practice`, title, `<h1>${esc(title)}</h1><p class="problem">Use your own calculator, then check each answer. <a href="${link(q.slug)}">Go back to the steps</a></p>${list.map((p, i) => `<form class="p"><h2><label for="p${i}">${esc(p.q)}</label></h2>${answerBox(`p${i}`, ready && formatHint(checks[i]))}<div class="res" role="status"></div>${p.examLine ? `<details class="show" hidden><summary>Show the answer and how to write it</summary><p class="good">${esc(p.examLine)}</p>${p.badLine ? `<p><b>Loses credit:</b> ${esc(p.badLine)}${p.badWhy ? ` (${esc(p.badWhy)})` : " (numbers not labeled)"}</p>` : ""}</details>` : ""}</form>`).join("")}`, { practice: checks }, q.unit, draftOf(q));
   }
   return out;
 }
 
 // ---- Output ----
-export function build(target = path.join(dir, "dist"), web = false) {
+export function build(target = path.join(dir, "dist"), web = false, checked = CHECKED) {
+  for (const slug of checked) if (!QUESTIONS.some((q) => q.slug === slug)) throw new Error(`CHECKED: unknown topic "${slug}"`);
   const images = {};
   for (const name of Object.keys(SCREENS)) {
     const file = path.join(dir, "screens", `${name}.png`);
@@ -241,32 +251,35 @@ export function build(target = path.join(dir, "dist"), web = false) {
   const missing = Object.keys(SCREENS).length - Object.keys(images).length;
   const css = [400, 600, 700].map((w) => `@font-face{font-family:guide;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `lexend-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
   const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)}, CALC_SVG = ${json(CALC_SVG)}, KEY_NAMES = ${json(KEY_NAMES)};\n${read("page.js")}`;
-  const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${CHECKED ? "some screenshots are missing" : "calculator steps not checked yet"}.</p>`;
+  const draftOf = (q) => !checked.has(q.slug) ? "calculator steps not checked yet" : q.steps.some((s) => s.screen && !images[s.screen]) ? "some screenshots are missing" : "";
+  const banner = (why) => why ? `<p class="draft">Draft: ${why}.</p>` : "";
   const nav = (link, unit) => `<a href="${link("")}">TI-Nspire Guide</a><nav aria-label="Units">${UNITS.map((u) => `<a href="${link("", u.id)}" data-unit="${u.unit}"${u.unit === unit ? ' aria-current="true"' : ""}>${u.nav}</a>`).join("")}</nav>`;
-  const shell = (title, link, style, main, script, unit) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${draft}<header>${nav(link, unit)}</header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
+  const shell = (title, link, style, main, script, unit, draft) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${banner(draft)}<header>${nav(link, unit)}</header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
 
   fs.rmSync(target, { recursive: true, force: true });
   fs.mkdirSync(target, { recursive: true });
   fs.writeFileSync(path.join(target, "site.css"), css);
   fs.writeFileSync(path.join(target, "site.js"), js);
   fs.writeFileSync(path.join(target, "calculator.svg"), DRAWING);
-  const ids = pages(() => "").map((p) => p.id);
+  const ids = pages(() => "", draftOf).map((p) => p.id);
   ids.forEach((id, i) => {
     const up = "../".repeat(id ? id.split("/").length : 0);
     const link = (to, part) => `${`${up}${to ? `${to}/` : ""}${web ? "" : "index.html"}` || "./"}${part ? `#${part}` : ""}`;
-    const p = pages(link)[i];
+    const p = pages(link, draftOf)[i];
     const file = path.join(target, id, "index.html");
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, shell(p.title, link, `<link rel="stylesheet" href="${up}site.css">`, p.body, `<script src="${up}site.js"></script><script>start(document.getElementById("page"), ${json(p.data)})</script>`, p.unit));
+    fs.writeFileSync(file, shell(p.title, link, `<link rel="stylesheet" href="${up}site.css">`, p.body, `<script src="${up}site.js"></script><script>start(document.getElementById("page"), ${json(p.data)})</script>`, p.unit, p.draft));
   });
 
   const hash = (id, part) => `#/${part ?? id}`;
-  const all = Object.fromEntries(pages(hash).map((p) => [p.id, p]));
+  const all = Object.fromEntries(pages(hash, draftOf).map((p) => [p.id, p]));
   all[""].body = all[""].body.replace('src="calculator.svg"', `src="data:image/svg+xml;base64,${Buffer.from(DRAWING).toString("base64")}"`); // the preview is one file
   if (!web) fs.writeFileSync(path.join(target, "preview.html"), shell("TI-Nspire Guide", hash, `<style>${css}</style>`, "", `<script>${js}
 const PAGES = ${json(all)};
 function show(hash) {
   const p = PAGES[hash.replace(/^#\\/?/, "")] ?? PAGES[""], root = document.getElementById("page");
+  document.querySelector(".draft")?.remove();
+  if (p.draft) document.body.prepend(Object.assign(el("p", "Draft: " + p.draft + "."), { className: "draft" }));
   root.innerHTML = p.body; document.title = p.title; start(root, p.data);
   document.querySelectorAll("nav a").forEach((a) => a.dataset.unit === String(p.unit) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
   const part = p.id ? null : document.getElementById(hash.replace(/^#\\/?/, "") || "page");

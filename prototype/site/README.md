@@ -11,5 +11,5 @@ Home page by unit, 31 topic pages and 31 practice pages. `npm run build` puts it
 
 ## Before it goes live
 
-- Try every step in `data.mjs` on a real calculator, including the "Screen looks different?" tips (`stuck`). Then set `CHECKED` to `true`.
-- Ask the teacher to check the "Write it like this" lines.
+- Try every step of a topic on a real calculator, including the "Looks different?" tips (`stuck`). Then add its slug to `CHECKED` in `data.mjs`. Its draft warning, and its Draft label on the home page, go away once its screenshots are all in too.
+- Ask the teacher to check the "How to write it on the exam" lines.

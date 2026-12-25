@@ -9,7 +9,7 @@ import { PRACTICE } from "../prototype/site/practice.mjs";
 import * as S from "../prototype/site/stats.mjs";
 import { SCENES } from "../prototype/site/scenes.mjs";
 import { minDecimalsFor } from "../build/validate.js";
-import { build, needsLetters } from "../prototype/site/build.mjs";
+import { build, formatHint, needsLetters } from "../prototype/site/build.mjs";
 
 const withCheck = QUESTIONS.filter((q) => q.check).map((q) => [q.slug, { ...q.check, minDecimals: minDecimalsFor(q.check.answer) }]);
 const get = (slug) => withCheck.find(([s]) => s === slug)[1];
@@ -178,4 +178,60 @@ test("the letter keys show on a phone whenever a step uses them", () => {
   assert.deepEqual(shown("exactly"), ["Choose Binomial Pdf."]);
   assert.deepEqual(shown("at-least"), ["Choose Binomial Cdf."]);
   assert.deepEqual(shown("normal-below").filter((t) => /Choose/.test(t)), []);
+});
+
+// Units 1 and 2 and the basics. Units 3 to 5 haven't been worked on yet.
+const READY = QUESTIONS.filter((q) => q.unit < 3);
+function built(checked) {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
+  build(out, true, checked);
+  const pages = Object.fromEntries(["", ...QUESTIONS.flatMap((q) => [q.slug, `${q.slug}/practice`])].map((id) => [id, fs.readFileSync(path.join(out, id, "index.html"), "utf8")]));
+  fs.rmSync(out, { recursive: true });
+  return pages;
+}
+
+test("every answer box in Units 1 and 2 and the basics says what to type and how", () => {
+  const pages = built();
+  for (const q of READY) {
+    if (q.check) assert.ok(q.check.label?.endsWith("?"), q.slug);
+    for (const id of [q.slug, `${q.slug}/practice`]) {
+      const inputs = [...pages[id].matchAll(/<input id="(\w+)"[^>]*>/g)];
+      for (const [tag, name] of inputs) {
+        assert.ok(tag.includes(`aria-describedby="${name}-hint"`), id);
+        assert.match(pages[id], new RegExp(`id="${name}-hint">Type [^<]+\\.<`), id);
+      }
+    }
+    assert.ok(!pages[q.slug].includes("Use your own numbers"), q.slug);
+  }
+});
+
+test("the format hint asks for what the checker accepts", () => {
+  assert.equal(formatHint({ answer: 0.08977, minDecimals: 3 }), "Type at least three decimal places.");
+  assert.equal(formatHint({ answer: 119.223, minDecimals: 1 }), "Type at least one decimal place.");
+  assert.equal(formatHint({ answer: 12.5, minDecimals: 1 }), "Type just the number, with no units.");
+  assert.equal(formatHint({ answer: 42, minDecimals: 0 }), "Type just the number, with no units.");
+  assert.equal(formatHint({ answer: 6.6667, exact: 4, minDecimals: 3 }), "Type every decimal place you see.");
+});
+
+test("boxplot and comparing groups don't give a conclusion to copy", () => {
+  const pages = built();
+  assert.match(pages.boxplot, /so 25 is an outlier/);
+  assert.match(pages.boxplot, /so 25 is not an outlier/);
+  assert.match(pages["compare-groups"], /\(greater than or less than\)/);
+});
+
+test("a topic loses its draft warning only when it is checked and has all its screenshots", () => {
+  const none = built(new Set()), some = built(new Set(["exactly", "one-prop-test"]));
+  for (const id of ["exactly", "exactly/practice"]) {
+    assert.match(none[id], /calculator steps not checked yet/);
+    assert.ok(!some[id].includes('class="draft"'), id);
+  }
+  assert.match(some["at-least"], /calculator steps not checked yet/);
+  const missing = QUESTIONS.find((q) => q.slug === "one-prop-test").steps.some((s) => s.screen && !fs.existsSync(new URL(`../prototype/site/screens/${s.screen}.png`, import.meta.url)));
+  assert.equal(some["one-prop-test"].includes("some screenshots are missing"), missing);
+  const tags = (html) => (html.match(/class="tag"/g) ?? []).length;
+  assert.ok(!none[""].includes('class="draft"'));
+  assert.equal(tags(none[""]), QUESTIONS.length);
+  assert.equal(tags(some[""]), QUESTIONS.length - (missing ? 1 : 2));
+  assert.throws(() => built(new Set(["exactley"])), /exactley/);
 });

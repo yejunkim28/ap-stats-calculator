@@ -80,3 +80,6 @@ nav{display:flex;flex-wrap:wrap;gap:4px 28px}nav [aria-current]{color:var(--ink)
 @media(max-width:900px){.ask svg text{font-size:24px}}
 .s>button{column-gap:8px}
 @media(min-width:901px){.more{padding-left:42px}}
+.hint{margin-top:8px;font-size:17px;color:var(--soft)}.hint+.res{margin-top:12px}
+.line.stack b{display:block;font-size:19px}.line.stack+.line.stack{margin-top:20px}
+.tag{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:4px;background:#EDF0F4;font-size:15px;font-style:normal}.hero p+p{margin-top:8px;color:var(--soft)}

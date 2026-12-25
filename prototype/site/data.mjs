@@ -1,9 +1,10 @@
 // Every page. `name` is its title; `example` is a question like the ones it answers.
 // **bold** marks the words that make an example different.
-// Steps are drafts until they have been tried on a real calculator: set CHECKED to true then.
 import { binomPdf, binomCdf, normCdf, invNorm } from "../../build/stats.js";
 
-export const CHECKED = false;
+// A topic is a draft until every step and tip has been tried on a real calculator. Then add its slug here,
+// like "exactly". Its warning goes away once all its screenshots are in too.
+export const CHECKED = new Set([]);
 
 const digits = (s) => [...String(s)].map((c) => ({ ".": "dot", "-": "neg" })[c] ?? c);
 export const step = (say, why, keys, screen, more = {}) => ({ do: say, why, keys, screen, ...more });
@@ -206,7 +207,7 @@ const said = {
   "2-3": "That leaves out 4.", "3-4": "That leaves out 2.",
 };
 const binomialCheck = (lo, hi, fix) => ({
-  answer: cdf(lo, hi), probability: true, fallback: fix.fallback,
+  answer: cdf(lo, hi), label: fix.label, probability: true, fallback: fix.fallback,
   mistakes: Object.entries(said).filter(([k]) => k !== `${lo}-${hi}` && (fix[k] || !["2-3", "3-4", "3-3"].includes(k)))
     .map(([k, text]) => ({ value: cdf(...k.split("-").map(Number)), text: `${text} ${fix[k] ?? fix.bounds}` })),
 });
@@ -246,7 +247,7 @@ const normal = (screen, ...bounds) => [
   ...bounds, ...meanSd(screen),
   enter(undefined, "If you get 0 or 1, check that the mean and SD aren’t still 0 and 1."),
 ];
-const normalCheck = (answer, mistakes) => ({ answer, probability: true, mistakes, fallback: "Check your two bounds, then the mean (100) and the SD (15)." });
+const normalCheck = (label, answer, mistakes) => ({ answer, label, probability: true, mistakes, fallback: "Check your two bounds, then the mean (100) and the SD (15)." });
 const LET_SCORE = "Let X = the score of a randomly chosen student.";
 
 const oneVar = (listName) => [
@@ -286,7 +287,7 @@ export const QUESTIONS = [
       pressOk("binompdf-ok"),
       enter(undefined, "If you see a long list of numbers, the X Value line was empty. Go back and type 4."),
     ],
-    check: binomialCheck(4, 4, { bounds: "Choose Binomial Pdf and type 4 as the X Value.", fallback: "Compare your three numbers with these: 20, 0.10 and 4." }),
+    check: binomialCheck(4, 4, { label: "What is the chance of exactly 4, P(X = 4)?", bounds: "Choose Binomial Pdf and type 4 as the X Value.", fallback: "Compare your three numbers with these: 20, 0.10 and 4." }),
     write: { let: LET_BULBS, line: ["P(X = 4) =", "binomPdf(n = 20,", "p = 0.10,", "x = 4)", "≈ your answer"], note: labels },
   },
   {
@@ -297,6 +298,7 @@ export const QUESTIONS = [
     idea: { title: "Use binomCdf from 4 to 20", ...strip(4, 20), text: "binomCdf adds the chances of 4, 5, 6 and so on, up to 20.", table: wording("at least 4"), after: "Did you learn this as 1 − P(X ≤ 3)? That gives the same answer. This calculator lets you start at 4, so you don’t have to subtract." },
     steps: binomial(4, 20, "binomcdf-at-least", "“At least 4” includes 4, so start at 4.", "All 20 bulbs could be defective, so go up to 20."),
     check: binomialCheck(4, 20, {
+      label: "What is the chance of at least 4, P(X ≥ 4)?",
       "5-20": "“At least 4” includes 4, so the lower bound is 4, not 5.", "4-4": "Choose Binomial Cdf, not Binomial Pdf.",
       bounds: "The lower bound is 4 and the upper bound is 20.", fallback: "Compare your four numbers with these: 20, 0.10, 4 and 20.",
     }),
@@ -310,6 +312,7 @@ export const QUESTIONS = [
     idea: { title: "Use binomCdf from 0 to 4", ...strip(0, 4), text: "binomCdf adds the chances of 0, 1, 2, 3 and 4.", table: wording("at most 4") },
     steps: binomial(0, 4, "binomcdf-at-most", "There could be no defective bulbs, so start at 0, not 1.", "“At most 4” includes 4, so stop at 4."),
     check: binomialCheck(0, 4, {
+      label: "What is the chance of at most 4, P(X ≤ 4)?",
       "0-3": "“At most 4” includes 4, so the upper bound is 4, not 3.", "4-4": "Choose Binomial Cdf, not Binomial Pdf.",
       bounds: "The lower bound is 0 and the upper bound is 4.", fallback: "Compare your four numbers with these: 20, 0.10, 0 and 4.",
     }),
@@ -323,6 +326,7 @@ export const QUESTIONS = [
     idea: { title: "Use binomCdf from 2 to 4", ...strip(2, 4), text: "binomCdf adds the chances of 2, 3 and 4.", table: [["from 2 to 4", "2 to 4"], ["more than 2, at most 4", "3 to 4"], ["at least 2, fewer than 4", "2 to 3"]] },
     steps: binomial(2, 4, "binomcdf-between", "2 counts, so start at 2.", "4 counts too, so stop at 4."),
     check: binomialCheck(2, 4, {
+      label: "What is the chance of 2 to 4, P(2 ≤ X ≤ 4)?",
       "2-3": "4 counts too, so the upper bound is 4.", "3-4": "2 counts too, so the lower bound is 2.", "3-3": "2 and 4 count too, so go from 2 to 4.",
       bounds: "The lower bound is 2 and the upper bound is 4.", fallback: "Compare your four numbers with these: 20, 0.10, 2 and 4.",
     }),
@@ -335,7 +339,7 @@ export const QUESTIONS = [
     intro: [scores, normalUse],
     idea: { title: "Use normCdf from 120 up", bell: { lo: 120, marks: [100, 120] }, text: "normCdf finds the shaded area. There’s no highest score, so the upper bound is a huge number, like 10000." },
     steps: normal("normcdf-above", own("Type your lower bound. Here it’s 120.", "The shading starts at 120. Type over the −∞.", "120", "normcdf-above-lower"), HIGH),
-    check: normalCheck(area(120, 1e99), [{ value: area(-1e99, 120), text: "That’s the proportion below 120. Make 120 the lower bound and 10000 the upper bound." }]),
+    check: normalCheck("What proportion is above 120, P(X > 120)?", area(120, 1e99), [{ value: area(-1e99, 120), text: "That’s the proportion below 120. Make 120 the lower bound and 10000 the upper bound." }]),
     write: { let: LET_SCORE, line: ["P(X > 120) =", "normCdf(lower = 120,", "upper = ∞,", "μ = 100,", "σ = 15)", "≈ your answer"], note: "Write ∞, not 10000. If you can’t type a symbol, use the word: infinity, mean, SD." },
   },
   {
@@ -345,7 +349,7 @@ export const QUESTIONS = [
     intro: [scores, normalUse],
     idea: { title: "Use normCdf up to 85", bell: { hi: 85, marks: [85, 100] }, text: "normCdf finds the shaded area. There’s no lowest score, so the lower bound is −∞." },
     steps: normal("normcdf-below", LOW, own("Type your upper bound. Here it’s 85.", "The shading stops at 85.", "85", "normcdf-below-upper")),
-    check: normalCheck(area(-1e99, 85), [{ value: area(85, 1e99), text: "That’s the proportion above 85. Leave −∞ as the lower bound and make 85 the upper bound." }]),
+    check: normalCheck("What proportion is below 85, P(X < 85)?", area(-1e99, 85), [{ value: area(85, 1e99), text: "That’s the proportion above 85. Leave −∞ as the lower bound and make 85 the upper bound." }]),
     write: { let: LET_SCORE, line: ["P(X < 85) =", "normCdf(lower = −∞,", "upper = 85,", "μ = 100,", "σ = 15)", "≈ your answer"], note: "If you can’t type a symbol, use the word: infinity, mean, SD." },
   },
   {
@@ -355,7 +359,7 @@ export const QUESTIONS = [
     intro: [scores, normalUse],
     idea: { title: "Use normCdf from 85 to 120", bell: { lo: 85, hi: 120, marks: [85, 100, 120] }, text: "normCdf finds the shaded area between the two scores." },
     steps: normal("normcdf-between", own("Type your lower bound. Here it’s 85.", "This is the smaller score. Type over the −∞.", "85", "normcdf-between-lower"), own("Type your upper bound. Here it’s 120.", "This is the larger score.", "120", "normcdf-between-upper")),
-    check: normalCheck(area(85, 120), [
+    check: normalCheck("What proportion is between 85 and 120, P(85 < X < 120)?", area(85, 120), [
       { value: area(-1e99, 120), text: "That’s everything below 120. The lower bound should be 85." },
       { value: area(85, 1e99), text: "That’s everything above 85. The upper bound should be 120." },
       { value: -area(85, 120), text: "Your bounds are the wrong way around. The smaller score goes first." },
@@ -375,7 +379,7 @@ export const QUESTIONS = [
       enter(undefined, "If you get a small number like 1.28, the mean and SD are still 0 and 1."),
     ],
     check: {
-      answer: invNorm(0.9, 100, 15), fallback: "Compare your three numbers with these: 0.90, 100 and 15.",
+      answer: invNorm(0.9, 100, 15), label: "What score cuts off the top 10%?", fallback: "Compare your three numbers with these: 0.90, 100 and 15.",
       mistakes: [
         { value: invNorm(0.1, 100, 15), text: "That’s the bottom 10%. The area to the left is 0.90, not 0.10." },
         { value: invNorm(0.9, 0, 1), text: "That’s a z-score. Type 100 for the mean and 15 for the SD." },
@@ -450,7 +454,7 @@ export const QUESTIONS = [
       answer: 12.5, label: "What is the upper fence, Q3 + 1.5 × IQR?", fallback: "Subtract to get the IQR, multiply it by 1.5, then add Q3.",
       mistakes: [{ value: 3, text: "That’s the IQR. Multiply it by 1.5, then add Q3." }, { value: 4.5, text: "That’s 1.5 × IQR. Now add Q3." }, { value: 0.5, text: "That’s the lower fence. For the upper one, add to Q3." }, { value: 9.5, text: "That adds to Q1. Add to Q3 instead." }, { value: 10.5, text: "That adds to the median. Add to Q3 instead." }],
     },
-    write: { line: ["IQR = Q3 − Q1 = your numbers", "Upper fence = Q3 + 1.5 × IQR = your answer", "25 is greater than the fence, so 25 is an outlier."], stack: true, note: "Show the fence calculation. A dot on the graph isn’t enough for credit." },
+    write: { line: ["IQR = Q3 − Q1 = your numbers", "Upper fence = Q3 + 1.5 × IQR = your answer"], stack: true, ends: [["If the value is greater than the upper fence:", "25 is greater than the fence, so 25 is an outlier."], ["If it isn’t:", "25 is not greater than the fence, so 25 is not an outlier."]], note: "Show the fence calculation. A dot on the graph isn’t enough for credit. Check a very low value against the lower fence, Q1 − 1.5 × IQR." },
   },
   {
     slug: "compare-groups", topic: "side-by-side", group: 2, unit: 1,
@@ -475,7 +479,7 @@ export const QUESTIONS = [
       step("Read the median of rhand.", "Write it down too. Now you can compare the two groups.", ["left", "right"], "median-rhand", { press: "Move the pointer to the <b>line inside</b> the rhand box." }),
     ],
     check: { answer: 30, label: "How much greater is the left hand’s median, in milliseconds?", fallback: "Read the median of each box, then subtract.", mistakes: [{ value: 31, text: "That’s the difference between the means. Use the medians, the lines inside the boxes." }] },
-    write: { line: ["The left hand’s median reaction time (your number ms) is greater than the right hand’s (your number ms)."], stack: true, note: "Compare in one sentence, with numbers and what they measure. Do the same for spread, shape and outliers." },
+    write: { line: ["The left hand’s median reaction time (your number ms) is (greater than or less than) the right hand’s (your number ms)."], stack: true, note: "Choose the words that match your medians. Compare in one sentence, with numbers and what they measure. Do the same for spread, shape and outliers." },
   },
   {
     slug: "probability-table", topic: "discrete-rv", group: 3, unit: 2,
@@ -549,7 +553,7 @@ export const QUESTIONS = [
       step("Type 0.35 × 120.", "35% as a decimal is 0.35. The calculator shows × as a dot.", ["0", "dot", "3", "5", "times", "1", "2"], "multiply", { press: "Press <b>0.35</b>, <b>×</b>, <b>120</b>." }),
       { ...enter(), screen: "multiply-result", note: "Your answer appears where the ? is." },
     ],
-    check: { answer: 42, fallback: "Check that you typed 0.35, not 35 or 3.5.", mistakes: [{ value: 4200, text: "35% is 0.35 as a decimal, not 35." }, { value: 420, text: "35% is 0.35 as a decimal, not 3.5." }] },
+    check: { answer: 42, label: "What is 0.35 × 120?", fallback: "Check that you typed 0.35, not 35 or 3.5.", mistakes: [{ value: 4200, text: "35% is 0.35 as a decimal, not 35." }, { value: 420, text: "35% is 0.35 as a decimal, not 3.5." }] },
   },
   {
     slug: "enter-data", topic: "enter-data", group: 4, unit: 0,
@@ -587,6 +591,6 @@ export const QUESTIONS = [
       step("Type 20.0 ÷ 3.", "The decimal point tells it you want a decimal, not a fraction. The calculator shows ÷ as a slash.", ["2", "0", "dot", "divide", "3"], "divide", { press: "Press <b>20.0</b>, <b>÷</b>, <b>3</b>.", stuck: "If you get 20/3, press ctrl, then enter, to see a decimal." }),
       { ...enter(), screen: "divide-result", note: "Your answer appears where the ? is." },
     ],
-    check: { answer: 6.6667, exact: 4, fallback: "Check that you chose Fix 4, then type 20.0 ÷ 3 again.", mistakes: [] },
+    check: { answer: 6.6667, exact: 4, label: "What does 20.0 ÷ 3 show?", fallback: "Check that you chose Fix 4, then type 20.0 ÷ 3 again.", mistakes: [] },
   },
 ];
