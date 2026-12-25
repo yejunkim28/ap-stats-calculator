@@ -13,7 +13,6 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const topic = (slug) => JSON.parse(fs.readFileSync(path.join(dir, "../../content/pages", `${slug}.json`), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const json = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 
 for (const q of QUESTIONS) for (const s of q.steps) {
@@ -21,59 +20,139 @@ for (const q of QUESTIONS) for (const s of q.steps) {
   if (s.screen && !SCREENS[s.screen]) throw new Error(`${q.slug}: unknown screen "${s.screen}"`);
 }
 
-// ---- Pictures on the page ----
+// ---- Highlighters: each number in the problem keeps one color all the way down the page ----
+const BULBS = { "10%": "b", "0.10": "b", 20: "a", 4: "c" }, SCORES = { 100: "a", 15: "b" };
+const MARKS = {
+  exactly: BULBS, "at-least": BULBS, "at-most": BULBS, between: { ...BULBS, 2: "d" },
+  "normal-above": { ...SCORES, 120: "c" }, "normal-below": { ...SCORES, 85: "c" }, "normal-between": { ...SCORES, 85: "d", 120: "c" },
+  "normal-cutoff": { ...SCORES, "0.90": "c", "top 10%": "c" },
+};
+function hi(slug, text) {
+  const marks = MARKS[slug];
+  const safe = esc(text.replace(/\*\*/g, ""));
+  if (!marks) return safe;
+  const words = Object.keys(marks).sort((x, y) => y.length - x.length).map((w) => w.replace(".", "\\."));
+  return safe.replace(new RegExp(`(?<![\\d.−])(${words.join("|")})(?!\\.?\\d|%)`, "g"), (w) => `<mark class="${marks[w]}">${w}</mark>`);
+}
+
+// ---- The steps come in parts: [heading, how many steps] ----
+const data = ["Enter your data", 3];
+const dist3 = (name, n) => [[`Open ${name}`, 6], ["Type your numbers", n], ["Get the answer", 1]];
+const PARTS = {
+  exactly: dist3("Binomial Pdf", 3), "at-least": dist3("Binomial Cdf", 4), "at-most": dist3("Binomial Cdf", 4), between: dist3("Binomial Cdf", 4),
+  "normal-above": dist3("Normal Cdf", 4), "normal-below": dist3("Normal Cdf", 4), "normal-between": dist3("Normal Cdf", 4), "normal-cutoff": dist3("Inverse Normal", 3),
+  "mean-sd": [data, ["Get the statistics", 4]], "probability-table": [data, ["Get the statistics", 5]],
+  histogram: [data, ["Draw the dotplot", 2], ["Change it to a histogram", 3]],
+  boxplot: [data, ["Draw the graph", 2], ["Change it to a boxplot", 3]],
+  "compare-groups": [data, ["Draw the first boxplot", 3], ["Add the second one", 3]],
+  "random-sample": [["Open randInt", 4], ["Pick the numbers", 2]], simulation: [["Open randInt", 4], ["Play a game", 2]],
+  "new-document": [["Open a page", 2], ["Do the math", 2]], "enter-data": [["Make the list", 5], ["Check your typing", 3]],
+  "decimal-places": [["Change the setting", 4], ["Test it", 4]],
+};
+for (const q of QUESTIONS) if (PARTS[q.slug].reduce((n, p) => n + p[1], 0) !== q.steps.length) throw new Error(`${q.slug}: the parts don't add up to ${q.steps.length} steps`);
+
+// ---- What the calculator's screen shows until there is a screenshot: a plain sketch ----
+const FIELDS = [[/number of tries/, "tries (n)"], [/chance of success/, "chance (p)"], [/number you want/, "exactly"], [/lower bound/, "lower"], [/upper bound/, "upper"], [/area to the left/, "area"], [/standard deviation/, "SD (σ)"], [/the mean/, "mean (μ)"]];
+function sketches(q) {
+  const field = (s) => /^Type/.test(s.do) && FIELDS.find(([r]) => r.test(s.do))?.[1];
+  const typed = q.steps.filter(field).map((s) => {
+    const value = (s.yours ?? ["neg", "1", "ee", "9", "9"].slice(/−/.test(s.do) ? 0 : 1)).map((k) => ({ dot: ".", neg: "−", ee: "E" })[k] ?? k).join("");
+    return { s, label: field(s), value, color: MARKS[q.slug]?.[value] };
+  });
+  return q.steps.map((s) => {
+    const at = typed.findIndex((t) => t.s === s);
+    if (at >= 0) return `<dl>${typed.map((t, i) => `<dt>${t.label}</dt><dd class="${i <= at ? t.color ?? "" : ""}${i === at ? " now" : ""}">${i <= at ? t.value : ""}</dd>`).join("")}</dl>`;
+    const pick = /^(?:Choose|Open) ([A-Z][\w -]*?)\.$/.exec(s.do)?.[1];
+    if (pick) return `<p class="see">Look for</p><p class="pick">${esc(pick)}</p>`;
+    return s.screen ? `<p class="see">You should see</p><p>${esc(SCREENS[s.screen])}</p>` : "<p>Read the answer on your own calculator.</p>";
+  });
+}
+
+// ---- Pictures ----
 const digit = (id) => /^\d$/.test(id) || id === "dot" || id === "neg";
 const keys = (area) => KEYS.filter((k) => k.area === area).map((k) => `<span class="key${digit(k.id) ? " dig" : ""}" data-key="${k.id}" style="grid-row:${k.row + 1};grid-column:${k.col + 1}/span ${k.span ?? 1}">${k.label}</span>`).join("");
-const CALC = `<div class="calc"><div class="screen" id="screen"></div><p class="note" id="note"></p><div aria-hidden="true"><div class="top">${keys("top")}<div class="pad">${keys("pad")}</div></div><div class="main">${keys("main")}</div><div class="let">${keys("letters")}</div></div></div>`;
+const CALC = `<div class="calc" aria-hidden="true"><div class="screen" id="screen"></div><p class="cap" id="cap"></p><div class="top">${keys("top")}<div class="pad">${keys("pad")}</div></div><div class="main">${keys("main")}</div><div class="let">${keys("letters")}</div></div>`;
 
+// Long number lines skip the middle: 0 to 6, then the last number.
 function strip({ lo, hi, min, max }) {
-  const n = max - min + 1, inside = lo === hi ? `Only ${lo} is` : `${lo} to ${hi} are`;
-  return `<ol class="strip" style="--n:${n};--m:${n === 10 || n === 25 ? 5 : 7}" aria-label="Numbers from ${min} to ${max}. ${inside} included.">${Array.from({ length: n }, (_, i) => i + min).map((v) => `<li${v >= lo && v <= hi ? ' class="in"' : ""}>${v}</li>`).join("")}</ol>`;
+  const all = Array.from({ length: max - min + 1 }, (_, i) => i + min);
+  const cells = all.length > 11 ? [...all.slice(0, 7), null, max] : all;
+  const on = (v) => v >= lo && v <= hi;
+  return `<ol class="strip" aria-label="Numbers from ${min} to ${max}. ${lo === hi ? `Only ${lo} is` : `${lo} to ${hi} are`} included.">${cells.map((v) => v === null ? `<li class="gap${on(max) ? " in" : ""}">…</li>` : `<li${on(v) ? ' class="in"' : ""}>${v}</li>`).join("")}</ol>`;
 }
+const curve = (X, base, height, a, b) => Array.from({ length: 61 }, (_, i) => a + ((b - a) * i) / 60).map((v) => `${X(v).toFixed(1)},${(base - height * Math.exp(-(((v - 100) / 15) ** 2) / 2)).toFixed(1)}`).join(" ");
+const INK = "#17202E", FILL = "#B2EFAE";
 function bell({ lo = 50, hi = 150, marks, question }) {
-  const X = (v) => 20 + ((v - 50) / 100) * 520, Y = (v) => 150 - 130 * Math.exp(-(((v - 100) / 15) ** 2) / 2);
-  const curve = (a, b) => Array.from({ length: 61 }, (_, i) => a + ((b - a) * i) / 60).map((v) => `${X(v).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
-  const label = (v, t) => `<line x1="${X(v)}" y1="150" x2="${X(v)}" y2="157" stroke="#1B2333" stroke-width="2"/><text x="${X(v)}" y="177">${t}</text>`;
+  const X = (v) => 20 + ((v - 50) / 100) * 520;
+  const label = (v, t) => `<line x1="${X(v)}" y1="150" x2="${X(v)}" y2="158" stroke="${INK}" stroke-width="3"/><text x="${X(v)}" y="180">${t}</text>`;
   const range = question ? "The lower 90% is shaded" : lo === 50 ? `Everything below ${hi} is shaded` : hi === 150 ? `Everything above ${lo} is shaded` : `The area from ${lo} to ${hi} is shaded`;
-  return `<svg class="bell" viewBox="0 0 560 184" role="img" aria-label="A normal curve centered at 100. ${range}."><polygon points="${X(lo)},150 ${curve(lo, hi)} ${X(hi)},150" fill="#1747B5"/><polyline points="${curve(50, 150)}" fill="none" stroke="#1B2333" stroke-width="3"/><line x1="10" y1="150" x2="550" y2="150" stroke="#1B2333" stroke-width="2"/>${marks.map((v) => label(v, v)).join("")}${question ? label(hi, "?") : ""}</svg>`;
+  return `<svg class="bell" viewBox="0 0 560 188" role="img" aria-label="A normal curve centered at 100. ${range}."><polygon points="${X(lo)},150 ${curve(X, 150, 130, lo, hi)} ${X(hi)},150" fill="${FILL}" stroke="${INK}" stroke-width="2"/><polyline points="${curve(X, 150, 130, 50, 150)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="M10 150H550" stroke="${INK}" stroke-width="3"/>${marks.map((v) => label(v, v)).join("")}${question ? label(hi, "?") : ""}</svg>`;
 }
-const box = () => `<svg class="bell" viewBox="0 0 560 150" role="img" aria-label="A boxplot with Q1 and Q3 at the ends of the box, a fence on each side, and an outlier past the upper fence."><g stroke="#1B2333" stroke-width="3" fill="none"><path d="M110 62H190M330 62H400M110 48V76M400 48V76"/><rect x="190" y="32" width="140" height="60" fill="#E3ECFC"/><path d="M250 32V92"/></g><path d="M50 18V106M470 18V106" stroke="#1747B5" stroke-width="3" stroke-dasharray="7 6"/><circle cx="520" cy="62" r="7" fill="#1747B5"/><text x="190" y="116">Q1</text><text x="330" y="116">Q3</text><text x="50" y="130">fence</text><text x="470" y="130">fence</text><text x="520" y="42">outlier</text></svg>`;
+const box = () => `<svg class="bell box" viewBox="0 0 560 142" role="img" aria-label="A boxplot with Q1 and Q3 at the ends of the box, a fence on each side, and an outlier past the upper fence."><g stroke="${INK}" stroke-width="3" fill="none"><path d="M110 62H190M330 62H400M110 48V76M400 48V76"/><rect x="190" y="32" width="140" height="60" fill="${FILL}"/><path d="M250 32V92"/><path d="M50 18V106M470 18V106" stroke-dasharray="7 6"/></g><circle cx="520" cy="62" r="8" fill="${INK}"/><text x="190" y="118">Q1</text><text x="330" y="118">Q3</text><text x="50" y="132">fence</text><text x="470" y="132">fence</text><text x="512" y="42">outlier</text></svg>`;
 const dist = ({ x, p }) => `<table class="dist"><tr><th>Pets</th>${x.map((v) => `<td>${v}</td>`).join("")}</tr><tr><th>Chance</th>${p.map((v) => `<td>${v}</td>`).join("")}</tr></table>`;
-const FORMULA = `<div class="formula"><h3>What the calculator is doing</h3><p class="f"><sub>20</sub>C<sub>4</sub> × (0.10)<sup>4</sup> × (0.90)<sup>16</sup></p><ul><li><sub>20</sub>C<sub>4</sub> is the number of ways to choose which 4 bulbs are defective.</li><li>(0.10)<sup>4</sup> is the chance that those 4 are defective.</li><li>(0.90)<sup>16</sup> is the chance that the other 16 are fine.</li></ul></div>`;
-const table = (rows, first) => `<table class="words${first ? " first" : ""}">${rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join("")}</table>`;
+const FORMULA = `<section class="formula"><h2>What the calculator is doing</h2><p class="f"><sub>20</sub>C<sub>4</sub> × (0.10)<sup>4</sup> × (0.90)<sup>16</sup></p><ul><li><sub>20</sub>C<sub>4</sub> is the number of ways to choose which 4 bulbs are defective.</li><li>(0.10)<sup>4</sup> is the chance that those 4 are defective.</li><li>(0.90)<sup>16</sup> is the chance that the other 16 are fine.</li></ul></section>`;
+const table = (rows) => `<table class="words">${rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join("")}</table>`;
+
+// Small pictures for the home page
+const svg = (inside) => `<svg viewBox="0 0 148 76" aria-hidden="true" stroke="${INK}" stroke-width="2.5" fill="none">${inside}</svg>`;
+const miniBell = (lo, hi) => { const X = (v) => 4 + ((v - 50) / 100) * 140; return svg(`<polygon points="${X(lo)},70 ${curve(X, 70, 62, lo, hi)} ${X(hi)},70" fill="${FILL}"/><polyline points="${curve(X, 70, 62, 50, 150)}"/><path d="M2 70H146"/>`); };
+const miniBars = (lo, hi) => svg([.12, .27, .285, .19, .09, .06, .045, .03].map((p, i) => `<rect x="${6 + i * 17}" y="${70 - p * 220}" width="17" height="${p * 220}" fill="${i >= lo && i <= hi ? FILL : "#fff"}"/>`).join("") + '<path d="M2 70H146"/>');
+const plot = (y, h, a, q1, m, q3, b, fill) => `<path d="M${a} ${y + h / 2}H${q1}M${q3} ${y + h / 2}H${b}M${a} ${y + 4}V${y + h - 4}M${b} ${y + 4}V${y + h - 4}"/><rect x="${q1}" y="${y}" width="${q3 - q1}" height="${h}" fill="${fill}"/><path d="M${m} ${y}V${y + h}"/>`;
+const say = (t, x, y, size = 24) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${INK}" stroke="none" text-anchor="middle">${t}</text>`;
+const MINI = {
+  exactly: miniBars(4, 4), "at-least": miniBars(4, 9), "at-most": miniBars(0, 4), between: miniBars(2, 4),
+  "normal-above": miniBell(120, 150), "normal-below": miniBell(50, 85), "normal-between": miniBell(85, 120), "normal-cutoff": miniBell(50, 119).replace("</svg>", `${say("?", 116, 34)}</svg>`),
+  "mean-sd": svg(say("x̄", 28, 46, 30) + say("sx", 74, 46, 30) + say("Q1", 120, 46, 30)),
+  histogram: svg([20, 44, 60, 36, 14].map((h, i) => `<rect x="${14 + i * 24}" y="${70 - h}" width="24" height="${h}" fill="${FILL}"/>`).join("") + '<path d="M2 70H146"/>'),
+  boxplot: svg(plot(20, 36, 8, 34, 54, 82, 104, FILL) + `<circle cx="134" cy="38" r="4.5" fill="${INK}"/>`),
+  "compare-groups": svg(plot(8, 24, 40, 66, 88, 112, 140, FILL) + plot(44, 24, 8, 30, 50, 76, 104, "#FFE45C")),
+  "probability-table": svg(`<path d="M6 14H142V62H6ZM6 38H142M51 14V62M97 14V62"/>${say("0", 28, 33, 18) + say("1", 74, 33, 18) + say("2", 120, 33, 18) + say("0.1", 28, 57, 18) + say("0.3", 74, 57, 18) + say("0.6", 120, 57, 18)}`),
+  "random-sample": svg(Array.from({ length: 15 }, (_, i) => `<circle cx="${18 + (i % 5) * 28}" cy="${14 + Math.floor(i / 5) * 24}" r="8" fill="${[1, 8, 10, 14].includes(i) ? FILL : "#fff"}"/>`).join("")),
+  simulation: svg(["7", "2", "9", "4"].map((n, i) => `<rect x="${6 + i * 35}" y="20" width="31" height="36" rx="4" fill="${n === "9" ? "#fff" : FILL}"/>${say(n, 21.5 + i * 35, 46, 22)}`).join("")),
+};
+const STEMS = ["10% of bulbs are defective. Out of 20 bulbs, what’s the chance that…", "Test scores have a mean of 100 and an SD of 15.", "You have the actual numbers.", "You have a table of chances, or you need random numbers.", "New to the TI-Nspire? Start here."];
+const SHORT = { exactly: "exactly 4 are defective?", "at-least": "4 or more are defective?", "at-most": "4 or fewer are defective?", between: "2, 3 or 4 are defective?" };
+const GROUP_NAMES = ["Binomial", "Normal", ...GROUPS.slice(2).map((g) => g.name)];
+const shortName = (q) => { const n = q.name.replace(/^(Binomial|Normal): /, ""); return n[0].toUpperCase() + n.slice(1); };
 
 // ---- Pages. link(id) turns a page id into an address, so both outputs share the markup. ----
 function pages(link) {
   const out = [];
   const add = (id, title, body, data = {}) => out.push({ id, title, body, data });
 
-  add("", "TI-Nspire Guide for AP Statistics", `<div class="wide"><h1>What do you need to do?</h1><p>Find the example closest to your problem. The numbers don’t have to match.</p>${GROUPS.map((g, i) => `<section class="g2"><div><h2>${g.name}</h2><p>${g.hint}</p></div><ul>${QUESTIONS.filter((q) => q.group === i).map((q) => `<li><a href="${link(q.slug)}">${esc(q.name)}</a><p>${rich(q.example)}</p></li>`).join("")}</ul></section>`).join("")}</div>`);
+  add("", "TI-Nspire Guide for AP Statistics", `<h1>What do you need to do?</h1><p class="problem">Pick the one that looks like your problem. Your numbers can be different.</p>${GROUPS.map((g, i) => `<section class="group${i === 4 ? " plain" : ""}"><h2>${GROUP_NAMES[i]}</h2><p>${STEMS[i]}</p>${QUESTIONS.filter((q) => q.group === i).map((q) => `<a class="pick2" href="${link(q.slug)}">${MINI[q.slug] ?? ""}<span><b>${esc(shortName(q))}</b><span>${esc(SHORT[q.slug] ?? q.example.replace(/\*\*/g, ""))}</span></span></a>`).join("")}</section>`).join("")}`);
 
-  const units = [[1, "Unit 1", "Exploring and collecting data"], [2, "Unit 2", "Probability, random variables and normal distributions"], [0, "Any unit", "Using the calculator"]];
-  add("units", "All topics by unit", `<div class="wide"><h1>All topics by unit</h1><p>Every page has its own link, so you can share just the one you need.</p>${units.map(([n, name, about]) => `<section class="g2 units"><div><h2>${name}</h2><p>${about}</p></div><ul>${QUESTIONS.filter((q) => q.unit === n).map((q) => `<li><a href="${link(q.slug)}">${esc(q.name)}</a><a href="${link(`${q.slug}/practice`)}">Practice</a></li>`).join("")}</ul></section>`).join("")}</div>`);
+  const units = [[1, "Unit 1: Exploring and collecting data"], [2, "Unit 2: Probability, random variables and normal distributions"], [0, "Any unit: Using the calculator"]];
+  add("units", "All topics by unit", `<div class="units"><h1>All topics by unit</h1><p class="problem">Every page has its own link, so you can share just the one you need.</p>${units.map(([n, name]) => `<section><h2>${name}</h2><ul>${QUESTIONS.filter((q) => q.unit === n).map((q) => `<li><a href="${link(q.slug)}">${esc(q.name)}</a><a href="${link(`${q.slug}/practice`)}">Practice</a></li>`).join("")}</ul></section>`).join("")}</div>`);
 
   for (const q of QUESTIONS) {
-    const { idea, check, write, result } = q;
-    const right = `<div class="right"><section class="idea"><h2>${esc(idea.title)}</h2>${idea.strip ? strip(idea.strip) : ""}${idea.bell ? bell(idea.bell) : ""}${idea.box ? box() : ""}${idea.dist ? dist(idea.dist) : ""}<p>${esc(idea.text)}</p>${idea.table ? table(idea.table, idea.strip || idea.bell) : ""}${idea.after ? `<p class="gap">${esc(idea.after)}</p>` : ""}${idea.formula ? FORMULA : ""}</section><section class="steps"><h2>All the steps</h2><ol id="list"></ol></section></div>`;
-    const left = check
-      ? `<form id="check"><h2><label for="a">${esc(check.label ?? "What does your calculator show?")}</label></h2><div class="ans"><input id="a" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div></form>`
-      : `<section><h2>${esc(result.title)}</h2>${result.text.map((t) => `<p class="gap">${esc(t)}</p>`).join("")}</section>`;
-    const more = `<p class="more"><a href="${link(`${q.slug}/practice`)}">Practice problems like this</a></p>`;
-    const exam = write
-      ? `<section><h2>Write it like this, with your numbers</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${esc(s)}</span>`).join(" ")}</p><p>${esc(write.note)}</p>${more}</section>`
-      : `<section><h2>Try it again on your own</h2><p>Do the same steps with new numbers, without looking.</p>${more}</section>`;
-    add(q.slug, q.name, `<section class="q"><h1>${esc(q.name)}</h1><p class="eg">${esc(q.example.replace(/\*\*/g, ""))}</p>${q.intro.map((t) => `<p>${esc(t)}</p>`).join("")}</section>
-<div class="steps-area"><section class="left"><p class="own">Press these on your own calculator. The picture shows you where each key is.</p><div id="walk"><div class="say"><div aria-live="polite"><p class="count" id="count"></p><p id="do"></p><p id="why"></p><p id="keys"></p></div><p id="help"><a href="${link("enter-data")}">Show me how to enter data</a></p></div><div class="nav"><button class="g" id="back">Back</button><button id="next">Next</button></div><details id="stuck"><summary>Screen looks different?</summary><p id="tip"></p></details>${CALC}</div></section>${right}</div>
-<div class="after">${left}${exam}</div>`, {
-      steps: q.steps,
+    const { idea, check, write, result } = q, H = (t) => hi(q.slug, t);
+    const intro = q.intro[0].replace(/ ?Your (problem|data|table|numbers) will[^.]*\./, "");
+    const ask = q.example.replace(/\*\*/g, "");
+    const problem = MARKS[q.slug] ? `${intro} ${ask}` : intro;
+    const wording = idea.strip && idea.table;
+    let n = 0;
+    const steps = PARTS[q.slug].map(([name, count]) => `<li><h3>${name}</h3><ol style="padding:0;list-style:none">${q.steps.slice(n, n + count).map((s) => `<li class="s"><button type="button"><span>${++n}</span><span>${H(s.do)}</span></button></li>`).join("")}</ol></li>`).join("");
+    const practice = `<a class="go" href="${link(`${q.slug}/practice`)}">Practice problems like this</a>`;
+    add(q.slug, q.name, `<h1>${esc(q.name)}</h1><p class="problem">${H(problem)}</p>
+<section class="idea"><h2>${esc(idea.title)}</h2>${idea.strip ? strip(idea.strip) : ""}${idea.bell ? bell(idea.bell) : ""}${idea.box ? box() : ""}${idea.dist ? dist(idea.dist) : ""}<p>${esc(idea.text)}${idea.after ? ` ${esc(idea.after)}` : ""}</p>${idea.table && !wording ? table(idea.table) : ""}</section>
+<section class="work" id="walk"><h2>Do this on your calculator</h2><p>Use your own numbers. The steps stay the same.</p><ol id="steps">${steps}</ol>${CALC}</section>
+${check
+    ? `<section><form id="check"><h2><label for="a">${esc(check.label ?? "What does your calculator show?")}</label></h2><div class="ans"><input id="a" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div></form></section>`
+    : `<section id="check"><h2>${esc(result.title)}</h2>${result.text.map((t) => `<p>${esc(t)}</p>`).join("")}</section>`}
+${write
+    ? `<section><h2>Write this on the exam</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${H(s)}</span>`).join(" ")}</p><p>${esc(write.note)}</p>${practice}</section>`
+    : `<section><h2>Try it again on your own</h2><p>Do the same steps with new numbers, without looking.</p>${practice}</section>`}
+${wording ? `<section><h2>If your problem says something else</h2>${table(idea.table.map(([a, b]) => [`“${a}”`, `use ${b}`]))}</section>` : ""}${idea.formula ? FORMULA : ""}${q.intro[1] ? `<section><h2>Is this the right page?</h2><p>${esc(q.intro[1])}</p></section>` : ""}`, {
+      steps: q.steps.map((s, i) => ({ ...s, sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
       check: check && { ...check, minDecimals: minDecimalsFor(check.answer) },
       done: write ? "Now write the whole line, with the labels." : "You’re ready for the practice problems.",
     });
 
-    const practice = topic(q.topic).practice;
+    const list = topic(q.topic).practice;
     const title = PRACTICE_NAMES[q.topic] ?? `Practice: ${q.name[0].toLowerCase()}${q.name.slice(1)}`;
-    add(`${q.slug}/practice`, title, `<div class="wide"><h1>${esc(title)}</h1><p>Use your own calculator, then check each answer. <a href="${link(q.slug)}">Stuck? Go back to the steps</a></p>${practice.map((p, i) => `<form class="p"><h2><label for="p${i}">${esc(p.q)}</label></h2><div><div class="ans"><input id="p${i}" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div></div>${p.examLine ? `<details class="show" hidden><summary>Show the answer and how to write it</summary><p class="good">${esc(p.examLine)}</p>${p.badLine ? `<p class="gap"><b>Loses credit:</b> ${esc(p.badLine)}${p.badWhy ? ` (${esc(p.badWhy)})` : " (numbers not labeled)"}</p>` : ""}</details>` : ""}</form>`).join("")}</div>`, {
-      practice: practice.map((p) => {
+    add(`${q.slug}/practice`, title, `<h1>${esc(title)}</h1><p class="problem">Use your own calculator, then check each answer. <a href="${link(q.slug)}">Go back to the steps</a></p>${list.map((p, i) => `<form class="p"><h2><label for="p${i}">${esc(p.q)}</label></h2><div class="ans"><input id="p${i}" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div>${p.examLine ? `<details class="show" hidden><summary>Show the answer and how to write it</summary><p class="good">${esc(p.examLine)}</p>${p.badLine ? `<p><b>Loses credit:</b> ${esc(p.badLine)}${p.badWhy ? ` (${esc(p.badWhy)})` : " (numbers not labeled)"}</p>` : ""}</details>` : ""}</form>`).join("")}`, {
+      practice: list.map((p) => {
         const value = computePractice(p);
         return { answer: value, minDecimals: minDecimalsFor(value), probability: /Pdf$|Cdf$/.test(p.calc.fn), fallback: p.examLine ? "Check your numbers and try again, or open the answer below." : "Check what you typed and try again." };
       }),
@@ -90,9 +169,9 @@ export function build(target = path.join(dir, "dist"), web = false) {
     if (fs.existsSync(file)) images[name] = `data:image/png;base64,${fs.readFileSync(file).toString("base64")}`;
   }
   const missing = Object.keys(SCREENS).length - Object.keys(images).length;
-  const css = [400, 500, 700].map((w) => `@font-face{font-family:archivo;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `archivo-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
+  const css = [400, 600, 700].map((w) => `@font-face{font-family:guide;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `lexend-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
   const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)};\n${read("page.js")}`;
-  const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${[!CHECKED && "the calculator steps haven’t been checked on a real calculator", missing && "screenshots are missing"].filter(Boolean).join(", and ")}.</p>`;
+  const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${CHECKED ? "some screenshots are missing" : "calculator steps not checked yet"}.</p>`;
   const shell = (title, link, style, main, script) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${draft}<header><a href="${link("")}">TI-Nspire Guide</a><a href="${link("")}">All topics</a><a href="${link("units")}">By unit</a></header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
 
   fs.rmSync(target, { recursive: true, force: true });

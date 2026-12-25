@@ -86,3 +86,17 @@ test("the web build has clean links that all work, no preview, and asks not to b
   }
   fs.rmSync(out, { recursive: true });
 });
+
+test("the numbers keep their highlighter colors from the problem to the exam line", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
+  build(out);
+  const marks = (html) => new Set([...html.matchAll(/<mark class="(\w)">([^<]+)</g)].map((m) => m[1]));
+  for (const q of QUESTIONS.filter((x) => x.group < 2)) {
+    const html = fs.readFileSync(path.join(out, q.slug, "index.html"), "utf8");
+    const problem = marks(html.split('class="problem"')[1].split("</p>")[0]);
+    const line = marks(html.split('class="line')[1].split("</p>")[0]);
+    assert.ok(problem.size >= 3, q.slug);
+    assert.deepEqual([...line].sort(), [...problem].sort(), q.slug);
+  }
+  fs.rmSync(out, { recursive: true });
+});
