@@ -52,7 +52,7 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Normal: area between two values
 
-- [ ] `normcdf-between-lower`: The Normal Cdf box with 85 typed as the lower bound
+- [x] `normcdf-between-lower`: The Normal Cdf box with 85 typed as the lower bound
 - [x] `normcdf-between-upper`: The Normal Cdf box with 120 typed as the upper bound
 - [x] `normcdf-between-mean`: The Normal Cdf box with 100 typed as the mean
 - [x] `normcdf-between-sd`: The Normal Cdf box with 15 typed as the standard deviation
