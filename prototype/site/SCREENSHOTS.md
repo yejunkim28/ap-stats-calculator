@@ -63,10 +63,11 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 - [x] `sleep-named`: The name sleep at the top of column A
 - [x] `list-sleep`: The sleep list with all five values typed in
+- [x] `page-list`: The list of page types, opened with ctrl and doc
 - [x] `data-empty`: A new Data & Statistics page with scattered dots and the pointer on Click to add variable at the bottom
 - [x] `variable-list`: The list of names that opens at the bottom of the graph, showing sleep
 - [x] `dotplot-sleep`: The dotplot of sleep
-- [x] `plot-type`: The Plot Type menu, on Histogram
+- [x] `plot-type`: The Plot Type menu, just opened
 - [x] `histogram-sleep`: The histogram of sleep
 - [x] `histogram-menu`: The Plot Properties menu, on Histogram Properties
 
@@ -74,7 +75,6 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 - [ ] `list-apps`: The apps list with all six values typed in
 - [ ] `dotplot-apps`: The dotplot of apps
-- [x] `plot-type-box`: The Plot Type menu, on Box Plot
 - [ ] `boxplot-apps`: The boxplot of apps, with the pointer on the box so Q1 and Q3 show
 
 ## Comparing two groups
