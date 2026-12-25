@@ -7,7 +7,10 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { KEYS, KEY_IDS } from "../../src/keypad/layout.js";
 import { computePractice, minDecimalsFor } from "../../build/validate.js";
-import { CHECKED, GROUPS, PRACTICE_NAMES, QUESTIONS, SCREENS } from "./data.mjs";
+import { CHECKED, GROUPS, PRACTICE_NAMES, QUESTIONS, SCREENS } from "./topics.mjs";
+import { HOURS, SCORE } from "./inference.mjs";
+import { PRACTICE } from "./practice.mjs";
+import { regression } from "./stats.mjs";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
@@ -26,6 +29,7 @@ const MARKS = {
   exactly: BULBS, "at-least": BULBS, "at-most": BULBS, between: { ...BULBS, 2: "d" },
   "normal-above": { ...SCORES, 120: "c" }, "normal-below": { ...SCORES, 85: "c" }, "normal-between": { ...SCORES, 85: "d", 120: "c" },
   "normal-cutoff": { ...SCORES, "0.90": "c", "top 10%": "c" },
+  ...Object.fromEntries(QUESTIONS.filter((q) => q.marks).map((q) => [q.slug, q.marks])),
 };
 function hi(slug, text) {
   const marks = MARKS[slug];
@@ -48,21 +52,22 @@ const PARTS = {
   "random-sample": [["Open randInt", 4], ["Pick the numbers", 2]], simulation: [["Open randInt", 4], ["Play a game", 2]],
   "new-document": [["Open a page", 2], ["Do the math", 2]], "enter-data": [["Make the list", 5], ["Check your typing", 3]],
   "decimal-places": [["Change the setting", 4], ["Test it", 4]],
+  ...Object.fromEntries(QUESTIONS.filter((q) => q.parts).map((q) => [q.slug, q.parts])),
 };
 for (const q of QUESTIONS) if (PARTS[q.slug].reduce((n, p) => n + p[1], 0) !== q.steps.length) throw new Error(`${q.slug}: the parts don't add up to ${q.steps.length} steps`);
 
 // ---- What the calculator's screen shows until there is a screenshot: a plain sketch ----
 const FIELDS = [[/number of tries/, "tries (n)"], [/chance of success/, "chance (p)"], [/number you want/, "exactly"], [/lower bound/, "lower"], [/upper bound/, "upper"], [/area to the left/, "area"], [/standard deviation/, "SD (σ)"], [/the mean/, "mean (μ)"]];
 function sketches(q) {
-  const field = (s) => /^Type/.test(s.do) && FIELDS.find(([r]) => r.test(s.do))?.[1];
+  const field = (s) => s.field ?? (/^Type/.test(s.do) && FIELDS.find(([r]) => r.test(s.do))?.[1]);
   const typed = q.steps.filter(field).map((s) => {
     const value = (s.yours ?? ["neg", "1", "ee", "9", "9"].slice(/−/.test(s.do) ? 0 : 1)).map((k) => ({ dot: ".", neg: "−", ee: "E" })[k] ?? k).join("");
     return { s, label: field(s), value, color: MARKS[q.slug]?.[value] };
   });
   return q.steps.map((s) => {
     const at = typed.findIndex((t) => t.s === s);
-    if (at >= 0) return `<dl>${typed.map((t, i) => `<dt>${t.label}</dt><dd class="${i <= at ? t.color ?? "" : ""}${i === at ? " now" : ""}">${i <= at ? t.value : ""}</dd>`).join("")}</dl>`;
-    const pick = /^(?:Choose|Open) ([A-Z][\w -]*?)\.$/.exec(s.do)?.[1];
+    if (at >= 0) return `<dl${typed.length > 4 ? ' class="many"' : ""}>${typed.map((t, i) => `<dt>${t.label}</dt><dd class="${i <= at ? t.color ?? "" : ""}${i === at ? " now" : ""}">${i <= at ? t.value : ""}</dd>`).join("")}</dl>`;
+    const pick = /^(?:Choose|Open) ([A-Z0-9χ][\wχ² -]*?|t (?:Interval|Test))\.$/.exec(s.do)?.[1];
     if (pick) return `<p class="see">Look for</p><p class="pick">${esc(pick)}</p>`;
     return s.screen ? `<p class="see">You should see</p><p>${esc(SCREENS[s.screen])}</p>` : "<p>Read the answer on your own calculator.</p>";
   });
@@ -90,6 +95,25 @@ function bell({ lo = 50, hi = 150, marks, question }) {
 }
 const box = () => `<svg class="bell box" viewBox="0 0 560 142" role="img" aria-label="A boxplot with Q1 and Q3 at the ends of the box, a fence on each side, and an outlier past the upper fence."><g stroke="${INK}" stroke-width="3" fill="none"><path d="M110 62H190M330 62H400M110 48V76M400 48V76"/><rect x="190" y="32" width="140" height="60" fill="${FILL}"/><path d="M250 32V92"/><path d="M50 18V106M470 18V106" stroke-dasharray="7 6"/></g><circle cx="520" cy="62" r="8" fill="${INK}"/><text x="190" y="118">Q1</text><text x="330" y="118">Q3</text><text x="50" y="132">fence</text><text x="470" y="132">fence</text><text x="512" y="42">outlier</text></svg>`;
 const dist = ({ x, p }) => `<table class="dist"><tr><th>Pets</th>${x.map((v) => `<td>${v}</td>`).join("")}</tr><tr><th>Chance</th>${p.map((v) => `<td>${v}</td>`).join("")}</tr></table>`;
+// Units 3 to 5
+const draw = (w, h, label, inside) => `<svg class="bell" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inside}</svg>`;
+const words = (t, x, y) => `<text x="${x}" y="${y}">${t}</text>`;
+const ends = ({ mid }) => draw(560, 118, "An interval on a number line, with the sample value in the middle.", `<path d="M20 50H540" stroke="${INK}" stroke-width="3"/><rect x="120" y="36" width="320" height="28" fill="${FILL}" stroke="${INK}" stroke-width="3"/><circle cx="280" cy="50" r="8" fill="${INK}"/>${words("lower end", 120, 94) + words(mid, 280, 94) + words("upper end", 440, 94)}`);
+function tail({ side, stat }) {
+  const X = (v) => 20 + ((v - 50) / 100) * 520, cut = side === "right" ? 122 : 78, [a, b] = side === "right" ? [cut, 150] : [50, cut];
+  return draw(560, 188, `A curve centered at 0. The area to the ${side} of ${stat} is shaded and labeled p-value.`, `<polygon points="${X(a)},150 ${curve(X, 150, 130, a, b)} ${X(b)},150" fill="${FILL}" stroke="${INK}" stroke-width="2"/><polyline points="${curve(X, 150, 130, 50, 150)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="M10 150H550" stroke="${INK}" stroke-width="3"/>${words("0", 280, 180) + words(`your ${stat}`, X(cut), 180) + words("p-value", side === "right" ? 470 : 90, 104)}`);
+}
+const grid = ({ head, rows }) => `<div class="scroll"><table class="dist"><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map(([h, ...cells]) => `<tr><th>${h}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const LINE = regression(HOURS, SCORE);
+function dots(mode, { w, h, left = 0, r = 7 }) {
+  const X = (v) => left + ((w - left - 16) * v) / 8, res = mode === "residuals";
+  const Y = res ? (v) => h / 2 - (v * h) / 9 : (v) => h - 6 - ((v - 55) * (h - 14)) / 40;
+  return `<path d="M${left} 4V${h - 2}${res ? `M${left} ${h / 2}` : ""}H${w - 6}" stroke="${INK}" stroke-width="3" fill="none"/>${mode === "line" ? `<path d="M${X(0.5)} ${Y(LINE.at(0.5))}L${X(7.6)} ${Y(LINE.at(7.6))}" stroke="${INK}" stroke-width="3"/>` : ""}${HOURS.map((x, i) => `<circle cx="${X(x)}" cy="${Y(res ? SCORE[i] - LINE.at(x) : SCORE[i])}" r="${r}" fill="${FILL}" stroke="${INK}" stroke-width="2.5"/>`).join("")}`;
+}
+const PLOTS = { points: ["score", "hours", "A scatterplot. Score goes up as hours go up."], line: ["score", "hours", "A scatterplot with a straight line through the points."], residuals: ["residual", "hours", "A residual plot. The dots are scattered above and below zero with no pattern."] };
+const plotted = (mode) => { const [y, x, label] = PLOTS[mode]; return draw(560, 250, label, `${dots(mode, { w: 540, h: 215, left: 110 })}${words(y, 52, 112) + words(x, 310, 242)}`); };
+const pictures = (idea) => `${idea.interval ? ends({ mid: idea.interval }) : ""}${idea.tail ? tail(idea.tail) : ""}${idea.grid ? grid(idea.grid) : ""}${idea.plot ? plotted(idea.plot) : ""}`;
+
 const FORMULA = `<section class="formula"><h2>What the calculator is doing</h2><p class="f"><sub>20</sub>C<sub>4</sub> × (0.10)<sup>4</sup> × (0.90)<sup>16</sup></p><ul><li><sub>20</sub>C<sub>4</sub> is the number of ways to choose which 4 bulbs are defective.</li><li>(0.10)<sup>4</sup> is the chance that those 4 are defective.</li><li>(0.90)<sup>16</sup> is the chance that the other 16 are fine.</li></ul></section>`;
 const table = (rows) => `<table class="words">${rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join("")}</table>`;
 
@@ -115,17 +139,31 @@ const UNITS = [
   { id: "unit-1", unit: 1, nav: "Unit 1", title: "Unit 1: Exploring and collecting data", parts: [
     { slugs: ["mean-sd", "histogram", "boxplot", "compare-groups", "random-sample"] },
   ] },
-  { id: "unit-2", unit: 2, nav: "Unit 2", title: "Unit 2: Probability, random variables and normal distributions", parts: [
+  { id: "unit-2", unit: 2, nav: "Unit 2", title: "Unit 2: Probability, random variables and probability distributions", parts: [
     { name: "Binomial", stem: "10% of bulbs are defective. Out of 20 bulbs, what’s the chance that…", slugs: ["exactly", "at-least", "at-most", "between"] },
     { name: "Normal", stem: "Test scores have a mean of 100 and an SD of 15.", slugs: ["normal-above", "normal-below", "normal-between", "normal-cutoff"] },
     { name: "Random variables and simulation", slugs: ["probability-table", "simulation"] },
   ] },
+  { id: "unit-3", unit: 3, nav: "Unit 3", title: "Unit 3: Inference for proportions", stem: "Estimating a percent? Use an interval. Checking a claim? Use a test.", parts: [{ slugs: ["one-prop-interval", "one-prop-test", "two-prop-interval", "two-prop-test", "chi-square"] }] },
+  { id: "unit-4", unit: 4, nav: "Unit 4", title: "Unit 4: Inference for means", stem: "Estimating an average? Use an interval. Checking a claim? Use a test.", parts: [{ slugs: ["one-mean-interval", "one-mean-test", "two-mean-interval", "two-mean-test", "matched-pairs"] }] },
+  { id: "unit-5", unit: 5, nav: "Unit 5", title: "Unit 5: Regression", parts: [{ slugs: ["scatterplot", "regression-line", "residual-plot"] }] },
   { id: "basics", unit: 0, nav: "Calculator basics", title: "Calculator basics", stem: "New to the TI-Nspire? Start here.", parts: [{ slugs: ["new-document", "enter-data", "decimal-places"] }] },
 ];
 {
   const listed = UNITS.flatMap((u) => u.parts.flatMap((x) => x.slugs.map((slug) => `${u.unit} ${slug}`))).sort().join();
   if (listed !== QUESTIONS.map((q) => `${q.unit} ${q.slug}`).sort().join()) throw new Error("UNITS must list every topic once, in its own unit");
 }
+const miniEnds = (y, a, b) => `<path d="M${a} ${y}H${b}M${a} ${y - 9}V${y + 9}M${b} ${y - 9}V${y + 9}"/><circle cx="${(a + b) / 2}" cy="${y}" r="5.5" fill="${FILL}"/>`;
+const miniTwo = (lo, hi) => { const at = (dx) => (v) => 4 + dx + ((v - 50) / 100) * 104; return svg(`<polygon points="${curve(at(0), 70, 56, 50, 150)}" fill="#FFE45C"/><polygon points="${curve(at(36), 70, 56, 50, 150)}" fill="${FILL}" fill-opacity=".85"/><path d="M2 70H146"/>`); };
+Object.assign(MINI, {
+  "one-prop-interval": svg(miniEnds(38, 18, 130)), "one-prop-test": miniBell(124, 150),
+  "two-prop-interval": svg(miniEnds(24, 52, 138) + miniEnds(54, 10, 96)), "two-prop-test": miniTwo(),
+  "chi-square": svg(`<path d="M6 10H142V66H6ZM6 38H142M51 10V66M97 10V66"/>${["28", "22", "10", "18", "24", "18"].map((v, i) => say(v, 28 + (i % 3) * 46, i < 3 ? 30 : 58, 18)).join("")}`),
+  "one-mean-interval": svg(miniEnds(38, 18, 130)), "one-mean-test": miniBell(50, 76),
+  "matched-pairs": svg([[56, 30], [44, 20], [62, 44], [34, 12]].map(([a, c]) => `<path d="M34 ${a}L114 ${c}"/><circle cx="34" cy="${a}" r="5.5" fill="#FFE45C"/><circle cx="114" cy="${c}" r="5.5" fill="${FILL}"/>`).join("")),
+  "two-mean-interval": svg(miniEnds(24, 52, 138) + miniEnds(54, 10, 96)), "two-mean-test": miniTwo(),
+  scatterplot: svg(dots("points", { w: 148, h: 74, left: 6, r: 4.5 })), "regression-line": svg(dots("line", { w: 148, h: 74, left: 6, r: 4.5 })), "residual-plot": svg(dots("residuals", { w: 148, h: 74, left: 6, r: 4.5 })),
+});
 const SHORT = { exactly: "exactly 4 are defective?", "at-least": "4 or more are defective?", "at-most": "4 or fewer are defective?", between: "2, 3 or 4 are defective?" };
 const shortName = (q) => { const n = q.name.replace(/^(Binomial|Normal): /, ""); return n[0].toUpperCase() + n.slice(1); };
 
@@ -150,7 +188,7 @@ function pages(link) {
     const steps = PARTS[q.slug].map(([name, count]) => `<li><h3>${name}</h3><ol style="padding:0;list-style:none">${q.steps.slice(n, n + count).map((s) => `<li class="s"><button type="button"><span>${++n}</span><span>${H(s.do)}</span></button></li>`).join("")}</ol></li>`).join("");
     const practice = `<a class="go" href="${link(`${q.slug}/practice`)}">Practice problems like this</a>`;
     add(q.slug, q.name, `<h1>${esc(q.name)}</h1><p class="problem">${H(problem)}</p>
-<section class="idea"><h2>${esc(idea.title)}</h2>${idea.strip ? strip(idea.strip) : ""}${idea.bell ? bell(idea.bell) : ""}${idea.box ? box() : ""}${idea.dist ? dist(idea.dist) : ""}<p>${esc(idea.text)}${idea.after ? ` ${esc(idea.after)}` : ""}</p>${idea.table && !wording ? table(idea.table) : ""}</section>
+<section class="idea"><h2>${esc(idea.title)}</h2>${idea.strip ? strip(idea.strip) : ""}${idea.bell ? bell(idea.bell) : ""}${idea.box ? box() : ""}${idea.dist ? dist(idea.dist) : ""}${pictures(idea)}<p>${esc(idea.text)}${idea.after ? ` ${esc(idea.after)}` : ""}</p>${idea.table && !wording ? table(idea.table) : ""}</section>
 <section class="work" id="walk"><h2>Do this on your calculator</h2><p>Use your own numbers. The steps stay the same.</p><ol id="steps">${steps}</ol>${CALC}</section>
 ${check
     ? `<section><form id="check"><h2><label for="a">${esc(check.label ?? "What does your calculator show?")}</label></h2><div class="ans"><input id="a" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div></form></section>`
@@ -164,12 +202,12 @@ ${wording ? `<section><h2>If your problem says something else</h2>${table(idea.t
       done: write ? "Now write the whole line, with the labels." : "You’re ready for the practice problems.",
     }, q.unit);
 
-    const list = topic(q.topic).practice;
+    const list = PRACTICE[q.slug] ?? topic(q.topic).practice;
     const title = PRACTICE_NAMES[q.topic] ?? `Practice: ${q.name[0].toLowerCase()}${q.name.slice(1)}`;
     add(`${q.slug}/practice`, title, `<h1>${esc(title)}</h1><p class="problem">Use your own calculator, then check each answer. <a href="${link(q.slug)}">Go back to the steps</a></p>${list.map((p, i) => `<form class="p"><h2><label for="p${i}">${esc(p.q)}</label></h2><div class="ans"><input id="p${i}" inputmode="text" autocomplete="off"><button>Check</button></div><div class="res" role="status"></div>${p.examLine ? `<details class="show" hidden><summary>Show the answer and how to write it</summary><p class="good">${esc(p.examLine)}</p>${p.badLine ? `<p><b>Loses credit:</b> ${esc(p.badLine)}${p.badWhy ? ` (${esc(p.badWhy)})` : " (numbers not labeled)"}</p>` : ""}</details>` : ""}</form>`).join("")}`, {
       practice: list.map((p) => {
-        const value = computePractice(p);
-        return { answer: value, minDecimals: minDecimalsFor(value), probability: /Pdf$|Cdf$/.test(p.calc.fn), fallback: p.examLine ? "Check your numbers and try again, or open the answer below." : "Check what you typed and try again." };
+        const value = p.calc ? computePractice(p) : p.answer;
+        return { answer: value, minDecimals: minDecimalsFor(value), probability: p.probability ?? /Pdf$|Cdf$/.test(p.calc?.fn), fallback: p.examLine ? "Check your numbers and try again, or open the answer below." : "Check what you typed and try again." };
       }),
     }, q.unit);
   }

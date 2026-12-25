@@ -1,6 +1,6 @@
 # Screenshots to take
 
-49 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+73 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -105,3 +105,66 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [ ] `settings`: The Document Settings box, on Display Digits
 - [ ] `settings-fix4`: The Document Settings box with Fix 4 chosen
 - [ ] `divide`: 2.0÷3 typed on a Calculator page, before pressing enter
+
+## One proportion: interval
+
+- [ ] `calc-stat-menu`: The Statistics menu on a Calculator page
+- [ ] `calc-intervals`: The Confidence Intervals list
+- [ ] `prop-interval`: The 1-Prop z Interval box with 124, 200 and 0.95 typed in
+
+## One proportion: test
+
+- [ ] `calc-tests`: The Stat Tests list
+- [ ] `prop-test`: The 1-Prop z Test box with 0.30, 57 and 150 typed in, and “prop > p0” chosen
+
+## Two proportions: interval
+
+- [ ] `two-prop-interval`: The 2-Prop z Interval box with 84, 120, 65, 130 and 0.95 typed in
+
+## Two proportions: test
+
+- [ ] `two-prop-test`: The 2-Prop z Test box with 64, 100, 45 and 90 typed in, and “p1 > p2” chosen
+
+## Two-way table: chi-square test
+
+- [ ] `matrix-menu`: The Create menu under Matrix & Vector
+- [ ] `matrix-size`: The Create a Matrix box with 2 rows and 3 columns
+- [ ] `matrix-filled`: The matrix with all six counts typed in, stored as obs
+- [ ] `chi-square`: The χ² 2-way Test box with obs chosen
+
+## One mean: interval
+
+- [ ] `input-method`: The box that asks for Data or Stats
+- [ ] `mean-interval`: The t Interval box with 6.8, 1.2, 36 and 0.95 typed in
+
+## One mean: test
+
+- [ ] `mean-test`: The t Test box with 500, 497.5, 7.2 and 40 typed in, and “μ < μ0” chosen
+
+## Matched pairs: test
+
+- [ ] `list-diff`: The diff list with all six differences typed in
+- [ ] `pairs-test`: The t Test box with 0 as μ0, diff as the list, and “μ > μ0” chosen
+
+## Two means: interval
+
+- [ ] `two-mean-interval`: The 2-Sample t Interval box, all filled in, with Pooled set to No
+
+## Two means: test
+
+- [ ] `two-mean-test`: The 2-Sample t Test box, all filled in, with “μ1 > μ2” chosen and Pooled set to No
+
+## Scatterplot
+
+- [ ] `list-study`: The hours and score lists, both filled in
+- [ ] `scatter-x`: The Data & Statistics page with hours on the bottom axis
+- [ ] `scatter`: The scatterplot of score against hours
+
+## Regression line, r and r²
+
+- [ ] `regression-box`: The Linear Regression (a+bx) box with hours and score chosen
+
+## Residual plot
+
+- [ ] `scatter-line`: The scatterplot with the regression line and its equation
+- [ ] `residuals`: The residual plot under the scatterplot

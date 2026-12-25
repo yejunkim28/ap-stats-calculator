@@ -1,11 +1,12 @@
 # New site, in draft
 
-Home page by unit, 18 topic pages and 18 practice pages. `npm run build` puts it at `/draft/` on the live site; the main site doesn't link to it.
+Home page by unit, 31 topic pages and 31 practice pages. `npm run build` puts it at `/draft/` on the live site; the main site doesn't link to it.
 
 - Build: `node prototype/site/build.mjs`. Open `dist/preview.html` to try every page from one file.
-- `data.mjs`: every question, its steps, its answer check and what to write on the exam.
+- `data.mjs` (Units 1, 2 and basics) and `inference.mjs` (Units 3 to 5): every topic, its steps, its answer check and what to write on the exam.
+- `practice.mjs`: practice for Units 3 to 5. `stats.mjs` works out the answers.
 - `SCREENSHOTS.md`: the screenshots still to take. Save them in `screens/`.
-- Practice problems come from `content/pages/`.
+- Practice problems for Units 1 and 2 come from `content/pages/`.
 
 ## Before it goes live
 

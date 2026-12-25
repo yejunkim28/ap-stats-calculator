@@ -4,7 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { checkNumber } from "../prototype/site/check.js";
-import { GROUPS, QUESTIONS, SCREENS } from "../prototype/site/data.mjs";
+import { GROUPS, QUESTIONS, SCREENS } from "../prototype/site/topics.mjs";
+import { PRACTICE } from "../prototype/site/practice.mjs";
+import * as S from "../prototype/site/stats.mjs";
 import { minDecimalsFor } from "../build/validate.js";
 import { build } from "../prototype/site/build.mjs";
 
@@ -13,7 +15,7 @@ const get = (slug) => withCheck.find(([s]) => s === slug)[1];
 
 test("every topic on the live site has a question, and every group is used", () => {
   const topics = fs.readdirSync(new URL("../content/pages/", import.meta.url)).map((f) => f.replace(".json", "")).sort();
-  assert.deepEqual([...new Set(QUESTIONS.map((q) => q.topic))].sort(), topics);
+  assert.deepEqual([...new Set(QUESTIONS.map((q) => q.topic).filter(Boolean))].sort(), topics);
   assert.deepEqual([...new Set(QUESTIONS.map((q) => q.group))].sort(), [...GROUPS.keys()]);
 });
 
@@ -53,7 +55,7 @@ test("probability answers: percents, short answers and bad input", () => {
 
 test("the example is never one of the practice problems", () => {
   for (const q of QUESTIONS.filter((x) => x.check)) {
-    const { practice } = JSON.parse(fs.readFileSync(new URL(`../content/pages/${q.topic}.json`, import.meta.url)));
+    const practice = PRACTICE[q.slug] ?? JSON.parse(fs.readFileSync(new URL(`../content/pages/${q.topic}.json`, import.meta.url))).practice;
     for (const p of practice) assert.ok(Math.abs(p.answer - q.check.answer) > 1e-3, `${q.slug}: ${p.q}`);
   }
 });
@@ -63,7 +65,7 @@ test("every page builds and every link goes somewhere", () => {
   const r = build(out);
   assert.equal(r.pages, 1 + QUESTIONS.length * 2);
   const home = fs.readFileSync(path.join(out, "index.html"), "utf8");
-  for (const id of ["unit-1", "unit-2", "basics"]) assert.ok(home.includes(`id="${id}"`), id);
+  for (const id of ["unit-1", "unit-2", "unit-3", "unit-4", "unit-5", "basics"]) assert.ok(home.includes(`id="${id}"`), id);
   assert.equal(r.screens, Object.keys(SCREENS).length);
   for (const f of fs.readdirSync(out, { recursive: true }).filter((x) => x.endsWith("index.html"))) {
     const html = fs.readFileSync(path.join(out, f), "utf8");
@@ -102,4 +104,37 @@ test("the numbers keep their highlighter colors from the problem to the exam lin
     assert.deepEqual([...line].sort(), [...problem].sort(), q.slug);
   }
   fs.rmSync(out, { recursive: true });
+});
+
+const near = (a, b, d = 1e-4) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
+
+test("inference math matches published table values", () => {
+  near(S.invT(0.975, 5), 2.571, 1e-3); near(S.invT(0.95, 10), 1.812, 1e-3); near(S.invT(0.995, 40), 2.704, 1e-3);
+  near(S.tCdf(-2.086, 20), 0.025); near(S.tCdf(0, 7), 0.5);
+  near(S.chiTail(3.841, 1), 0.05); near(S.chiTail(5.991, 2), 0.05); near(S.chiTail(9.488, 4), 0.05); near(S.chiTail(23.209, 10), 0.01);
+});
+
+test("inference and regression match results worked by hand", () => {
+  const p = S.propInterval(50, 100, 0.95); near(p.lower, 0.402); near(p.upper, 0.598);
+  near(S.propTest(0.5, 60, 100).stat, 2); near(S.propTest(0.5, 60, 100).right, 0.02275);
+  near(S.twoPropTest(60, 100, 40, 100).stat, 2.8284); near(S.meanTest(10, 12, 4, 16).stat, 2);
+  const w = S.twoMeanTest(10, 2, 10, 8, 2, 10); near(w.stat, 2.23607); near(w.df, 18);
+  near(S.twoMeanTest(10, 2, 10, 8, 2, 10, true).stat, w.stat);
+  const c = S.chiSquare([[10, 20], [20, 10]]); near(c.stat, 6.66667); assert.equal(c.df, 1); near(c.p, 0.0098);
+  const line = S.regression([1, 2, 3], [2, 4, 5]); near(line.b, 1.5); near(line.a, 0.66667); near(line.r, 0.98198);
+});
+
+test("each write-up reaches the conclusion its p-value supports", () => {
+  for (const q of QUESTIONS.filter((x) => x.check?.label === "What is the p-value?")) {
+    const text = q.write.line.join(" ");
+    assert.equal(/we reject H₀/.test(text), q.check.answer < 0.05, q.slug);
+    assert.equal(/fail to reject H₀/.test(text), q.check.answer >= 0.05, q.slug);
+  }
+});
+
+test("new practice answers pass their own check", () => {
+  for (const [slug, list] of Object.entries(PRACTICE)) for (const p of list) {
+    assert.ok(QUESTIONS.some((q) => q.slug === slug), slug);
+    assert.ok(checkNumber(p.answer.toFixed(4), { ...p, minDecimals: minDecimalsFor(p.answer) }).ok, `${slug}: ${p.q}`);
+  }
 });

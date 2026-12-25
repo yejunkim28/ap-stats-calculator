@@ -6,7 +6,7 @@ import { binomPdf, binomCdf, normCdf, invNorm } from "../../build/stats.js";
 export const CHECKED = false;
 
 const digits = (s) => [...String(s)].map((c) => ({ ".": "dot", "-": "neg" })[c] ?? c);
-const step = (say, why, keys, screen, more = {}) => ({ do: say, why, keys, screen, ...more });
+export const step = (say, why, keys, screen, more = {}) => ({ do: say, why, keys, screen, ...more });
 
 // ---- Screens to capture. Pages that share a step share its screenshot. ----
 export const SCREENS = {
@@ -63,13 +63,13 @@ export const SCREENS = {
 
 // ---- Steps that many pages share ----
 const save = "If it asks whether to save, choose No, unless you still need the old work.";
-const menuTip = "Press esc to close the menu, then press menu to start again.";
+export const menuTip = "Press esc to close the menu, then press menu to start again.";
 const typedTip = "If you typed a wrong number, press del to erase it. Press tab to move to the next line.";
-const filled = "When it’s all filled in, it looks like this.";
+export const filled = "When it’s all filled in, it looks like this.";
 
 const newDoc = step("Start a new document.", "On the home screen, 1 is New.", ["on", "1"], "add-page", { stuck: save });
-const calcPage = [newDoc, step("Add a Calculator page.", "It’s number 1 in the list.", ["1"], "calc-empty", { stuck: "If you’re not sure what page you’re on, go back to step 1 and start a new document." })];
-const listPage = [newDoc, step("Add a Lists & Spreadsheet page.", "It’s number 4 in the list.", ["4"], "list-empty")];
+export const calcPage = [newDoc, step("Add a Calculator page.", "It’s number 1 in the list.", ["1"], "calc-empty", { stuck: "If you’re not sure what page you’re on, go back to step 1 and start a new document." })];
+export const listPage = [newDoc, step("Add a Lists & Spreadsheet page.", "It’s number 4 in the list.", ["4"], "list-empty")];
 
 const distribution = (name, id, not) => [
   ...calcPage,
@@ -78,12 +78,12 @@ const distribution = (name, id, not) => [
   step("Choose Distributions.", "It’s in the list on your screen.", ["down", "enter"], `calc-dist-${id}`, { stuck: menuTip }),
   step(`Choose ${name}.`, not.why, ["down", "enter"], `${id}-empty`, { stuck: not.stuck }),
 ];
-const type = (say, why, value, screen, last) => step(say, why, [...digits(value), ...(last ? [] : ["tab"])], screen, { yours: digits(value), stuck: typedTip, ...(last ? {} : { note: filled }) });
+export const type = (say, why, value, screen, last) => step(say, why, [...digits(value), ...(last ? [] : ["tab"])], screen, { yours: digits(value), stuck: typedTip, ...(last ? {} : { note: filled }) });
 const enter = (why = "Your calculator shows the answer. Check it below.", stuck) => step("Press enter.", why, ["enter"], null, { stuck });
 
-const listStep = (names, screen) => step(`Type your data into ${names}.`, "Name the list in the top cell, then type one value in each row.", ["enter"], screen, { press: "Press <b>enter</b> after each value.", help: "enter-data", stuck: "The name goes in the very top cell, above row 1. If old numbers are in the column, delete them first." });
-const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty");
-const pickVariable = (name, screen, more = {}) => step(`Choose ${name} for the bottom axis.`, "Move the pointer to “Click to add variable” at the bottom.", ["click"], screen, { press: `Press <b>click</b>, then choose <b>${name}</b>.`, stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell.", ...more });
+export const listStep = (names, screen) => step(`Type your data into ${names}.`, "Name the list in the top cell, then type one value in each row.", ["enter"], screen, { press: "Press <b>enter</b> after each value.", help: "enter-data", stuck: "The name goes in the very top cell, above row 1. If old numbers are in the column, delete them first." });
+export const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty");
+export const pickVariable = (name, screen, more = {}) => step(`Choose ${name} for the bottom axis.`, "Move the pointer to “Click to add variable” at the bottom.", ["click"], screen, { press: `Press <b>click</b>, then choose <b>${name}</b>.`, stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell.", ...more });
 
 // ---- Binomial: one situation, four questions ----
 const N = 20, P = 0.1;

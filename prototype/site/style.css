@@ -63,3 +63,6 @@ body{font-size:18px}main{padding-top:28px}h1{font-size:32px}h2{font-size:27px}se
 @media(max-width:900px){.calc,.more .next{max-width:420px}}
 nav{display:flex;flex-wrap:wrap;gap:4px 28px}nav [aria-current]{color:var(--ink);text-decoration-thickness:4px;text-decoration-color:var(--ink)}
 @media(max-width:900px){header>a{width:100%}nav{gap:4px 20px}.unit+.unit{padding-top:34px}}
+.scroll{overflow-x:auto}.screen dl.many{gap:2px 12px;font-size:16px}.screen dl.many dd{height:25px;font-size:16px}
+.line.stack mark{font-weight:400}
+@media(max-width:900px){.scroll .dist th,.scroll .dist td{padding:7px 9px;font-size:16px}}
