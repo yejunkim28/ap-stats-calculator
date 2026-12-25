@@ -100,8 +100,8 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Comparing two groups
 
-- [ ] `list-hands`: The left and right lists, both filled in
-- [ ] `boxplot-left`: The boxplot of left
+- [ ] `list-hands`: The lhand and rhand lists, both filled in
+- [ ] `boxplot-left`: The boxplot of lhand
 - [ ] `add-variable`: The Plot Properties menu, on Add X Variable
 - [ ] `boxplot-hands`: Both boxplots on one scale
 
