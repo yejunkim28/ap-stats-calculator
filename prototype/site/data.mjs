@@ -76,9 +76,18 @@ export const SCREENS = {
   "boxplot-median": "The boxplot with the pointer on the line inside the box, showing Median: 6",
   "boxplot-q3": "The boxplot with the pointer on the right end of the box, showing Q3: 8",
   "boxplot-dot": "The boxplot with the pointer on the separate dot, showing 25",
+  "lhand-named": "The name lhand at the top of column A",
+  "rhand-named": "The names lhand and rhand at the top of columns A and B",
   "list-hands": "The lhand and rhand lists, both filled in",
+  "data-hands": "A new Data & Statistics page with the lhand values as scattered dots",
+  "variable-hands": "The list of names that opens at the bottom of the graph, showing lhand and rhand",
+  "dotplot-lhand": "The dotplot of lhand",
+  "lhand-menu": "The menu, open over the dotplot of lhand",
+  "lhand-plot-type": "The Plot Type menu, open over the dotplot of lhand",
   "boxplot-left": "The boxplot of lhand",
-  "add-variable": "The Plot Properties menu, on Add X Variable",
+  "boxplot-left-menu": "The menu, open over the boxplot of lhand",
+  "boxplot-properties": "The Plot Properties list, with Add X Variable at number 5",
+  "add-variable": "The small list that opens after Add X Variable, showing lhand and rhand",
   "boxplot-hands": "Both boxplots on one scale",
   "list-pets": "The pets and prob lists, both filled in",
   "onevar-pets": "The One-Variable Statistics box with pets as the list and prob as the frequency",
@@ -117,10 +126,10 @@ const nameList = (name, screen) => step(`Name the list ${name}.`, "The name goes
 const typeData = (screen) => step("Type your data, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["down", "enter"], screen, { press: "Press <b>▼</b> once. Then type each value and press <b>enter</b>.", stuck: "Leave the gray = row empty. Your first value goes in row 1. If old numbers are in the column, delete them first." });
 export const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty", { note: "This picture uses a list named sleep. Yours shows your own list." });
 export const pickVariable = (name, screen, more = {}) => step(`Choose ${name} for the bottom axis.`, "Move the pointer to “Click to add variable” at the bottom.", ["click"], screen, { press: `Press <b>click</b>, then choose <b>${name}</b>.`, stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell.", ...more });
-// Both pages reach this at step 6, which the "go back" tip relies on.
-const dotplot = (name, dots, names, plot) => [
+// `at` is the number of the first step here, for the "go back" tip.
+const dotplot = (name, dots, names, plot, at = 6) => [
   step("Open the list of pages.", "You’ll add a second page for the graph.", ["ctrl", "doc"], "page-list", { press: "Press and let go of <b>ctrl</b>, then press <b>doc</b>.", stuck: "If the list doesn’t open, press esc and try both keys again." }),
-  step("Choose Data & Statistics.", "This is the page that draws graphs.", ["5"], dots, { press: "Press <b>5</b> (Add Data & Statistics).", note: "The dots stay scattered until you choose a list.", stuck: "If a different page opens, press ctrl, then esc to undo, and go back to step 6." }),
+  step("Choose Data & Statistics.", "This is the page that draws graphs.", ["5"], dots, { press: "Press <b>5</b> (Add Data & Statistics).", note: "The dots stay scattered until you choose a list.", stuck: `If a different page opens, press ctrl, then esc to undo, and go back to step ${at}.` }),
   step("Click the bottom of the graph.", "A list of names opens. Use the bottom one, not the one on the left side.", ["click"], names, { press: "Move the pointer to “Click to add variable” at the bottom, then press <b>click</b>.", stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell." }),
   step(`Choose ${name}.`, "The dots line up into a dotplot.", ["enter"], plot, { stuck: "If the numbers run up the left side, you clicked the left one. Press ctrl, then esc to undo, and click the bottom one." }),
 ];
@@ -392,11 +401,19 @@ export const QUESTIONS = [
     intro: ["A student timed their reactions in milliseconds, five times with each hand. Left: 310, 290, 335, 300, 325. Right: 280, 270, 300, 265, 290. Your data will be different, but the steps are the same."],
     idea: { title: "Put both boxplots on one scale", text: "Then compare four things, using words like “greater than”.", table: [["center", "the medians"], ["spread", "the IQRs or ranges"], ["shape", "skewed or symmetric"], ["outliers", "which group has any"]] },
     steps: [
-      ...listPage, { ...listStep("two lists named lhand and rhand", "list-hands"), stuck: "Don’t name the lists left and right. Those are calculator commands, so you’ll get an error." }, graphPage, pickVariable("lhand", "boxplot-left", { note: "It looks like this after step 7." }),
-      step("Change it to a box plot.", "Choose Plot Type, then Box Plot.", ["menu", "1", "2"], "boxplot-left", { stuck: "If you don’t see Plot Type, click on the graph first." }),
-      step("Add the second group.", "Choose Plot Properties, then Add X Variable.", ["menu", "2"], "add-variable", { press: "Press <b>menu</b>, <b>2</b>, <b>5</b>." }),
+      ...listPage,
+      { ...nameList("lhand", "lhand-named"), stuck: "Don’t use left or right as a name. Those are calculator commands, so you’ll get an error." },
+      step("Name the second list rhand.", "It goes at the very top too, beside the letter B.", ["right", "up", "enter"], "rhand-named", { press: "Press <b>▶</b> to go to column B, then <b>▲</b> until you reach the top. Type <b>rhand</b>, then press <b>enter</b>.", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." }),
+      step("Type each group’s data, starting in row 1.", "Leave the gray = row empty.", ["left", "down", "enter"], "list-hands", { press: "Use the arrows to go to row 1 under <b>lhand</b>. Type each value and press <b>enter</b>. Then do the same under <b>rhand</b>.", stuck: "If old numbers are in a column, delete them first." }),
+      ...dotplot("lhand", "data-hands", "variable-hands", "dotplot-lhand", 7).map((s) => (s.screen === "data-hands" ? { ...s, note: "Your caption and dots may look different." } : s)),
+      step("Press menu.", "The menu opens over the graph.", ["menu"], "lhand-menu", { stuck: "If you don’t see Plot Type, press esc, click on the graph, and try again." }),
+      step("Choose Plot Type.", "It’s number 1 in the menu.", ["1"], "lhand-plot-type", { stuck: menuTip }),
+      step("Choose Box Plot.", "It’s number 2 in the list. This is the first group.", ["2"], "boxplot-left"),
+      step("Open the menu again.", "Now you’ll add the second group to the same graph.", ["menu"], "boxplot-left-menu"),
+      step("Choose Plot Properties.", "It’s number 2 in the menu.", ["2"], "boxplot-properties", { stuck: menuTip }),
+      step("Choose Add X Variable.", "A small list of names opens at the top left.", ["5"], "add-variable", { stuck: "Choose Add X Variable, not Add Y Variable or Add X Summary List. If you picked the wrong one, press esc and start again from step 14." }),
       step("Choose rhand.", "Both boxplots now share one scale.", ["down", "enter"], "boxplot-hands"),
-      step("Read the medians and quartiles.", "Move the pointer over each box and the numbers appear.", ["left", "right"], "boxplot-hands", { press: "Use the touchpad to move the pointer over each box." }),
+      step("Read both medians.", "The median is the line inside each box. Write both down, and Q1 and Q3 if you need the spread.", ["left", "right"], "boxplot-hands", { press: "Move the pointer to the <b>line inside</b> each box.", stuck: "The numbers show one at a time. Move the pointer slowly until you see the word Median." }),
     ],
     check: { answer: 30, label: "How much greater is the left hand’s median, in milliseconds?", fallback: "Read the median of each box, then subtract.", mistakes: [{ value: 31, text: "That’s the difference between the means. Use the medians, the lines inside the boxes." }] },
     write: { line: ["The left hand’s median reaction time (your number ms) is greater than the right hand’s (your number ms)."], stack: true, note: "Compare in one sentence, with numbers and what they measure. Do the same for spread, shape and outliers." },

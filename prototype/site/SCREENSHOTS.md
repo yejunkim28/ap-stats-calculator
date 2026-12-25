@@ -1,6 +1,6 @@
 # Screenshots to take
 
-103 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+112 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -100,10 +100,19 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Comparing two groups
 
-- [ ] `list-hands`: The lhand and rhand lists, both filled in
-- [ ] `boxplot-left`: The boxplot of lhand
-- [ ] `add-variable`: The Plot Properties menu, on Add X Variable
-- [ ] `boxplot-hands`: Both boxplots on one scale
+- [x] `lhand-named`: The name lhand at the top of column A
+- [x] `rhand-named`: The names lhand and rhand at the top of columns A and B
+- [x] `list-hands`: The lhand and rhand lists, both filled in
+- [x] `data-hands`: A new Data & Statistics page with the lhand values as scattered dots
+- [ ] `variable-hands`: The list of names that opens at the bottom of the graph, showing lhand and rhand
+- [x] `dotplot-lhand`: The dotplot of lhand
+- [x] `lhand-menu`: The menu, open over the dotplot of lhand
+- [x] `lhand-plot-type`: The Plot Type menu, open over the dotplot of lhand
+- [x] `boxplot-left`: The boxplot of lhand
+- [x] `boxplot-left-menu`: The menu, open over the boxplot of lhand
+- [x] `boxplot-properties`: The Plot Properties list, with Add X Variable at number 5
+- [x] `add-variable`: The small list that opens after Add X Variable, showing lhand and rhand
+- [x] `boxplot-hands`: Both boxplots on one scale
 
 ## Mean and SD of a probability table
 
