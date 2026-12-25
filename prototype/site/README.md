@@ -11,5 +11,5 @@ Home page by unit, 31 topic pages and 31 practice pages. `npm run build` puts it
 
 ## Before it goes live
 
-- Try every step of a topic on a real calculator, including the "Looks different?" tips (`stuck`). Then add its slug to `CHECKED` in `data.mjs`. Its Draft label on the home page goes away once its screenshots are all in too.
+- Try every step of a topic on a real calculator, including the "Looks different?" tips (`stuck`). A unit can be opened online once it is in `READY` in `topics.mjs`.
 - Ask the teacher to check the "How to write it on the exam" lines.

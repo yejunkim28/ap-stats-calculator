@@ -201,9 +201,9 @@ test("the letter keys show on a phone whenever a step uses them", () => {
   assert.deepEqual(shown("normal-below").filter((t) => /Choose/.test(t)), []);
 });
 
-function built(checked) {
+function built() {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
-  build(out, true, undefined, checked);
+  build(out, true);
   const pages = Object.fromEntries(["", ...QUESTIONS.flatMap((q) => [q.slug, `${q.slug}/practice`])].map((id) => [id, fs.readFileSync(path.join(out, id, "index.html"), "utf8")]));
   fs.rmSync(out, { recursive: true });
   return pages;
@@ -239,22 +239,12 @@ test("boxplot and comparing groups don't give a conclusion to copy", () => {
   assert.match(pages["compare-groups"], /\(greater than or less than\)/);
 });
 
-test("a topic loses its Draft label only when it is checked and has all its screenshots", () => {
-  const none = built(new Set()), some = built(new Set(["exactly", "one-prop-test"]));
-  for (const [id, html] of Object.entries(none)) assert.ok(!html.includes("not checked yet"), id); // no warning bar on any page
-  const missing = QUESTIONS.find((q) => q.slug === "one-prop-test").steps.some((s) => s.screen && !fs.existsSync(new URL(`../prototype/site/screens/${s.screen}.png`, import.meta.url)));
-  const tags = (html) => (html.match(/class="tag"/g) ?? []).length;
-  assert.equal(tags(none[""]), QUESTIONS.length);
-  assert.equal(tags(some[""]), QUESTIONS.length - (missing ? 1 : 2));
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
-  build(out, true, READY, new Set());
-  assert.equal(tags(fs.readFileSync(path.join(out, "index.html"), "utf8")), QUESTIONS.filter((q) => READY.includes(q.unit)).length); // not on "coming soon" topics
-  fs.rmSync(out, { recursive: true });
-  assert.throws(() => built(new Set(["exactley"])), /exactley/);
+test("no page has a draft warning or label", () => {
+  for (const [id, html] of Object.entries(built())) assert.ok(!/\bDraft\b|not checked yet/.test(html), id);
 });
 
 test("the binomial links on the home page don't repeat themselves", () => {
-  const text = built()[""].replace(/<i class="tag">Draft<\/i>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const text = built()[""].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   for (const t of ["Exactly 4 only 4 are", "At least 4 4 or more", "At most 4 4 or fewer", "Between 2 and 4 2, 3 or 4"]) assert.ok(text.includes(t), t);
   assert.ok(!/exactly exactly/i.test(text));
 });

@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { KEYS, KEY_IDS } from "../../src/keypad/layout.js";
 import { computePractice, minDecimalsFor } from "../../build/validate.js";
-import { CHECKED, GROUPS, PRACTICE_NAMES, QUESTIONS, SCREENS, READY, ALL } from "./topics.mjs";
+import { GROUPS, PRACTICE_NAMES, QUESTIONS, SCREENS, READY, ALL } from "./topics.mjs";
 import { HOURS, SCORE } from "./inference.mjs";
 import { PRACTICE } from "./practice.mjs";
 import { SCENES } from "./scenes.mjs";
@@ -194,17 +194,16 @@ const SHORT = { exactly: "only 4 are defective?", "at-least": "4 or more are def
 const shortName = (q) => { if (BINOMIAL[q.slug]) return BINOMIAL[q.slug]; const n = q.name.replace(/^(Binomial|Normal): /, ""); return n[0].toUpperCase() + n.slice(1); };
 
 // ---- Pages. link(id) turns a page id into an address, so both outputs share the markup. ----
-// isDraft(q) says if a topic gets the Draft label on the home page.
-function pages(link, isDraft, show) {
+function pages(link, show) {
   const out = [];
   const add = (id, title, body, data = {}, unit) => out.push({ id, title, body, data, unit });
 
   const pick = (slug) => {
     const q = QUESTIONS.find((x) => x.slug === slug);
     const open = show.includes(q.unit);
-    return `${open ? `<a class="pick2" href="${link(slug)}">` : '<div class="pick2">'}${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b>${open && isDraft(q) ? '<i class="tag">Draft</i>' : ""}<span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span>${open ? "</a>" : "</div>"}`;
+    return `${open ? `<a class="pick2" href="${link(slug)}">` : '<div class="pick2">'}${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b><span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span>${open ? "</a>" : "</div>"}`;
   };
-  add("", "TI-Nspire Guide for AP Statistics", `<div class="hero"><div><h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p>${QUESTIONS.some((q) => show.includes(q.unit) && isDraft(q)) ? "<p>Topics marked Draft haven’t been fully checked on a calculator yet.</p>" : ""}</div><img src="calculator.svg" width="908" height="1900" alt="A drawing of the calculator, with a shaded normal curve on its screen."></div>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}${show.includes(u.unit) ? "" : " soon"}" id="${u.id}"><h2>${u.title}</h2>${show.includes(u.unit) ? "" : `<p class="wait">Coming soon</p>`}${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
+  add("", "TI-Nspire Guide for AP Statistics", `<div class="hero"><div><h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p></div><img src="calculator.svg" width="908" height="1900" alt="A drawing of the calculator, with a shaded normal curve on its screen."></div>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}${show.includes(u.unit) ? "" : " soon"}" id="${u.id}"><h2>${u.title}</h2>${show.includes(u.unit) ? "" : `<p class="wait">Coming soon</p>`}${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
 
   for (const q of QUESTIONS.filter((x) => show.includes(x.unit))) {
     const { idea, check, write, result } = q, H = (t) => hi(q.slug, t);
@@ -244,8 +243,7 @@ ${wording ? `<section><h2>If your problem says something else</h2>${table(idea.t
 }
 
 // ---- Output ----
-export function build(target = path.join(dir, "dist"), web = false, show = ALL, checked = CHECKED) {
-  for (const slug of checked) if (!QUESTIONS.some((q) => q.slug === slug)) throw new Error(`CHECKED: unknown topic "${slug}"`);
+export function build(target = path.join(dir, "dist"), web = false, show = ALL) {
   const images = {};
   for (const name of Object.keys(SCREENS)) {
     const file = path.join(dir, "screens", `${name}.png`);
@@ -254,7 +252,6 @@ export function build(target = path.join(dir, "dist"), web = false, show = ALL, 
   const missing = Object.keys(SCREENS).length - Object.keys(images).length;
   const css = [400, 600, 700].map((w) => `@font-face{font-family:guide;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `lexend-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
   const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)}, CALC_SVG = ${json(CALC_SVG)}, KEY_NAMES = ${json(KEY_NAMES)};\n${read("page.js")}`;
-  const isDraft = (q) => !checked.has(q.slug) || q.steps.some((s) => s.screen && !images[s.screen]);
   const nav = (link, unit) => `<a href="${link("")}">TI-Nspire Guide</a><nav aria-label="Units">${UNITS.map((u) => show.includes(u.unit) ? `<a href="${link("", u.id)}" data-unit="${u.unit}"${u.unit === unit ? ' aria-current="true"' : ""}>${u.nav}</a>` : `<span>${u.nav}</span>`).join("")}</nav>`;
   const shell = (title, link, style, main, script, unit) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body><header>${nav(link, unit)}</header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
 
@@ -263,18 +260,18 @@ export function build(target = path.join(dir, "dist"), web = false, show = ALL, 
   fs.writeFileSync(path.join(target, "site.css"), css);
   fs.writeFileSync(path.join(target, "site.js"), js);
   fs.writeFileSync(path.join(target, "calculator.svg"), DRAWING);
-  const ids = pages(() => "", isDraft, show).map((p) => p.id);
+  const ids = pages(() => "", show).map((p) => p.id);
   ids.forEach((id, i) => {
     const up = "../".repeat(id ? id.split("/").length : 0);
     const link = (to, part) => `${`${up}${to ? `${to}/` : ""}${web ? "" : "index.html"}` || "./"}${part ? `#${part}` : ""}`;
-    const p = pages(link, isDraft, show)[i];
+    const p = pages(link, show)[i];
     const file = path.join(target, id, "index.html");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, shell(p.title, link, `<link rel="stylesheet" href="${up}site.css">`, p.body, `<script src="${up}site.js"></script><script>start(document.getElementById("page"), ${json(p.data)})</script>`, p.unit));
   });
 
   const hash = (id, part) => `#/${part ?? id}`;
-  const all = Object.fromEntries(pages(hash, isDraft, show).map((p) => [p.id, p]));
+  const all = Object.fromEntries(pages(hash, show).map((p) => [p.id, p]));
   all[""].body = all[""].body.replace('src="calculator.svg"', `src="data:image/svg+xml;base64,${Buffer.from(DRAWING).toString("base64")}"`); // the preview is one file
   if (!web) fs.writeFileSync(path.join(target, "preview.html"), shell("TI-Nspire Guide", hash, `<style>${css}</style>`, "", `<script>${js}
 const PAGES = ${json(all)};

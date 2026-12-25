@@ -2,10 +2,6 @@
 // **bold** marks the words that make an example different.
 import { binomPdf, binomCdf, normCdf, invNorm } from "../../build/stats.js";
 
-// A topic is a draft until every step and tip has been tried on a real calculator. Then add its slug here,
-// like "exactly". Its Draft label on the home page goes away once all its screenshots are in too.
-export const CHECKED = new Set([]);
-
 const digits = (s) => [...String(s)].map((c) => ({ ".": "dot", "-": "neg" })[c] ?? c);
 export const step = (say, why, keys, screen, more = {}) => ({ do: say, why, keys, screen, ...more });
 

@@ -2,7 +2,7 @@
 import * as first from "./data.mjs";
 import * as later from "./inference.mjs";
 
-export const { CHECKED, PRACTICE_NAMES } = first;
+export const { PRACTICE_NAMES } = first;
 export const GROUPS = [...first.GROUPS, ...later.GROUPS];
 export const SCREENS = { ...first.SCREENS, ...later.SCREENS };
 export const QUESTIONS = [...first.QUESTIONS, ...later.QUESTIONS];
