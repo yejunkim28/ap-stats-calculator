@@ -165,7 +165,7 @@ test("the steps show the real calculator drawing, with its own screen taken out"
   fs.rmSync(out, { recursive: true });
 });
 
-test("the letter keys show on a phone whenever a step has you type a word", () => {
+test("the letter keys show on a phone whenever a step uses them", () => {
   const shown = (slug) => QUESTIONS.find((q) => q.slug === slug).steps.filter(needsLetters).map((s) => s.do);
   assert.deepEqual(shown("mean-sd"), ["Name the list minutes."]);
   assert.deepEqual(shown("histogram"), ["Name the list sleep."]);
@@ -173,5 +173,7 @@ test("the letter keys show on a phone whenever a step has you type a word", () =
   assert.deepEqual(shown("compare-groups"), ["Name the list lhand.", "Name the second list rhand."]);
   assert.deepEqual(shown("chi-square"), ["Store it as obs."]);
   for (const slug of ["probability-table", "matched-pairs", "scatterplot"]) assert.ok(shown(slug).some((t) => / named /.test(t)), slug);
-  assert.deepEqual(shown("exactly"), []);
+  assert.deepEqual(shown("exactly"), ["Choose Binomial Pdf."]);
+  assert.deepEqual(shown("at-least"), ["Choose Binomial Cdf."]);
+  assert.deepEqual(shown("normal-below").filter((t) => /Choose/.test(t)), []);
 });

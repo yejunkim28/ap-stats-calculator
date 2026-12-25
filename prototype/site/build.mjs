@@ -43,7 +43,7 @@ function hi(slug, text) {
 // ---- The steps come in parts: [heading, how many steps] ----
 const data = ["Enter your data", 4];
 const dist3 = (name, n) => [[`Open ${name}`, 7], ["Type your numbers", n], ["Get the answer", 1]];
-const binom = (name, n) => [[`Open ${name}`, 8], ["Type your numbers", n + 1], ["Get the answer", 1]];
+const binom = (name, n) => [[`Open ${name}`, 7], ["Type your numbers", n + 1], ["Get the answer", 1]];
 const PARTS = {
   exactly: binom("Binomial Pdf", 3), "at-least": binom("Binomial Cdf", 4), "at-most": binom("Binomial Cdf", 4), between: binom("Binomial Cdf", 4),
   "normal-above": dist3("Normal Cdf", 4), "normal-below": dist3("Normal Cdf", 4), "normal-between": dist3("Normal Cdf", 4), "normal-cutoff": dist3("Inverse Normal", 3),

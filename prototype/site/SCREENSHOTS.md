@@ -1,6 +1,6 @@
 # Screenshots to take
 
-125 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+123 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -11,7 +11,6 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `calc-menu`: The menu on a Calculator page, just opened
 - [x] `calc-probability`: The Probability list, just opened
 - [x] `calc-dist`: The Distributions list, just opened
-- [x] `binompdf-item`: The Distributions list, with Binomial Pdf highlighted
 - [x] `binompdf-empty`: The Binomial Pdf box, just opened
 - [x] `binompdf-n`: The Binomial Pdf box with 20 as the number of trials
 - [x] `binompdf-p`: The Binomial Pdf box with 0.10 typed as the chance of success
@@ -20,7 +19,6 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Binomial: at least
 
-- [x] `binomcdf-item`: The Distributions list, scrolled down to Binomial Cdf
 - [x] `binomcdf-empty`: The Binomial Cdf box, just opened
 - [x] `binomcdf-n`: The Binomial Cdf box with 20 as the number of trials
 - [x] `binomcdf-p`: The Binomial Cdf box with 0.10 typed as the chance of success

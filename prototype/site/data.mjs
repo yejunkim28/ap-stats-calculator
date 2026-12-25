@@ -17,13 +17,11 @@ export const SCREENS = {
   "calc-probability": "The Probability list, just opened",
   "calc-dist": "The Distributions list, just opened",
   "calc-random": "The Random list, just opened",
-  "binompdf-item": "The Distributions list, with Binomial Pdf highlighted",
   "binompdf-empty": "The Binomial Pdf box, just opened",
   "binompdf-n": "The Binomial Pdf box with 20 as the number of trials",
   "binompdf-p": "The Binomial Pdf box with 0.10 typed as the chance of success",
   "binompdf-x": "The Binomial Pdf box with 4 typed as the X Value",
   "binompdf-ok": "The Binomial Pdf box, all filled in, with OK highlighted",
-  "binomcdf-item": "The Distributions list, scrolled down to Binomial Cdf",
   "binomcdf-empty": "The Binomial Cdf box, just opened",
   "binomcdf-n": "The Binomial Cdf box with 20 as the number of trials",
   "binomcdf-p": "The Binomial Cdf box with 0.10 typed as the chance of success",
@@ -136,11 +134,10 @@ const distribution = (name, id, number, not) => [
   ...openDistributions,
   step(`Choose ${name}.`, `It’s number ${number} in the list. ${not.why}`, [String(number)], `${id}-empty`, { stuck: not.stuck }),
 ];
-// The two binomial commands are lettered, not numbered, and one is below the bottom of the screen.
-const binomialBox = (name, id, where, not) => [
+// The two binomial commands are lettered, not numbered. Pressing the letter opens the box, even for B, which is below the bottom of the screen.
+const binomialBox = (name, id, letter, where, not) => [
   ...openDistributions,
-  step(`Find ${name}.`, `${where} ${not.why}`, ["down"], `${id}-item`, { press: `Press <b>▼</b> until <b>${name}</b> is highlighted.`, stuck: "If you go past it, press ▲ to go back up." }),
-  step("Press enter to open it.", "A box opens with a line for each number.", ["enter"], `${id}-empty`, { note: "Yours may have old numbers in it. Type over them.", stuck: not.stuck }),
+  step(`Choose ${name}.`, `${where} ${not.why}`, [letter], `${id}-empty`, { note: "Yours may have old numbers in it. Type over them.", stuck: not.stuck }),
   own("Type the number of tries. Here it’s 20.", "This is n, the size of your sample.", "20", `${id}-n`),
   own("Type the chance of success. Here it’s 0.10.", "Use a decimal, not 10.", "0.10", `${id}-p`),
 ];
@@ -180,7 +177,7 @@ const binomialCheck = (lo, hi, fix) => ({
 });
 const cdfNot = { why: "Not Binomial Pdf, which finds the chance of one exact number.", stuck: "If the box says Binomial Pdf, press esc and choose Binomial Cdf instead." };
 const binomial = (lo, hi, screen, lowWhy, highWhy) => [
-  ...binomialBox("Binomial Cdf", "binomcdf", "It’s letter B, just below the bottom of the screen.", cdfNot),
+  ...binomialBox("Binomial Cdf", "binomcdf", "b", "It’s letter B, just below the bottom of the list. You don’t have to scroll to it.", cdfNot),
   // The box fills in 0 by itself, so the picture from the step before already shows it.
   lo === 0
     ? { ...own("Type your lower bound. Here it’s 0.", lowWhy, 0, "binomcdf-p"), note: "The 0 may already be there, like it is here." }
@@ -253,7 +250,7 @@ export const QUESTIONS = [
     intro: [bulbs, binomialUse],
     idea: { title: "Use binomPdf at 4", ...strip(4, 4), text: "binomPdf finds the chance of one exact number.", formula: true },
     steps: [
-      ...binomialBox("Binomial Pdf", "binompdf", "It’s letter A, at the bottom of the list.", { why: "Not Binomial Cdf, which adds up a range of numbers.", stuck: "If the box says Binomial Cdf, press esc and choose Binomial Pdf instead." }),
+      ...binomialBox("Binomial Pdf", "binompdf", "a", "It’s letter A, at the bottom of the list.", { why: "Not Binomial Cdf, which adds up a range of numbers.", stuck: "If the box says Binomial Cdf, press esc and choose Binomial Pdf instead." }),
       own("Type the number you want. Here it’s 4.", "This line is called X Value.", "4", "binompdf-x"),
       pressOk("binompdf-ok"),
       enter(undefined, "If you see a long list of numbers, the X Value line was empty. Go back and type 4."),
