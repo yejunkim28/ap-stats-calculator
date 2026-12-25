@@ -3,7 +3,7 @@
 import { binomPdf, binomCdf, normCdf, invNorm } from "../../build/stats.js";
 
 // A topic is a draft until every step and tip has been tried on a real calculator. Then add its slug here,
-// like "exactly". Its warning goes away once all its screenshots are in too.
+// like "exactly". Its Draft label on the home page goes away once all its screenshots are in too.
 export const CHECKED = new Set([]);
 
 const digits = (s) => [...String(s)].map((c) => ({ ".": "dot", "-": "neg" })[c] ?? c);

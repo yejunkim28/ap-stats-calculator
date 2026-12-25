@@ -239,17 +239,11 @@ test("boxplot and comparing groups don't give a conclusion to copy", () => {
   assert.match(pages["compare-groups"], /\(greater than or less than\)/);
 });
 
-test("a topic loses its draft warning only when it is checked and has all its screenshots", () => {
+test("a topic loses its Draft label only when it is checked and has all its screenshots", () => {
   const none = built(new Set()), some = built(new Set(["exactly", "one-prop-test"]));
-  for (const id of ["exactly", "exactly/practice"]) {
-    assert.match(none[id], /calculator steps not checked yet/);
-    assert.ok(!some[id].includes('class="draft"'), id);
-  }
-  assert.match(some["at-least"], /calculator steps not checked yet/);
+  for (const [id, html] of Object.entries(none)) assert.ok(!html.includes("not checked yet"), id); // no warning bar on any page
   const missing = QUESTIONS.find((q) => q.slug === "one-prop-test").steps.some((s) => s.screen && !fs.existsSync(new URL(`../prototype/site/screens/${s.screen}.png`, import.meta.url)));
-  assert.equal(some["one-prop-test"].includes("some screenshots are missing"), missing);
   const tags = (html) => (html.match(/class="tag"/g) ?? []).length;
-  assert.ok(!none[""].includes('class="draft"'));
   assert.equal(tags(none[""]), QUESTIONS.length);
   assert.equal(tags(some[""]), QUESTIONS.length - (missing ? 1 : 2));
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
