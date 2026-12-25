@@ -41,3 +41,24 @@ test("every key has a label and a valid area", () => {
     assert.ok(["top", "pad", "main", "letters"].includes(k.area), `${k.id} bad area`);
   }
 });
+
+test("keys sit where they are on a real TI-Nspire CX II CAS", () => {
+  const rows = (area) => {
+    const out = [];
+    for (const k of KEYS.filter((k) => k.area === area)) (out[k.row] ??= []).push(k);
+    return out.map((r) => r.sort((a, b) => a.col - b.col).map((k) => k.id).join(" "));
+  };
+  assert.deepEqual(rows("top"), ["esc on", "scratchpad doc", "tab menu", "ctrl shift var del"]);
+  assert.deepEqual(rows("main"), [
+    "equals trig 7 8 9 templates catalog",
+    "caret square 4 5 6 times divide",
+    "exp tenpow 1 2 3 plus minus",
+    "lparen rparen 0 dot neg enter",
+  ]);
+  assert.deepEqual(rows("letters"), [
+    "ee a b c d e f g question",
+    "pi h i j k l m n flag",
+    "comma o p q r s t u return",
+    "v w x y z space",
+  ]);
+});
