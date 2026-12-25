@@ -1,6 +1,6 @@
 # Screenshots to take
 
-114 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+116 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -8,8 +8,8 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `home`: The home screen
 - [x] `add-page`: The list of page types after choosing New
 - [x] `calc-empty`: An empty Calculator page
-- [ ] `calc-menu`: The menu on a Calculator page, just opened
-- [ ] `calc-probability`: The Probability menu
+- [x] `calc-menu`: The menu on a Calculator page, just opened
+- [x] `calc-probability`: The Probability list, just opened
 - [ ] `calc-dist-binompdf`: The Distributions list, on Binomial Pdf
 - [ ] `binompdf-empty`: The Binomial Pdf box, before typing
 - [ ] `binompdf-exactly`: The Binomial Pdf box with 20, 0.10 and 4 typed in
@@ -123,8 +123,10 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Random sample and random groups
 
-- [ ] `calc-random`: The Random menu, on Integer
-- [ ] `randint-class`: randInt(1,25) typed, before pressing enter
+- [x] `calc-random`: The Random list, just opened
+- [x] `randint-empty`: randInt() with nothing typed in it yet
+- [x] `randint-class`: randInt(1,25,10) typed, before pressing enter
+- [x] `randint-list`: A list of 10 random numbers from 1 to 25, with 6 in it twice
 
 ## Simulation
 

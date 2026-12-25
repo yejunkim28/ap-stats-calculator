@@ -14,12 +14,12 @@ export const SCREENS = {
   "add-page": "The list of page types after choosing New",
   "calc-empty": "An empty Calculator page",
   "calc-menu": "The menu on a Calculator page, just opened",
-  "calc-probability": "The Probability menu",
+  "calc-probability": "The Probability list, just opened",
   "calc-dist-binompdf": "The Distributions list, on Binomial Pdf",
   "calc-dist-binomcdf": "The Distributions list, on Binomial Cdf",
   "calc-dist-normcdf": "The Distributions list, on Normal Cdf",
   "calc-dist-invnorm": "The Distributions list, on Inverse Normal",
-  "calc-random": "The Random menu, on Integer",
+  "calc-random": "The Random list, just opened",
   "binompdf-empty": "The Binomial Pdf box, before typing",
   "binompdf-exactly": "The Binomial Pdf box with 20, 0.10 and 4 typed in",
   "binomcdf-empty": "The Binomial Cdf box, before typing",
@@ -93,7 +93,9 @@ export const SCREENS = {
   "median-rhand": "Both boxplots, with the pointer on the line inside the rhand box, showing Median: 280",
   "list-pets": "The pets and prob lists, both filled in",
   "onevar-pets": "The One-Variable Statistics box with pets as the list and prob as the frequency",
-  "randint-class": "randInt(1,25) typed, before pressing enter",
+  "randint-empty": "randInt() with nothing typed in it yet",
+  "randint-class": "randInt(1,25,10) typed, before pressing enter",
+  "randint-list": "A list of 10 random numbers from 1 to 25, with 6 in it twice",
   "randint-shots": "randInt(1,10,10) typed, before pressing enter",
   "settings-list": "The Settings list, on Document Settings",
   "settings": "The Document Settings box, on Display Digits",
@@ -113,11 +115,17 @@ const newDoc = [homePage, step("Start a new document.", "A list of page types op
 export const calcPage = [...newDoc, step("Add a Calculator page.", "It’s number 1 in the list.", ["1"], "calc-empty", { stuck: "If you’re not sure what page you’re on, press on and start a new document again." })];
 export const listPage = [...newDoc, step("Add a Lists & Spreadsheet page.", "It’s number 4 in the list.", ["4"], "list-empty")];
 
+const openMenu = step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu", { stuck: "If the menu has no Probability in it, you’re not on a Calculator page. Go back to step 1." });
+const openProbability = step("Choose Probability.", "It’s number 5 in the menu.", ["5"], "calc-probability", { stuck: menuTip });
+const openRandInt = [
+  ...calcPage, openMenu, openProbability,
+  step("Choose Random.", "It’s number 4 in the list.", ["4"], "calc-random", { stuck: menuTip }),
+  step("Choose Integer.", "This types randInt() for you. An integer is a whole number.", ["2"], "randint-empty", { stuck: "If you see something other than randInt, press del to erase it, then press menu to start again." }),
+];
 const distribution = (name, id, not) => [
   ...calcPage,
-  step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu", { stuck: "If the menu has no Probability in it, you’re not on a Calculator page. Go back to step 1." }),
-  step("Choose Probability.", "It’s in the list on your screen.", ["down", "enter"], "calc-probability", { stuck: menuTip }),
-  step("Choose Distributions.", "It’s in the list on your screen.", ["down", "enter"], `calc-dist-${id}`, { stuck: menuTip }),
+  openMenu, openProbability,
+  step("Choose Distributions.", "It’s number 5 in this list too.", ["5"], `calc-dist-${id}`, { stuck: menuTip }),
   step(`Choose ${name}.`, not.why, ["down", "enter"], `${id}-empty`, { stuck: not.stuck }),
 ];
 export const type = (say, why, value, screen, last) => step(say, why, [...digits(value), ...(last ? [] : ["tab"])], screen, { yours: digits(value), stuck: typedTip, ...(last ? {} : { note: filled }) });
@@ -439,16 +447,14 @@ export const QUESTIONS = [
     name: "Random sample and random groups",
     example: "Which 4 of 25 students should I survey?",
     intro: ["Your class has 25 students and you need 4 at random. Your numbers will be different, but the steps are the same."],
-    idea: { title: "Label everyone, then use randInt", ...strip(1, 25, 25, 1), text: "Give each student a number from 1 to 25. randInt picks one of those numbers at random.", after: "The same number can come up twice. When you’re choosing people, skip repeats." },
+    idea: { title: "Label everyone, then use randInt", ...strip(1, 25, 25, 1), text: "Give each student a number from 1 to 25. randInt gives you a whole list of random numbers at once.", after: "The same number can come up twice, like the 6 in the last step’s picture. Ask for more numbers than you need, so you can skip repeats." },
     steps: [
-      ...calcPage,
-      step("Open the Random menu.", "Choose Probability, then Random.", ["menu", "down", "enter"], "calc-random", { press: "Press <b>menu</b>, choose <b>Probability</b>, then <b>Random</b>.", stuck: menuTip }),
-      step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-class", { note: "It looks like this after step 6." }),
-      step("Type 1, a comma, then 25.", "These are your first and last labels.", ["1", "comma", "2", "5"], "randint-class", { press: "Press <b>1</b>, the <b>comma</b> key, then <b>25</b>. Put your own last number in place of 25.", yours: ["2", "5"], stuck: "The comma key is to the left of the O key." }),
-      step("Press enter to get one number.", "Keep pressing enter for more. Skip repeats, and stop when you have 4 different numbers.", ["enter"], null, { stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
+      ...openRandInt,
+      step("Type 1, 25 and 10, with commas.", "These are your first label, your last label, and how many numbers you want.", ["1", "comma", "2", "5", "0"], "randint-class", { press: "Press <b>1</b>, <b>comma</b>, <b>25</b>, <b>comma</b>, <b>10</b>. Put your own last label in place of 25.", yours: ["2", "5"], stuck: "The comma key is to the left of the O key." }),
+      step("Press enter to get the list.", "Read from the left, skip repeats, and stop at 4 different numbers. If you run out, press enter again for more.", ["enter"], "randint-list", { note: "Here, you’d survey students 19, 2, 9 and 25.", stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
     ],
-    result: { title: "Your numbers will be different", text: ["Everyone gets different random numbers, so there’s no answer to check. You’re done when you have 4 different labels from 1 to 25.", "For two groups, keep going until the first group is full. Everyone left goes in the second group."] },
-    write: { line: ["Label the students 1 to 25.", "Use randInt(lower = 1, upper = 25) to pick labels. Skip repeats.", "Stop at 4 different labels. Survey those 4 students."], stack: true, note: "Describe the whole process. The command alone isn’t enough." },
+    result: { title: "Your numbers will be different", text: ["Everyone gets different random numbers, so there’s no answer to check. You’re done when you have 4 different labels from 1 to 25.", "For two groups, ask for more numbers and keep going until the first group is full. Everyone left goes in the second group."] },
+    write: { line: ["Label the students 1 to 25.", "Use randInt(lower = 1, upper = 25, n = 10) to get 10 random labels.", "Read from the left and skip repeats. Stop at 4 different labels, and survey those 4 students."], stack: true, note: "Describe the whole process. The command alone isn’t enough." },
   },
   {
     slug: "simulation", topic: "simulation", group: 3, unit: 2,
@@ -457,9 +463,7 @@ export const QUESTIONS = [
     intro: ["A player makes 70% of her free throws. You want to simulate a game of 10 shots. Your numbers will be different, but the steps are the same."],
     idea: { title: "Let 1 to 7 mean a make", ...strip(1, 7, 10, 1), text: "7 of the 10 numbers are makes, which matches 70%. 8, 9 and 10 are misses.", after: "One trial is a whole game of 10 shots, not one shot." },
     steps: [
-      ...calcPage,
-      step("Open the Random menu.", "Choose Probability, then Random.", ["menu", "down", "enter"], "calc-random", { press: "Press <b>menu</b>, choose <b>Probability</b>, then <b>Random</b>.", stuck: menuTip }),
-      step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-shots", { note: "It looks like this after step 6." }),
+      ...openRandInt,
       step("Type 1, 10 and 10, with commas.", "Numbers from 1 to 10, and 10 of them for 10 shots.", ["1", "0", "comma"], "randint-shots", { press: "Press <b>1</b>, <b>comma</b>, <b>10</b>, <b>comma</b>, <b>10</b>. The last number is how many you want.", stuck: "The comma key is to the left of the O key." }),
       step("Press enter to play one game.", "Count the numbers from 1 to 7. Those are the makes. Press enter again for another game.", ["enter"], null, { stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
     ],

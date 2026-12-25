@@ -38,7 +38,7 @@ export const GROUPS = [
 const open = (kind, name) => [
   ...calcPage,
   step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu", { stuck: "If the menu has no Statistics in it, you’re not on a Calculator page. Go back to step 1." }),
-  step("Choose Statistics.", "It’s in the list on your screen.", ["down", "enter"], "calc-stat-menu", { stuck: menuTip }),
+  step("Choose Statistics.", "It’s number 6 in the menu.", ["6"], "calc-stat-menu", { stuck: menuTip }),
   kind === "interval"
     ? step("Choose Confidence Intervals.", "It’s in the list on your screen.", ["down", "enter"], "calc-intervals", { stuck: menuTip })
     : step("Choose Stat Tests.", "It’s in the list on your screen.", ["down", "enter"], "calc-tests", { stuck: menuTip }),
@@ -168,13 +168,13 @@ export const QUESTIONS = [
     idea: { title: "Use a χ² 2-way Test", grid: { head: ["", "Home", "Cafeteria", "Off campus"], rows: [["Juniors", ...LUNCHES[0]], ["Seniors", ...LUNCHES[1]]] }, text: "Type only the counts, without the totals. The test compares your counts with the ones you’d expect if there were no association." },
     steps: [
       ...calcPage,
-      step("Open Matrix & Vector.", "A matrix is the calculator’s name for a table of numbers.", ["menu", "down", "enter"], "matrix-menu", { press: "Press <b>menu</b>, then choose <b>Matrix &amp; Vector</b>.", stuck: menuTip }),
+      step("Open Matrix & Vector.", "A matrix is the calculator’s name for a table of numbers.", ["menu", "7"], "matrix-menu", { press: "Press <b>menu</b>, then <b>7</b> (Matrix &amp; Vector).", stuck: menuTip }),
       step("Choose Create, then Matrix.", "This makes an empty table.", ["down", "enter"], "matrix-size", { stuck: menuTip }),
       step("Set 2 rows and 3 columns.", "Don’t count the row or column of totals.", ["2", "tab", "3", "enter"], "matrix-size", { press: "Type <b>2</b>, press <b>tab</b>, type <b>3</b>, then choose <b>OK</b>." }),
       step("Type the six counts.", "Go across the first row, then the second.", ["2", "8", "tab"], "matrix-filled", { press: "Press <b>tab</b> after each count: 28, 22, 10, 18, 24, 18.", note: "It looks like this after step 8.", stuck: "Each count gets its own box. If you skipped one, use the arrows to go back." }),
       step("Store it as obs.", "Move out of the table first. “obs” is short for observed.", ["right", "ctrl", "var", "enter"], "matrix-filled", { press: "Press <b>▶</b> to leave the table, then <b>ctrl</b>, <b>var</b>. Type <b>obs</b> and press <b>enter</b>.", stuck: "You should see an arrow and then obs after the table." }),
       step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu"),
-      step("Choose Statistics.", "It’s in the list on your screen.", ["down", "enter"], "calc-stat-menu", { stuck: menuTip }),
+      step("Choose Statistics.", "It’s number 6 in the menu.", ["6"], "calc-stat-menu", { stuck: menuTip }),
       step("Choose Stat Tests.", "It’s in the list on your screen.", ["down", "enter"], "calc-tests", { stuck: menuTip }),
       step("Choose χ² 2-way Test, then obs.", "Pick obs as the Observed Matrix.", ["down", "enter"], "chi-square", { press: "Choose <b>χ² 2-way Test</b> and press <b>enter</b>. Then choose <b>obs</b>.", stuck: "Don’t choose χ² GOF. That one is for a single list and isn’t in the course." }),
       enter("PVal is the p-value. You also need χ² and df. To see the expected counts, press var and choose stat.expmatrix.", "If you see an error, check that the name matches the one you stored."),
