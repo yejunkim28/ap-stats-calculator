@@ -184,10 +184,10 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `settings-list`: The Settings list, just opened
 - [x] `settings`: The Document Settings box, with Display Digits at Float 12
 - [x] `settings-digits`: The Display Digits choices, just opened
-- [ ] `settings-fix-list`: The Display Digits choices, with Fix 4 highlighted
-- [ ] `settings-fix4`: The Document Settings box with Fix 4 chosen
-- [ ] `settings-ok`: The Document Settings box with Fix 4 chosen and OK highlighted
-- [ ] `divide`: 20.0÷3 typed on a Calculator page, before pressing enter
+- [x] `settings-fix-list`: The Display Digits choices, with Fix 4 highlighted
+- [x] `settings-ok`: The Document Settings box with Fix 4 chosen and OK highlighted
+- [x] `divide`: 20.0÷3 typed on a Calculator page, before pressing enter
+- [x] `divide-result`: 20.0 divided by 3 after pressing enter, with the answer replaced by a question mark
 
 ## One proportion: interval
 
