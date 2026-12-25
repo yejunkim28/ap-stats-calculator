@@ -41,18 +41,18 @@ function hi(slug, text) {
 }
 
 // ---- The steps come in parts: [heading, how many steps] ----
-const data = ["Enter your data", 3];
-const dist3 = (name, n) => [[`Open ${name}`, 6], ["Type your numbers", n], ["Get the answer", 1]];
+const data = ["Enter your data", 4];
+const dist3 = (name, n) => [[`Open ${name}`, 7], ["Type your numbers", n], ["Get the answer", 1]];
 const PARTS = {
   exactly: dist3("Binomial Pdf", 3), "at-least": dist3("Binomial Cdf", 4), "at-most": dist3("Binomial Cdf", 4), between: dist3("Binomial Cdf", 4),
   "normal-above": dist3("Normal Cdf", 4), "normal-below": dist3("Normal Cdf", 4), "normal-between": dist3("Normal Cdf", 4), "normal-cutoff": dist3("Inverse Normal", 3),
-  "mean-sd": [["Enter your data", 4], ["Open One-Variable Statistics", 3], ["Get the statistics", 3]], "probability-table": [data, ["Open One-Variable Statistics", 3], ["Get the statistics", 4]],
-  histogram: [["Enter your data", 4], ["Draw the dotplot", 4], ["Change it to a histogram", 3]],
+  "mean-sd": [["Enter your data", 5], ["Open One-Variable Statistics", 3], ["Get the statistics", 3]], "probability-table": [data, ["Open One-Variable Statistics", 3], ["Get the statistics", 4]],
+  histogram: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a histogram", 3], ["Set the bar width, if you need to", 2]],
   boxplot: [data, ["Draw the graph", 2], ["Change it to a boxplot", 3]],
   "compare-groups": [data, ["Draw the first boxplot", 3], ["Add the second one", 3]],
-  "random-sample": [["Open randInt", 4], ["Pick the numbers", 2]], simulation: [["Open randInt", 4], ["Play a game", 2]],
-  "new-document": [["Open a page", 2], ["Do the math", 2]], "enter-data": [["Make the list", 5], ["Check your typing", 3]],
-  "decimal-places": [["Change the setting", 4], ["Test it", 4]],
+  "random-sample": [["Open randInt", 5], ["Pick the numbers", 2]], simulation: [["Open randInt", 5], ["Play a game", 2]],
+  "new-document": [["Open a page", 3], ["Do the math", 2]], "enter-data": [["Make the list", 6], ["Check your typing", 3]],
+  "decimal-places": [["Change the setting", 5], ["Test it", 5]],
   ...Object.fromEntries(QUESTIONS.filter((q) => q.parts).map((q) => [q.slug, q.parts])),
 };
 for (const q of QUESTIONS) if (PARTS[q.slug].reduce((n, p) => n + p[1], 0) !== q.steps.length) throw new Error(`${q.slug}: the parts don't add up to ${q.steps.length} steps`);

@@ -91,14 +91,14 @@ const drawScatter = [
   ...listPage, studyList, graphPage, pickVariable("hours", "scatter-x"),
   step("Choose score for the left axis.", "Move the pointer to “Click to add variable” at the left.", ["click"], "scatter", { press: "Press <b>click</b>, then choose <b>score</b>.", stuck: "If the points make no sense, the two lists may be on the wrong axes. The variable you predict goes on the left." }),
 ];
-const enterData = ["Enter your data", 3];
+const enterData = ["Enter your data", 4];
 const boxParts = (name, open, n) => [[`Open ${name}`, open], ["Type your numbers", n], ["Get the answer", 1]];
 
 export const QUESTIONS = [
   {
     slug: "one-prop-interval", group: 5, unit: 3, name: "One proportion: interval",
     example: "What percent of all students bring lunch from home?",
-    marks: { 124: "c", 200: "a", "95%": "b", "0.95": "b" }, parts: boxParts("1-Prop z Interval", 6, 3),
+    marks: { 124: "c", 200: "a", "95%": "b", "0.95": "b" }, parts: boxParts("1-Prop z Interval", 7, 3),
     intro: ["In a random sample of 200 students at a large school, 124 bring lunch from home. Use 95% confidence.", "Use this to estimate one percent or proportion. If the question gives you a claim to check, like “more than half”, use the test instead."],
     idea: { title: "Use a 1-Prop z Interval", interval: "p̂", text: "p̂ is the proportion in your sample. The interval goes the same distance on both sides of it." },
     steps: [
@@ -113,7 +113,7 @@ export const QUESTIONS = [
   {
     slug: "one-prop-test", group: 5, unit: 3, name: "One proportion: test",
     example: "Do more than 30% of customers use the app?",
-    marks: { 150: "a", 57: "c", "30%": "b", "0.30": "b" }, parts: boxParts("1-Prop z Test", 6, 4),
+    marks: { 150: "a", 57: "c", "30%": "b", "0.30": "b" }, parts: boxParts("1-Prop z Test", 7, 4),
     intro: ["In a random sample of 150 customers, 57 use the store’s app. Use α = 0.05.", "Use this to check a claim about one percent or proportion. If the question only asks you to estimate it, use the interval instead."],
     idea: { title: "Use a 1-Prop z Test", tail: { side: "right", stat: "z" }, text: "The p-value is the shaded area: how likely a sample like yours is if H₀ is true. A small p-value is evidence for Ha." },
     steps: [
@@ -129,7 +129,7 @@ export const QUESTIONS = [
   {
     slug: "two-prop-interval", group: 5, unit: 3, name: "Two proportions: interval",
     example: "How much more common are jobs for juniors than for sophomores?",
-    marks: { 84: "a", 120: "a", 65: "d", 130: "d", "95%": "b", "0.95": "b" }, parts: boxParts("2-Prop z Interval", 6, 5),
+    marks: { 84: "a", 120: "a", 65: "d", 130: "d", "95%": "b", "0.95": "b" }, parts: boxParts("2-Prop z Interval", 7, 5),
     intro: ["In separate random samples from a large district, 84 of 120 juniors and 65 of 130 sophomores have a job. Use 95% confidence.", "Use this to estimate the difference between two groups’ percents. If the question asks whether there is a difference, use the test instead."],
     idea: { title: "Use a 2-Prop z Interval", interval: "p̂₁ − p̂₂", text: "Pick which group is group 1 and keep that order everywhere. Here juniors are group 1. If the interval doesn’t contain 0, it’s evidence that the two groups differ." },
     steps: [
@@ -146,7 +146,7 @@ export const QUESTIONS = [
   {
     slug: "two-prop-test", group: 5, unit: 3, name: "Two proportions: test",
     example: "Does the new treatment help more people?",
-    marks: { 64: "a", 100: "a", 45: "d", 90: "d" }, parts: boxParts("2-Prop z Test", 6, 5),
+    marks: { 64: "a", 100: "a", 45: "d", 90: "d" }, parts: boxParts("2-Prop z Test", 7, 5),
     intro: ["Volunteers were randomly assigned to two groups. 64 of 100 people on the new treatment improved, and 45 of 90 people on a placebo improved. Use α = 0.05.", "Use this to check whether two groups’ percents differ. If the question asks how big the difference is, use the interval instead."],
     idea: { title: "Use a 2-Prop z Test", tail: { side: "right", stat: "z" }, text: "H₀ says the two proportions are equal. The p-value is how likely a gap like yours is if that’s true." },
     steps: [
@@ -163,7 +163,7 @@ export const QUESTIONS = [
   {
     slug: "chi-square", group: 5, unit: 3, name: "Two-way table: chi-square test",
     example: "Is lunch choice related to grade level?",
-    parts: [["Type the table", 7], ["Open the chi-square test", 4], ["Get the answer", 1]],
+    parts: [["Type the table", 8], ["Open the chi-square test", 4], ["Get the answer", 1]],
     intro: ["A random sample of 120 students was sorted by grade level and lunch choice. Is there an association between the two? Use α = 0.05.", "Use this when you have counts in a two-way table. One sample sorted two ways is a test for independence. Separate samples or groups sorted one way is a test for homogeneity. The calculator steps are the same."],
     idea: { title: "Use a χ² 2-way Test", grid: { head: ["", "Home", "Cafeteria", "Off campus"], rows: [["Juniors", ...LUNCHES[0]], ["Seniors", ...LUNCHES[1]]] }, text: "Type only the counts, without the totals. The test compares your counts with the ones you’d expect if there were no association." },
     steps: [
@@ -171,7 +171,7 @@ export const QUESTIONS = [
       step("Open Matrix & Vector.", "A matrix is the calculator’s name for a table of numbers.", ["menu", "down", "enter"], "matrix-menu", { press: "Press <b>menu</b>, then choose <b>Matrix &amp; Vector</b>.", stuck: menuTip }),
       step("Choose Create, then Matrix.", "This makes an empty table.", ["down", "enter"], "matrix-size", { stuck: menuTip }),
       step("Set 2 rows and 3 columns.", "Don’t count the row or column of totals.", ["2", "tab", "3", "enter"], "matrix-size", { press: "Type <b>2</b>, press <b>tab</b>, type <b>3</b>, then choose <b>OK</b>." }),
-      step("Type the six counts.", "Go across the first row, then the second.", ["2", "8", "tab"], "matrix-filled", { press: "Press <b>tab</b> after each count: 28, 22, 10, 18, 24, 18.", note: "It looks like this after step 7.", stuck: "Each count gets its own box. If you skipped one, use the arrows to go back." }),
+      step("Type the six counts.", "Go across the first row, then the second.", ["2", "8", "tab"], "matrix-filled", { press: "Press <b>tab</b> after each count: 28, 22, 10, 18, 24, 18.", note: "It looks like this after step 8.", stuck: "Each count gets its own box. If you skipped one, use the arrows to go back." }),
       step("Store it as obs.", "Move out of the table first. “obs” is short for observed.", ["right", "ctrl", "var", "enter"], "matrix-filled", { press: "Press <b>▶</b> to leave the table, then <b>ctrl</b>, <b>var</b>. Type <b>obs</b> and press <b>enter</b>.", stuck: "You should see an arrow and then obs after the table." }),
       step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu"),
       step("Choose Statistics.", "It’s in the list on your screen.", ["down", "enter"], "calc-stat-menu", { stuck: menuTip }),
@@ -188,7 +188,7 @@ export const QUESTIONS = [
   {
     slug: "one-mean-interval", group: 6, unit: 4, name: "One mean: interval",
     example: "How long do students sleep, on average?",
-    marks: { "6.8": "c", "1.2": "d", 36: "a", "95%": "b", "0.95": "b" }, parts: boxParts("t Interval", 7, 4),
+    marks: { "6.8": "c", "1.2": "d", 36: "a", "95%": "b", "0.95": "b" }, parts: boxParts("t Interval", 8, 4),
     intro: ["A random sample of 36 students at a large school slept a mean of 6.8 hours, with a standard deviation of 1.2 hours. Use 95% confidence.", "Use this to estimate one average. If you have the actual numbers instead of the mean and SD, put them in a list and choose Data instead of Stats. For before-and-after data, use the differences."],
     idea: { title: "Use a t Interval", interval: "x̄", text: "Use t for means, not z, because you have the sample’s SD and not the whole population’s." },
     steps: [
@@ -204,7 +204,7 @@ export const QUESTIONS = [
   {
     slug: "one-mean-test", group: 6, unit: 4, name: "One mean: test",
     example: "Are the bottles underfilled, on average?",
-    marks: { 500: "b", "497.5": "c", "7.2": "d", 40: "a" }, parts: boxParts("t Test", 7, 5),
+    marks: { 500: "b", "497.5": "c", "7.2": "d", 40: "a" }, parts: boxParts("t Test", 8, 5),
     intro: ["The label says 500 mL. A random sample of 40 bottles has a mean of 497.5 mL and a standard deviation of 7.2 mL. Use α = 0.05.", "Use this to check a claim about one average. If you have the actual numbers, put them in a list and choose Data instead of Stats."],
     idea: { title: "Use a t Test", tail: { side: "left", stat: "t" }, text: "The p-value is the shaded area: how likely a sample mean this low is if the true mean really is 500." },
     steps: [
@@ -238,7 +238,7 @@ export const QUESTIONS = [
   {
     slug: "two-mean-interval", group: 6, unit: 4, name: "Two means: interval",
     example: "How much longer is the trip in City A?",
-    marks: { "28.4": "a", "6.1": "a", 30: "a", "24.9": "d", "5.4": "d", 35: "d", "95%": "b", "0.95": "b" }, parts: boxParts("2-Sample t Interval", 7, 8),
+    marks: { "28.4": "a", "6.1": "a", 30: "a", "24.9": "d", "5.4": "d", 35: "d", "95%": "b", "0.95": "b" }, parts: boxParts("2-Sample t Interval", 8, 8),
     intro: ["Two separate random samples of workers gave their trip to work in minutes. City A: 30 workers, mean 28.4, SD 6.1. City B: 35 workers, mean 24.9, SD 5.4. Use 95% confidence.", "Use this for two separate groups. If the same people were measured twice, use Matched pairs instead."],
     idea: { title: "Use a 2-Sample t Interval", interval: "x̄₁ − x̄₂", text: "Pick which group is group 1 and keep that order everywhere. Here City A is group 1. If the interval doesn’t contain 0, it’s evidence that the two means differ." },
     steps: [
@@ -257,7 +257,7 @@ export const QUESTIONS = [
   {
     slug: "two-mean-test", group: 6, unit: 4, name: "Two means: test",
     example: "Do plants grow taller with the fertilizer?",
-    marks: { 40: "a", "21.5": "a", "4.2": "a", 38: "d", "19.8": "d", "3.9": "d" }, parts: boxParts("2-Sample t Test", 7, 8),
+    marks: { 40: "a", "21.5": "a", "4.2": "a", 38: "d", "19.8": "d", "3.9": "d" }, parts: boxParts("2-Sample t Test", 8, 8),
     intro: ["Plants were randomly assigned to two groups and measured in centimeters. Fertilizer: 40 plants, mean 21.5, SD 4.2. No fertilizer: 38 plants, mean 19.8, SD 3.9. Use α = 0.05.", "Use this for two separate groups. If the same people or things were measured twice, use Matched pairs instead."],
     idea: { title: "Use a 2-Sample t Test", tail: { side: "right", stat: "t" }, text: "H₀ says the two means are equal. The p-value is how likely a gap like yours is if that’s true." },
     steps: [

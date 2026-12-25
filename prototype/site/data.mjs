@@ -49,6 +49,8 @@ export const SCREENS = {
   "data-empty": "A new Data & Statistics page with scattered dots and the pointer on Click to add variable at the bottom",
   "variable-list": "The list of names that opens at the bottom of the graph, showing sleep",
   "dotplot-sleep": "The dotplot of sleep",
+  "graph-menu": "The menu on a graph page, just opened",
+  "graph-menu-bars": "The menu, open over the histogram",
   "plot-type": "The Plot Type menu, just opened",
   "histogram-menu": "The Plot Properties menu, on Histogram Properties",
   "histogram-sleep": "The histogram of sleep",
@@ -63,6 +65,7 @@ export const SCREENS = {
   "onevar-pets": "The One-Variable Statistics box with pets as the list and prob as the frequency",
   "randint-class": "randInt(1,25) typed, before pressing enter",
   "randint-shots": "randInt(1,10,10) typed, before pressing enter",
+  "settings-list": "The Settings list, on Document Settings",
   "settings": "The Document Settings box, on Display Digits",
   "settings-fix4": "The Document Settings box with Fix 4 chosen",
   "divide": "2.0÷3 typed on a Calculator page, before pressing enter",
@@ -75,9 +78,10 @@ export const menuTip = "Press esc to close the menu, then press menu to start ag
 const typedTip = "If you typed a wrong number, press del to erase it. Press tab to move to the next line.";
 export const filled = "When it’s all filled in, it looks like this.";
 
-const newDoc = step("Start a new document.", "On the home screen, 1 is New.", ["on", "1"], "add-page", { stuck: save });
-export const calcPage = [newDoc, step("Add a Calculator page.", "It’s number 1 in the list.", ["1"], "calc-empty", { stuck: "If you’re not sure what page you’re on, go back to step 1 and start a new document." })];
-export const listPage = [newDoc, step("Add a Lists & Spreadsheet page.", "It’s number 4 in the list.", ["4"], "list-empty")];
+const homePage = step("Go to the home screen.", "It’s the key with the house on it.", ["on"], "home", { stuck: "If you see your old work, press on again." });
+const newDoc = [homePage, step("Start a new document.", "A list of page types opens.", ["1"], "add-page", { press: "Press <b>1</b> (New).", stuck: save })];
+export const calcPage = [...newDoc, step("Add a Calculator page.", "It’s number 1 in the list.", ["1"], "calc-empty", { stuck: "If you’re not sure what page you’re on, press on and start a new document again." })];
+export const listPage = [...newDoc, step("Add a Lists & Spreadsheet page.", "It’s number 4 in the list.", ["4"], "list-empty")];
 
 const distribution = (name, id, not) => [
   ...calcPage,
@@ -308,19 +312,21 @@ export const QUESTIONS = [
     name: "Histogram and dotplot",
     example: "What shape does the data have?",
     intro: ["Five students slept 6, 7, 7, 8 and 9 hours. Your data will be different, but the steps are the same."],
-    idea: { title: "Make the dotplot first", text: "The calculator always starts with a dotplot. If that’s what you need, stop at step 8. For a histogram, change the plot type.", table: [["dotplot", "shows every value"], ["histogram", "groups values into bars"]], after: "If the question gives a bar width, use it. A different width can change the shape." },
+    idea: { title: "Make the dotplot first", text: "The calculator always starts with a dotplot. If that’s what you need, stop at step 9. For a histogram, change the plot type.", table: [["dotplot", "shows every value"], ["histogram", "groups values into bars"]], after: "If the question gives a bar width, use it. A different width can change the shape." },
     steps: [
       ...listPage,
       nameList("sleep", "sleep-named"), typeData("list-sleep"),
       step("Open the list of pages.", "You’ll add a second page for the graph.", ["ctrl", "doc"], "page-list", { press: "Press and let go of <b>ctrl</b>, then press <b>doc</b>.", stuck: "If the list doesn’t open, press esc and try both keys again." }),
-      step("Choose Data & Statistics.", "This is the page that draws graphs.", ["5"], "data-empty", { press: "Press <b>5</b> (Add Data & Statistics).", note: "The dots stay scattered until you choose a list.", stuck: "If a different page opens, press ctrl, then esc to undo, and go back to step 5." }),
+      step("Choose Data & Statistics.", "This is the page that draws graphs.", ["5"], "data-empty", { press: "Press <b>5</b> (Add Data & Statistics).", note: "The dots stay scattered until you choose a list.", stuck: "If a different page opens, press ctrl, then esc to undo, and go back to step 6." }),
       step("Click the bottom of the graph.", "A list of names opens. Use the bottom one, not the one on the left side.", ["click"], "variable-list", { press: "Move the pointer to “Click to add variable” at the bottom, then press <b>click</b>.", stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell." }),
       step("Choose sleep.", "The dots line up into a dotplot.", ["enter"], "dotplot-sleep", { stuck: "If the numbers run up the left side, you clicked the left one. Press ctrl, then esc to undo, and click the bottom one." }),
-      step("Open Plot Type.", "It’s number 1 in the menu.", ["menu", "1"], "plot-type", { stuck: "If you don’t see Plot Type, click on the graph first." }),
+      step("Press menu.", "The menu opens over the graph.", ["menu"], "graph-menu", { stuck: "If you don’t see Plot Type, press esc, click on the graph, and try again." }),
+      step("Choose Plot Type.", "It’s number 1 in the menu.", ["1"], "plot-type", { stuck: menuTip }),
       step("Choose Histogram.", "It’s number 3 in the list.", ["3"], "histogram-sleep"),
-      step("Set the bar width, if you need to.", "Skip this if the question doesn’t give a width.", ["menu", "2"], "histogram-menu", { press: "Press <b>menu</b>, <b>2</b> (Plot Properties), <b>2</b> (Histogram Properties), then choose <b>Bin Settings</b>.", stuck: "If the bars are cut off or too small afterward, press menu, then 5 for Window/Zoom, and choose Zoom - Data." }),
+      step("Open the menu again to set a bar width.", "Skip the last two steps if the question doesn’t give a width.", ["menu"], "graph-menu-bars"),
+      step("Choose Bin Settings.", "This is where you type the bar width.", ["2"], "histogram-menu", { press: "Press <b>2</b> (Plot Properties), <b>2</b> (Histogram Properties), then choose <b>Bin Settings</b>.", stuck: "If the bars are cut off or too small afterward, press menu, then 5 for Window/Zoom, and choose Zoom - Data." }),
     ],
-    result: { title: "Does your graph match?", text: ["Compare your dotplot with the picture in step 8, and your histogram with the picture in step 10.", "If one looks different, go back to the spreadsheet and check that you typed 6, 7, 7, 8 and 9."] },
+    result: { title: "Does your graph match?", text: ["Compare your dotplot with the picture in step 9, and your histogram with the picture in step 12.", "If one looks different, go back to the spreadsheet and check that you typed 6, 7, 7, 8 and 9."] },
     write: { line: ["Label the bottom axis: Hours of sleep", "Label the side axis: Number of students", "Show the numbers along both axes"], stack: true, note: "The calculator’s labels are too short to copy. Say what you measured and the units. A graph with no labels or scale loses credit." },
   },
   {
@@ -348,7 +354,7 @@ export const QUESTIONS = [
     intro: ["A student timed their reactions in milliseconds, five times with each hand. Left: 310, 290, 335, 300, 325. Right: 280, 270, 300, 265, 290. Your data will be different, but the steps are the same."],
     idea: { title: "Put both boxplots on one scale", text: "Then compare four things, using words like “greater than”.", table: [["center", "the medians"], ["spread", "the IQRs or ranges"], ["shape", "skewed or symmetric"], ["outliers", "which group has any"]] },
     steps: [
-      ...listPage, listStep("two lists named left and right", "list-hands"), graphPage, pickVariable("left", "boxplot-left", { note: "It looks like this after step 6." }),
+      ...listPage, listStep("two lists named left and right", "list-hands"), graphPage, pickVariable("left", "boxplot-left", { note: "It looks like this after step 7." }),
       step("Change it to a box plot.", "Choose Plot Type, then Box Plot.", ["menu", "1", "2"], "boxplot-left", { stuck: "If you don’t see Plot Type, click on the graph first." }),
       step("Add the second group.", "Choose Plot Properties, then Add X Variable.", ["menu", "2"], "add-variable", { press: "Press <b>menu</b>, <b>2</b>, <b>5</b>." }),
       step("Choose right.", "Both boxplots now share one scale.", ["down", "enter"], "boxplot-hands"),
@@ -379,7 +385,7 @@ export const QUESTIONS = [
     steps: [
       ...calcPage,
       step("Open the Random menu.", "Choose Probability, then Random.", ["menu", "down", "enter"], "calc-random", { press: "Press <b>menu</b>, choose <b>Probability</b>, then <b>Random</b>.", stuck: menuTip }),
-      step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-class", { note: "It looks like this after step 5." }),
+      step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-class", { note: "It looks like this after step 6." }),
       step("Type 1, a comma, then 25.", "These are your first and last labels.", ["1", "comma", "2", "5"], "randint-class", { press: "Press <b>1</b>, the <b>comma</b> key, then <b>25</b>. Put your own last number in place of 25.", yours: ["2", "5"], stuck: "The comma key is to the left of the O key." }),
       step("Press enter to get one number.", "Keep pressing enter for more. Skip repeats, and stop when you have 4 different numbers.", ["enter"], null, { stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
     ],
@@ -395,7 +401,7 @@ export const QUESTIONS = [
     steps: [
       ...calcPage,
       step("Open the Random menu.", "Choose Probability, then Random.", ["menu", "down", "enter"], "calc-random", { press: "Press <b>menu</b>, choose <b>Probability</b>, then <b>Random</b>.", stuck: menuTip }),
-      step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-shots", { note: "It looks like this after step 5." }),
+      step("Choose Integer.", "This types randInt( for you.", ["down", "enter"], "randint-shots", { note: "It looks like this after step 6." }),
       step("Type 1, 10 and 10, with commas.", "Numbers from 1 to 10, and 10 of them for 10 shots.", ["1", "0", "comma"], "randint-shots", { press: "Press <b>1</b>, <b>comma</b>, <b>10</b>, <b>comma</b>, <b>10</b>. The last number is how many you want.", stuck: "The comma key is to the left of the O key." }),
       step("Press enter to play one game.", "Count the numbers from 1 to 7. Those are the makes. Press enter again for another game.", ["enter"], null, { stuck: "If your numbers match a friend’s exactly, type RandSeed, a space and any number you like, then press enter. Then try again." }),
     ],
@@ -424,9 +430,9 @@ export const QUESTIONS = [
     steps: [
       ...listPage,
       step("Move to the top of column A.", "Go up until the cell beside the letter A is selected.", ["up"], "list-empty", { press: "Press <b>▲</b> until you reach the top." }),
-      step("Type the name hours.", "Use the letter keys.", ["h", "o", "u", "r", "s", "enter"], "list-hours", { press: "Type <b>hours</b>, then press <b>enter</b>.", note: "It looks like this after step 5.", stuck: "If you see an error, the name may have a space in it, or you typed it one row too low." }),
+      step("Type the name hours.", "Use the letter keys.", ["h", "o", "u", "r", "s", "enter"], "list-hours", { press: "Type <b>hours</b>, then press <b>enter</b>.", note: "It looks like this after step 6.", stuck: "If you see an error, the name may have a space in it, or you typed it one row too low." }),
       step("Type your numbers, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["3", "7", "4", "6", "5", "enter"], "list-hours", { press: "Press <b>▼</b> once. Then type each number and press <b>enter</b>.", yours: ["3", "7", "4", "6", "5"], stuck: "The gray row under the name is for formulas. Your first number goes in row 1, below it." }),
-      step("Add a Calculator page.", "You’ll use it to check your typing.", ["ctrl", "doc", "1"], "calc-empty"),
+      step("Add a Calculator page.", "You’ll use it to check your typing.", ["ctrl", "doc", "1"], "calc-empty", { note: "Yours is page 1.2, next to your list." }),
       step("Type sum(hours).", "This adds up your list.", ["s", "u", "m", "lparen", "h", "o", "r", "rparen"], "sum-hours", { press: "Type <b>sum(hours)</b>." }),
       enter("If the sum is right, your numbers are too. Check it below."),
     ],
@@ -439,7 +445,8 @@ export const QUESTIONS = [
     intro: ["You want every answer to show 4 decimal places. You’ll change the setting, then test it with 2.0 ÷ 3."],
     idea: { title: "Set Display Digits to Fix 4", text: "“Fix 4” always shows 4 decimal places. “Float” shows as many as fit.", after: "This only changes what you see. The calculator still uses the full number, so round just once, at the end." },
     steps: [
-      step("Open Settings.", "On the home screen, 5 is Settings.", ["on", "5"], "home"),
+      homePage,
+      step("Open Settings.", "It’s number 5 on the home screen.", ["5"], "settings-list"),
       step("Choose Document Settings.", "It’s in the list on your screen.", ["down", "enter"], "settings"),
       step("Change Display Digits to Fix 4.", "It’s the first line in the box.", ["right", "down", "enter"], "settings-fix4", { press: "Press <b>▶</b>, move down to <b>Fix 4</b>, then press <b>enter</b>.", stuck: "“Float 4” is different: it shows 4 digits in total, not 4 decimal places." }),
       step("Go to OK and press enter.", "Keep pressing tab until OK is selected.", ["tab", "enter"], "settings-fix4", { press: "Press <b>tab</b> until you reach OK, then <b>enter</b>." }),

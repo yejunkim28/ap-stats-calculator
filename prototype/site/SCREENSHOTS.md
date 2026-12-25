@@ -1,12 +1,13 @@
 # Screenshots to take
 
-81 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+84 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
 
+- [x] `home`: The home screen
 - [x] `add-page`: The list of page types after choosing New
-- [ ] `calc-empty`: An empty Calculator page
+- [x] `calc-empty`: An empty Calculator page
 - [ ] `calc-menu`: The menu on a Calculator page, just opened
 - [ ] `calc-probability`: The Probability menu
 - [ ] `calc-dist-binompdf`: The Distributions list, on Binomial Pdf
@@ -67,8 +68,10 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `data-empty`: A new Data & Statistics page with scattered dots and the pointer on Click to add variable at the bottom
 - [x] `variable-list`: The list of names that opens at the bottom of the graph, showing sleep
 - [x] `dotplot-sleep`: The dotplot of sleep
+- [x] `graph-menu`: The menu on a graph page, just opened
 - [x] `plot-type`: The Plot Type menu, just opened
 - [x] `histogram-sleep`: The histogram of sleep
+- [x] `graph-menu-bars`: The menu, open over the histogram
 - [x] `histogram-menu`: The Plot Properties menu, on Histogram Properties
 
 ## Boxplot and outliers
@@ -109,7 +112,7 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Decimal places
 
-- [ ] `home`: The home screen
+- [ ] `settings-list`: The Settings list, on Document Settings
 - [ ] `settings`: The Document Settings box, on Display Digits
 - [ ] `settings-fix4`: The Document Settings box with Fix 4 chosen
 - [ ] `divide`: 2.0÷3 typed on a Calculator page, before pressing enter
