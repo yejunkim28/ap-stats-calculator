@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { checkNumber } from "../prototype/site/check.js";
-import { GROUPS, QUESTIONS, SCREENS } from "../prototype/site/topics.mjs";
+import { GROUPS, QUESTIONS, READY, SCREENS } from "../prototype/site/topics.mjs";
 import { PRACTICE } from "../prototype/site/practice.mjs";
 import * as S from "../prototype/site/stats.mjs";
 import { SCENES } from "../prototype/site/scenes.mjs";
@@ -96,6 +96,27 @@ test("the web build has clean links that all work, no preview, and asks not to b
   fs.rmSync(out, { recursive: true });
 });
 
+test("the online draft shows every topic, but only the units that are ready can be opened", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
+  build(out, true, READY);
+  const ready = QUESTIONS.filter((q) => READY.includes(q.unit)).map((q) => q.slug), hidden = QUESTIONS.filter((q) => !READY.includes(q.unit));
+  const home = fs.readFileSync(path.join(out, "index.html"), "utf8");
+  assert.equal((home.match(/<a class="pick2"/g) ?? []).length, ready.length);
+  assert.equal((home.match(/<div class="pick2"/g) ?? []).length, hidden.length);
+  assert.equal((home.match(/Coming soon/g) ?? []).length, new Set(hidden.map((q) => q.unit)).size);
+  assert.deepEqual(fs.readdirSync(out, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort(), ready.sort());
+  for (const f of fs.readdirSync(out, { recursive: true }).filter((x) => x.endsWith("index.html"))) {
+    const html = fs.readFileSync(path.join(out, f), "utf8");
+    for (const q of hidden) assert.ok(!html.includes(`${q.slug}/`) && !html.includes(`#unit-${q.unit}`), `${f} leads to ${q.slug}`);
+    for (const [, full] of html.matchAll(/href="([^"]*)"/g)) {
+      const [href, part] = full.split("#"), to = path.join(out, path.dirname(f), href), file = href.endsWith("/") ? path.join(to, "index.html") : to;
+      assert.ok(fs.existsSync(file), `${f} -> ${full}`);
+      if (part) assert.ok(fs.readFileSync(file, "utf8").includes(`id="${part}"`), `${f} -> ${full}`);
+    }
+  }
+  fs.rmSync(out, { recursive: true });
+});
+
 test("the numbers keep their highlighter colors from the problem to the exam line", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
   build(out);
@@ -180,11 +201,9 @@ test("the letter keys show on a phone whenever a step uses them", () => {
   assert.deepEqual(shown("normal-below").filter((t) => /Choose/.test(t)), []);
 });
 
-// Units 1 and 2 and the basics. Units 3 to 5 haven't been worked on yet.
-const READY = QUESTIONS.filter((q) => q.unit < 3);
 function built(checked) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
-  build(out, true, checked);
+  build(out, true, undefined, checked);
   const pages = Object.fromEntries(["", ...QUESTIONS.flatMap((q) => [q.slug, `${q.slug}/practice`])].map((id) => [id, fs.readFileSync(path.join(out, id, "index.html"), "utf8")]));
   fs.rmSync(out, { recursive: true });
   return pages;
@@ -192,7 +211,7 @@ function built(checked) {
 
 test("every answer box in Units 1 and 2 and the basics says what to type and how", () => {
   const pages = built();
-  for (const q of READY) {
+  for (const q of QUESTIONS.filter((x) => READY.includes(x.unit))) {
     if (q.check) assert.ok(q.check.label?.endsWith("?"), q.slug);
     for (const id of [q.slug, `${q.slug}/practice`]) {
       const inputs = [...pages[id].matchAll(/<input id="(\w+)"[^>]*>/g)];
@@ -233,6 +252,10 @@ test("a topic loses its draft warning only when it is checked and has all its sc
   assert.ok(!none[""].includes('class="draft"'));
   assert.equal(tags(none[""]), QUESTIONS.length);
   assert.equal(tags(some[""]), QUESTIONS.length - (missing ? 1 : 2));
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
+  build(out, true, READY, new Set());
+  assert.equal(tags(fs.readFileSync(path.join(out, "index.html"), "utf8")), QUESTIONS.filter((q) => READY.includes(q.unit)).length); // not on "coming soon" topics
+  fs.rmSync(out, { recursive: true });
   assert.throws(() => built(new Set(["exactley"])), /exactley/);
 });
 

@@ -167,7 +167,7 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## New document
 
-- [ ] `multiply`: 0.35×120 typed on a Calculator page, before pressing enter
+- [x] `multiply`: 0.35×120 typed on a Calculator page, before pressing enter
 - [x] `multiply-result`: 0.35 times 120 after pressing enter, with the answer replaced by a question mark
 
 ## Entering data

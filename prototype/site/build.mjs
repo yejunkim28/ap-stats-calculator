@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { KEYS, KEY_IDS } from "../../src/keypad/layout.js";
 import { computePractice, minDecimalsFor } from "../../build/validate.js";
-import { CHECKED, GROUPS, PRACTICE_NAMES, QUESTIONS, SCREENS } from "./topics.mjs";
+import { CHECKED, GROUPS, PRACTICE_NAMES, QUESTIONS, SCREENS, READY, ALL } from "./topics.mjs";
 import { HOURS, SCORE } from "./inference.mjs";
 import { PRACTICE } from "./practice.mjs";
 import { SCENES } from "./scenes.mjs";
@@ -195,22 +195,23 @@ const shortName = (q) => { if (BINOMIAL[q.slug]) return BINOMIAL[q.slug]; const 
 
 // ---- Pages. link(id) turns a page id into an address, so both outputs share the markup. ----
 // draftOf(q) is why a topic is still a draft, or "" once it's done.
-function pages(link, draftOf) {
+function pages(link, draftOf, show) {
   const out = [];
   const add = (id, title, body, data = {}, unit, draft = "") => out.push({ id, title, body, data, unit, draft });
 
   const pick = (slug) => {
     const q = QUESTIONS.find((x) => x.slug === slug);
-    return `<a class="pick2" href="${link(slug)}">${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b>${draftOf(q) ? '<i class="tag">Draft</i>' : ""}<span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span></a>`;
+    const open = show.includes(q.unit);
+    return `${open ? `<a class="pick2" href="${link(slug)}">` : '<div class="pick2">'}${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b>${open && draftOf(q) ? '<i class="tag">Draft</i>' : ""}<span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span>${open ? "</a>" : "</div>"}`;
   };
-  add("", "TI-Nspire Guide for AP Statistics", `<div class="hero"><div><h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p>${QUESTIONS.some(draftOf) ? "<p>Topics marked Draft haven’t been fully checked on a calculator yet.</p>" : ""}</div><img src="calculator.svg" width="908" height="1900" alt="A drawing of the calculator, with a shaded normal curve on its screen."></div>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}" id="${u.id}"><h2>${u.title}</h2>${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
+  add("", "TI-Nspire Guide for AP Statistics", `<div class="hero"><div><h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p>${QUESTIONS.some((q) => show.includes(q.unit) && draftOf(q)) ? "<p>Topics marked Draft haven’t been fully checked on a calculator yet.</p>" : ""}</div><img src="calculator.svg" width="908" height="1900" alt="A drawing of the calculator, with a shaded normal curve on its screen."></div>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}${show.includes(u.unit) ? "" : " soon"}" id="${u.id}"><h2>${u.title}</h2>${show.includes(u.unit) ? "" : `<p class="wait">Coming soon</p>`}${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
 
-  for (const q of QUESTIONS) {
+  for (const q of QUESTIONS.filter((x) => show.includes(x.unit))) {
     const { idea, check, write, result } = q, H = (t) => hi(q.slug, t);
     const intro = q.intro[0].replace(/ ?Your (problem|data|table|numbers) will[^.]*\./, "");
     const ask = q.example.replace(/\*\*/g, "");
     const problem = MARKS[q.slug] || (ask.endsWith("?") && !intro.includes("?")) ? `${intro} ${ask}` : intro;
-    const ready = q.unit < 3; // Units 3 to 5 keep their first wording until they are worked on
+    const ready = READY.includes(q.unit); // Units 3 to 5 keep their first wording until they are worked on
     const checking = check && { ...check, minDecimals: minDecimalsFor(check.answer) };
     const wording = idea.strip && idea.table;
     let n = 0;
@@ -243,7 +244,7 @@ ${wording ? `<section><h2>If your problem says something else</h2>${table(idea.t
 }
 
 // ---- Output ----
-export function build(target = path.join(dir, "dist"), web = false, checked = CHECKED) {
+export function build(target = path.join(dir, "dist"), web = false, show = ALL, checked = CHECKED) {
   for (const slug of checked) if (!QUESTIONS.some((q) => q.slug === slug)) throw new Error(`CHECKED: unknown topic "${slug}"`);
   const images = {};
   for (const name of Object.keys(SCREENS)) {
@@ -255,7 +256,7 @@ export function build(target = path.join(dir, "dist"), web = false, checked = CH
   const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)}, CALC_SVG = ${json(CALC_SVG)}, KEY_NAMES = ${json(KEY_NAMES)};\n${read("page.js")}`;
   const draftOf = (q) => !checked.has(q.slug) ? "calculator steps not checked yet" : q.steps.some((s) => s.screen && !images[s.screen]) ? "some screenshots are missing" : "";
   const banner = (why) => why ? `<p class="draft">Draft: ${why}.</p>` : "";
-  const nav = (link, unit) => `<a href="${link("")}">TI-Nspire Guide</a><nav aria-label="Units">${UNITS.map((u) => `<a href="${link("", u.id)}" data-unit="${u.unit}"${u.unit === unit ? ' aria-current="true"' : ""}>${u.nav}</a>`).join("")}</nav>`;
+  const nav = (link, unit) => `<a href="${link("")}">TI-Nspire Guide</a><nav aria-label="Units">${UNITS.map((u) => show.includes(u.unit) ? `<a href="${link("", u.id)}" data-unit="${u.unit}"${u.unit === unit ? ' aria-current="true"' : ""}>${u.nav}</a>` : `<span>${u.nav}</span>`).join("")}</nav>`;
   const shell = (title, link, style, main, script, unit, draft) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${banner(draft)}<header>${nav(link, unit)}</header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
 
   fs.rmSync(target, { recursive: true, force: true });
@@ -263,18 +264,18 @@ export function build(target = path.join(dir, "dist"), web = false, checked = CH
   fs.writeFileSync(path.join(target, "site.css"), css);
   fs.writeFileSync(path.join(target, "site.js"), js);
   fs.writeFileSync(path.join(target, "calculator.svg"), DRAWING);
-  const ids = pages(() => "", draftOf).map((p) => p.id);
+  const ids = pages(() => "", draftOf, show).map((p) => p.id);
   ids.forEach((id, i) => {
     const up = "../".repeat(id ? id.split("/").length : 0);
     const link = (to, part) => `${`${up}${to ? `${to}/` : ""}${web ? "" : "index.html"}` || "./"}${part ? `#${part}` : ""}`;
-    const p = pages(link, draftOf)[i];
+    const p = pages(link, draftOf, show)[i];
     const file = path.join(target, id, "index.html");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, shell(p.title, link, `<link rel="stylesheet" href="${up}site.css">`, p.body, `<script src="${up}site.js"></script><script>start(document.getElementById("page"), ${json(p.data)})</script>`, p.unit, p.draft));
   });
 
   const hash = (id, part) => `#/${part ?? id}`;
-  const all = Object.fromEntries(pages(hash, draftOf).map((p) => [p.id, p]));
+  const all = Object.fromEntries(pages(hash, draftOf, show).map((p) => [p.id, p]));
   all[""].body = all[""].body.replace('src="calculator.svg"', `src="data:image/svg+xml;base64,${Buffer.from(DRAWING).toString("base64")}"`); // the preview is one file
   if (!web) fs.writeFileSync(path.join(target, "preview.html"), shell("TI-Nspire Guide", hash, `<style>${css}</style>`, "", `<script>${js}
 const PAGES = ${json(all)};
@@ -306,6 +307,6 @@ addEventListener("popstate", here);</script>`));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const r = process.argv[2] ? build(path.resolve(process.argv[2]), true) : build();
+  const r = process.argv[2] ? build(path.resolve(process.argv[2]), true, READY) : build();
   console.log(`Built ${r.pages} pages. ${r.screens - r.missing} of ${r.screens} screenshots in.`);
 }
