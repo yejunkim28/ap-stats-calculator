@@ -7,7 +7,7 @@ header,main,footer,.draft{padding-left:max(24px,calc(50vw - 560px));padding-righ
 a{color:var(--link);font-weight:600;text-underline-offset:4px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:3px}
 :focus-visible{outline:3px solid var(--link);outline-offset:3px}
 .draft{max-width:none;background:#EDF0F4;padding-top:7px;padding-bottom:7px;font-size:16px}
-header{padding-top:18px;display:flex;flex-wrap:wrap;gap:4px 28px;font-size:18px}header a:first-child{color:inherit;text-decoration:none;margin-right:auto;font-weight:700}
+header{padding-top:18px;display:flex;flex-wrap:wrap;gap:4px 28px;font-size:18px}header>a{color:inherit;text-decoration:none;margin-right:auto;font-weight:700}
 main{padding-top:44px;padding-bottom:72px}footer{padding-bottom:28px;font-size:16px;color:var(--soft)}
 h1{font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-.01em;text-wrap:balance}h2{font-size:30px;line-height:1.2;font-weight:700}h3{font-size:20px;font-weight:700}
 p{max-width:62ch}section{margin-top:64px}h2+p,h2+table{margin-top:10px}
@@ -45,10 +45,9 @@ table{border-collapse:collapse}.dist th,.dist td{border:2px solid var(--line);pa
 .go{display:inline-block;font-size:22px;margin-top:12px}.formula .f{font-size:30px;font-weight:700;margin:12px 0}.formula sub,.formula sup{font-size:.62em;line-height:0}.formula ul{padding-left:24px}.formula li{margin:4px 0}
 
 /* Home, units, practice */
-.group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 56px}.group>h2,.group>p{grid-column:1/-1}.group>p{margin:-14px 0 0;font-size:22px}
+.group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 56px}.unit+.unit{border-top:2px solid var(--line);padding-top:44px}.unit>p{font-size:21px}.part{margin-top:30px}.part h3{font-size:23px}.part h3+p{margin-top:2px}.part h3~.group{margin-top:18px}
 .pick2{display:grid;grid-template-columns:148px minmax(0,1fr);gap:22px;align-items:center;color:inherit;text-decoration:none;font-weight:400;min-height:84px}.pick2 svg{width:148px;height:auto;display:block}.pick2 b{display:block;font-size:23px;line-height:1.25;color:var(--link);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.pick2:hover b{text-decoration-thickness:3px}.pick2 span span{display:block;font-size:18px;line-height:1.35;margin-top:3px;color:var(--soft)}
 .plain .pick2{grid-template-columns:minmax(0,1fr);min-height:0}
-.units ul{list-style:none;padding:0;margin-top:10px;max-width:760px}.units li{display:flex;justify-content:space-between;gap:24px;padding:9px 0;border-bottom:1px solid var(--line)}.units section{margin-top:44px}
 .p{display:block;margin-top:52px}.p h2{font-size:24px;line-height:1.4;max-width:32em}.p details{margin-top:14px}.p summary{color:var(--link);font-weight:600;cursor:pointer}.p .good{font-size:23px;margin-top:8px}.p details p+p{margin-top:8px}
 
 @media(max-width:900px){
@@ -58,7 +57,9 @@ body{font-size:18px}main{padding-top:28px}h1{font-size:32px}h2{font-size:27px}se
 .work{display:block}.s{padding-left:14px}.s>button{grid-template-columns:30px 1fr}.s.on>button{font-size:23px}.more{padding-left:0}.press{font-size:20px}
 .calc{position:static;margin:14px 0 0;padding:12px 12px 14px;border-radius:16px}.calc .screen{aspect-ratio:auto;min-height:118px;padding:12px 16px}.screen dl{gap:4px 12px}.screen dd{height:28px}.top,.main{gap:5px;margin-top:9px}.top{grid-auto-rows:25px}.main{grid-auto-rows:31px}.pad{width:84px;height:84px}
 .next button{width:100%}.line{font-size:21px}.line.stack>span{font-size:20px}
-.group{grid-template-columns:minmax(0,1fr);gap:16px}.group>p{margin:-6px 0 0;font-size:19px}.pick2{grid-template-columns:112px minmax(0,1fr);gap:16px;min-height:66px}.pick2 svg{width:112px}.pick2 b{font-size:21px}}
+.group{grid-template-columns:minmax(0,1fr);gap:16px}.unit>p{font-size:19px}.pick2{grid-template-columns:112px minmax(0,1fr);gap:16px;min-height:66px}.pick2 svg{width:112px}.pick2 b{font-size:21px}}
 @media(max-width:900px){header{font-size:16px;gap:4px 16px}.bell.box text{font-size:19px}}
 .problem,p{text-wrap:pretty}#check p+p{margin-top:12px}.idea p+table{margin-top:14px}.pad .key.now{font-size:11px;border-radius:50%}
 @media(max-width:900px){.calc,.more .next{max-width:420px}}
+nav{display:flex;flex-wrap:wrap;gap:4px 28px}nav [aria-current]{color:var(--ink);text-decoration-thickness:4px;text-decoration-color:var(--ink)}
+@media(max-width:900px){header>a{width:100%}nav{gap:4px 20px}.unit+.unit{padding-top:34px}}

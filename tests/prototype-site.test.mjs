@@ -61,12 +61,14 @@ test("the example is never one of the practice problems", () => {
 test("every page builds and every link goes somewhere", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
   const r = build(out);
-  assert.equal(r.pages, 2 + QUESTIONS.length * 2);
+  assert.equal(r.pages, 1 + QUESTIONS.length * 2);
+  const home = fs.readFileSync(path.join(out, "index.html"), "utf8");
+  for (const id of ["unit-1", "unit-2", "basics"]) assert.ok(home.includes(`id="${id}"`), id);
   assert.equal(r.screens, Object.keys(SCREENS).length);
   for (const f of fs.readdirSync(out, { recursive: true }).filter((x) => x.endsWith("index.html"))) {
     const html = fs.readFileSync(path.join(out, f), "utf8");
     assert.ok(!html.includes("undefined"), f);
-    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) assert.ok(fs.existsSync(path.join(out, path.dirname(f), href)), `${f} -> ${href}`);
+    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) assert.ok(fs.existsSync(path.join(out, path.dirname(f), href.split("#")[0])), `${f} -> ${href}`);
   }
   fs.rmSync(out, { recursive: true });
 });
@@ -78,7 +80,8 @@ test("the web build has clean links that all work, no preview, and asks not to b
   for (const f of fs.readdirSync(out, { recursive: true }).filter((x) => x.endsWith("index.html"))) {
     const html = fs.readFileSync(path.join(out, f), "utf8");
     assert.match(html, /name="robots" content="noindex"/);
-    for (const [, href] of html.matchAll(/href="([^"]*)"/g)) {
+    for (const [, full] of html.matchAll(/href="([^"]*)"/g)) {
+      const href = full.split("#")[0];
       assert.ok(href && !href.includes("index.html"), `${f} -> ${href}`);
       const to = path.join(out, path.dirname(f), href);
       assert.ok(fs.existsSync(href.endsWith("/") ? path.join(to, "index.html") : to), `${f} -> ${href}`);

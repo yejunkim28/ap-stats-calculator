@@ -110,20 +110,35 @@ const MINI = {
   "random-sample": svg(Array.from({ length: 15 }, (_, i) => `<circle cx="${18 + (i % 5) * 28}" cy="${14 + Math.floor(i / 5) * 24}" r="8" fill="${[1, 8, 10, 14].includes(i) ? FILL : "#fff"}"/>`).join("")),
   simulation: svg(["7", "2", "9", "4"].map((n, i) => `<rect x="${6 + i * 35}" y="20" width="31" height="36" rx="4" fill="${n === "9" ? "#fff" : FILL}"/>${say(n, 21.5 + i * 35, 46, 22)}`).join("")),
 };
-const STEMS = ["10% of bulbs are defective. Out of 20 bulbs, what’s the chance that…", "Test scores have a mean of 100 and an SD of 15.", "You have the actual numbers.", "You have a table of chances, or you need random numbers.", "New to the TI-Nspire? Start here."];
+// The home page: units, then the kinds of problem in each. A new unit is a new entry here.
+const UNITS = [
+  { id: "unit-1", unit: 1, nav: "Unit 1", title: "Unit 1: Exploring and collecting data", parts: [
+    { slugs: ["mean-sd", "histogram", "boxplot", "compare-groups", "random-sample"] },
+  ] },
+  { id: "unit-2", unit: 2, nav: "Unit 2", title: "Unit 2: Probability, random variables and normal distributions", parts: [
+    { name: "Binomial", stem: "10% of bulbs are defective. Out of 20 bulbs, what’s the chance that…", slugs: ["exactly", "at-least", "at-most", "between"] },
+    { name: "Normal", stem: "Test scores have a mean of 100 and an SD of 15.", slugs: ["normal-above", "normal-below", "normal-between", "normal-cutoff"] },
+    { name: "Random variables and simulation", slugs: ["probability-table", "simulation"] },
+  ] },
+  { id: "basics", unit: 0, nav: "Calculator basics", title: "Calculator basics", stem: "New to the TI-Nspire? Start here.", parts: [{ slugs: ["new-document", "enter-data", "decimal-places"] }] },
+];
+{
+  const listed = UNITS.flatMap((u) => u.parts.flatMap((x) => x.slugs.map((slug) => `${u.unit} ${slug}`))).sort().join();
+  if (listed !== QUESTIONS.map((q) => `${q.unit} ${q.slug}`).sort().join()) throw new Error("UNITS must list every topic once, in its own unit");
+}
 const SHORT = { exactly: "exactly 4 are defective?", "at-least": "4 or more are defective?", "at-most": "4 or fewer are defective?", between: "2, 3 or 4 are defective?" };
-const GROUP_NAMES = ["Binomial", "Normal", ...GROUPS.slice(2).map((g) => g.name)];
 const shortName = (q) => { const n = q.name.replace(/^(Binomial|Normal): /, ""); return n[0].toUpperCase() + n.slice(1); };
 
 // ---- Pages. link(id) turns a page id into an address, so both outputs share the markup. ----
 function pages(link) {
   const out = [];
-  const add = (id, title, body, data = {}) => out.push({ id, title, body, data });
+  const add = (id, title, body, data = {}, unit) => out.push({ id, title, body, data, unit });
 
-  add("", "TI-Nspire Guide for AP Statistics", `<h1>What do you need to do?</h1><p class="problem">Pick the one that looks like your problem. Your numbers can be different.</p>${GROUPS.map((g, i) => `<section class="group${i === 4 ? " plain" : ""}"><h2>${GROUP_NAMES[i]}</h2><p>${STEMS[i]}</p>${QUESTIONS.filter((q) => q.group === i).map((q) => `<a class="pick2" href="${link(q.slug)}">${MINI[q.slug] ?? ""}<span><b>${esc(shortName(q))}</b><span>${esc(SHORT[q.slug] ?? q.example.replace(/\*\*/g, ""))}</span></span></a>`).join("")}</section>`).join("")}`);
-
-  const units = [[1, "Unit 1: Exploring and collecting data"], [2, "Unit 2: Probability, random variables and normal distributions"], [0, "Any unit: Using the calculator"]];
-  add("units", "All topics by unit", `<div class="units"><h1>All topics by unit</h1><p class="problem">Every page has its own link, so you can share just the one you need.</p>${units.map(([n, name]) => `<section><h2>${name}</h2><ul>${QUESTIONS.filter((q) => q.unit === n).map((q) => `<li><a href="${link(q.slug)}">${esc(q.name)}</a><a href="${link(`${q.slug}/practice`)}">Practice</a></li>`).join("")}</ul></section>`).join("")}</div>`);
+  const pick = (slug) => {
+    const q = QUESTIONS.find((x) => x.slug === slug);
+    return `<a class="pick2" href="${link(slug)}">${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b><span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span></a>`;
+  };
+  add("", "TI-Nspire Guide for AP Statistics", `<h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}" id="${u.id}"><h2>${u.title}</h2>${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
 
   for (const q of QUESTIONS) {
     const { idea, check, write, result } = q, H = (t) => hi(q.slug, t);
@@ -147,7 +162,7 @@ ${wording ? `<section><h2>If your problem says something else</h2>${table(idea.t
       steps: q.steps.map((s, i) => ({ ...s, sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
       check: check && { ...check, minDecimals: minDecimalsFor(check.answer) },
       done: write ? "Now write the whole line, with the labels." : "You’re ready for the practice problems.",
-    });
+    }, q.unit);
 
     const list = topic(q.topic).practice;
     const title = PRACTICE_NAMES[q.topic] ?? `Practice: ${q.name[0].toLowerCase()}${q.name.slice(1)}`;
@@ -156,7 +171,7 @@ ${wording ? `<section><h2>If your problem says something else</h2>${table(idea.t
         const value = computePractice(p);
         return { answer: value, minDecimals: minDecimalsFor(value), probability: /Pdf$|Cdf$/.test(p.calc.fn), fallback: p.examLine ? "Check your numbers and try again, or open the answer below." : "Check what you typed and try again." };
       }),
-    });
+    }, q.unit);
   }
   return out;
 }
@@ -172,7 +187,8 @@ export function build(target = path.join(dir, "dist"), web = false) {
   const css = [400, 600, 700].map((w) => `@font-face{font-family:guide;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `lexend-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
   const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)};\n${read("page.js")}`;
   const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${CHECKED ? "some screenshots are missing" : "calculator steps not checked yet"}.</p>`;
-  const shell = (title, link, style, main, script) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${draft}<header><a href="${link("")}">TI-Nspire Guide</a><a href="${link("")}">All topics</a><a href="${link("units")}">By unit</a></header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
+  const nav = (link, unit) => `<a href="${link("")}">TI-Nspire Guide</a><nav aria-label="Units">${UNITS.map((u) => `<a href="${link("", u.id)}" data-unit="${u.unit}"${u.unit === unit ? ' aria-current="true"' : ""}>${u.nav}</a>`).join("")}</nav>`;
+  const shell = (title, link, style, main, script, unit) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${draft}<header>${nav(link, unit)}</header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;
 
   fs.rmSync(target, { recursive: true, force: true });
   fs.mkdirSync(target, { recursive: true });
@@ -181,20 +197,23 @@ export function build(target = path.join(dir, "dist"), web = false) {
   const ids = pages(() => "").map((p) => p.id);
   ids.forEach((id, i) => {
     const up = "../".repeat(id ? id.split("/").length : 0);
-    const link = (to) => `${up}${to ? `${to}/` : ""}${web ? "" : "index.html"}` || "./";
+    const link = (to, part) => `${`${up}${to ? `${to}/` : ""}${web ? "" : "index.html"}` || "./"}${part ? `#${part}` : ""}`;
     const p = pages(link)[i];
     const file = path.join(target, id, "index.html");
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, shell(p.title, link, `<link rel="stylesheet" href="${up}site.css">`, p.body, `<script src="${up}site.js"></script><script>start(document.getElementById("page"), ${json(p.data)})</script>`));
+    fs.writeFileSync(file, shell(p.title, link, `<link rel="stylesheet" href="${up}site.css">`, p.body, `<script src="${up}site.js"></script><script>start(document.getElementById("page"), ${json(p.data)})</script>`, p.unit));
   });
 
-  const hash = (id) => `#/${id}`;
+  const hash = (id, part) => `#/${part ?? id}`;
   const all = Object.fromEntries(pages(hash).map((p) => [p.id, p]));
   if (!web) fs.writeFileSync(path.join(target, "preview.html"), shell("TI-Nspire Guide", hash, `<style>${css}</style>`, "", `<script>${js}
 const PAGES = ${json(all)};
 function show(hash) {
   const p = PAGES[hash.replace(/^#\\/?/, "")] ?? PAGES[""], root = document.getElementById("page");
-  root.innerHTML = p.body; document.title = p.title; start(root, p.data); scrollTo(0, 0);
+  root.innerHTML = p.body; document.title = p.title; start(root, p.data);
+  document.querySelectorAll("nav a").forEach((a) => a.dataset.unit === String(p.unit) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  const part = p.id ? null : document.getElementById(hash.replace(/^#\\/?/, "") || "page");
+  part && part !== root ? part.scrollIntoView() : scrollTo(0, 0);
 }
 const here = () => show(location.hash);
 addEventListener("hashchange", here); here();
