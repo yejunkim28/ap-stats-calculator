@@ -15,17 +15,25 @@ export const SCREENS = {
   "calc-empty": "An empty Calculator page",
   "calc-menu": "The menu on a Calculator page, just opened",
   "calc-probability": "The Probability list, just opened",
-  "calc-dist-binompdf": "The Distributions list, on Binomial Pdf",
-  "calc-dist-binomcdf": "The Distributions list, on Binomial Cdf",
-  "calc-dist-normcdf": "The Distributions list, on Normal Cdf",
-  "calc-dist-invnorm": "The Distributions list, on Inverse Normal",
+  "calc-dist": "The Distributions list, just opened",
   "calc-random": "The Random list, just opened",
-  "binompdf-empty": "The Binomial Pdf box, before typing",
-  "binompdf-exactly": "The Binomial Pdf box with 20, 0.10 and 4 typed in",
-  "binomcdf-empty": "The Binomial Cdf box, before typing",
-  "binomcdf-at-least": "The Binomial Cdf box with 20, 0.10, 4 and 20 typed in",
-  "binomcdf-at-most": "The Binomial Cdf box with 20, 0.10, 0 and 4 typed in",
-  "binomcdf-between": "The Binomial Cdf box with 20, 0.10, 2 and 4 typed in",
+  "binompdf-item": "The Distributions list, with Binomial Pdf highlighted",
+  "binompdf-n": "The Binomial Pdf box with 20 as the number of trials",
+  "binompdf-p": "The Binomial Pdf box with 0.10 typed as the chance of success",
+  "binompdf-x": "The Binomial Pdf box with 4 typed as the X Value",
+  "binompdf-ok": "The Binomial Pdf box, all filled in, with OK highlighted",
+  "binomcdf-item": "The Distributions list, scrolled down to Binomial Cdf",
+  "binomcdf-n": "The Binomial Cdf box with 20 as the number of trials",
+  "binomcdf-p": "The Binomial Cdf box with 0.10 typed as the chance of success",
+  "binomcdf-at-least-lower": "The Binomial Cdf box with 4 typed as the lower bound",
+  "binomcdf-at-least-upper": "The Binomial Cdf box with 20 typed as the upper bound",
+  "binomcdf-at-least-ok": "The Binomial Cdf box, all filled in, with OK highlighted",
+  "binomcdf-at-most-lower": "The Binomial Cdf box with 0 typed as the lower bound",
+  "binomcdf-at-most-upper": "The Binomial Cdf box with 4 typed as the upper bound",
+  "binomcdf-at-most-ok": "The Binomial Cdf box, all filled in, with OK highlighted",
+  "binomcdf-between-lower": "The Binomial Cdf box with 2 typed as the lower bound",
+  "binomcdf-between-upper": "The Binomial Cdf box with 4 typed as the upper bound",
+  "binomcdf-between-ok": "The Binomial Cdf box, all filled in, with OK highlighted",
   "normcdf-empty": "The Normal Cdf box, before typing",
   "normcdf-above": "The Normal Cdf box with 120, 1E99, 100 and 15 typed in",
   "normcdf-below": "The Normal Cdf box with −1E99, 85, 100 and 15 typed in",
@@ -122,12 +130,22 @@ const openRandInt = [
   step("Choose Random.", "It’s number 4 in the list.", ["4"], "calc-random", { stuck: menuTip }),
   step("Choose Integer.", "This types randInt() for you. An integer is a whole number.", ["2"], "randint-empty", { stuck: "If you see something other than randInt, press del to erase it, then press menu to start again." }),
 ];
-const distribution = (name, id, not) => [
-  ...calcPage,
-  openMenu, openProbability,
-  step("Choose Distributions.", "It’s number 5 in this list too.", ["5"], `calc-dist-${id}`, { stuck: menuTip }),
-  step(`Choose ${name}.`, not.why, ["down", "enter"], `${id}-empty`, { stuck: not.stuck }),
+const openDistributions = [...calcPage, openMenu, openProbability, step("Choose Distributions.", "It’s number 5 in this list too.", ["5"], "calc-dist", { stuck: menuTip })];
+const distribution = (name, id, number, not) => [
+  ...openDistributions,
+  step(`Choose ${name}.`, `It’s number ${number} in the list. ${not.why}`, [String(number)], `${id}-empty`, { stuck: not.stuck }),
 ];
+// The two binomial commands are lettered, not numbered, and one is below the bottom of the screen.
+const binomialBox = (name, id, where, not) => [
+  ...openDistributions,
+  step(`Find ${name}.`, `${where} ${not.why}`, ["down"], `${id}-item`, { press: `Press <b>▼</b> until <b>${name}</b> is highlighted.`, stuck: "If you go past it, press ▲ to go back up." }),
+  step("Press enter to open it.", "A box opens with a line for each number.", ["enter"], `${id}-n`, { note: "Your box may be empty, or have old numbers in it.", stuck: not.stuck }),
+  own("Type the number of tries. Here it’s 20.", "This is n, the size of your sample.", "20", `${id}-n`),
+  own("Type the chance of success. Here it’s 0.10.", "Use a decimal, not 10.", "0.10", `${id}-p`),
+];
+// A typed number with its own picture, taken before tab is pressed.
+const own = (say, why, value, screen) => ({ ...type(say, why, value, screen), note: undefined });
+const pressOk = (screen) => step("Check your numbers.", "They should match your problem. The last tab moved you to OK.", [], screen, { press: "Look at each line before you go on.", stuck: "To fix a number, press tab until you’re back on its line, then type it again." });
 export const type = (say, why, value, screen, last) => step(say, why, [...digits(value), ...(last ? [] : ["tab"])], screen, { yours: digits(value), stuck: typedTip, ...(last ? {} : { note: filled }) });
 const enter = (why = "Your calculator shows the answer. Check it below.", stuck) => step("Press enter.", why, ["enter"], null, { stuck });
 
@@ -161,11 +179,10 @@ const binomialCheck = (lo, hi, fix) => ({
 });
 const cdfNot = { why: "Not Binomial Pdf, which finds the chance of one exact number.", stuck: "If the box says Binomial Pdf, press esc and choose Binomial Cdf instead." };
 const binomial = (lo, hi, screen, lowWhy, highWhy) => [
-  ...distribution("Binomial Cdf", "binomcdf", cdfNot),
-  type("Type the number of tries. Here it’s 20.", "This is n, the size of your sample.", "20", screen),
-  type("Type the chance of success. Here it’s 0.10.", "Use a decimal, not 10.", "0.10", screen),
-  type(`Type your lower bound. Here it’s ${lo}.`, lowWhy, lo, screen),
-  type(`Type your upper bound. Here it’s ${hi}.`, highWhy, hi, screen, true),
+  ...binomialBox("Binomial Cdf", "binomcdf", "It’s letter B, just below the bottom of the screen.", cdfNot),
+  own(`Type your lower bound. Here it’s ${lo}.`, lowWhy, lo, `${screen}-lower`),
+  own(`Type your upper bound. Here it’s ${hi}.`, highWhy, hi, `${screen}-upper`),
+  pressOk(`${screen}-ok`),
   enter(undefined, "If you see an error, go back and check your four numbers. The chance has to be a decimal, like 0.10."),
 ];
 const strip = (lo, hi, max = 20, min = 0) => ({ strip: { lo, hi, min, max } });
@@ -187,7 +204,7 @@ const meanSd = (screen) => [
   type("Type the standard deviation. Here it’s 15.", "This is σ. If you’re given the variance, take its square root first.", "15", screen, true),
 ];
 const normal = (...bounds) => [
-  ...distribution("Normal Cdf", "normcdf", { why: "Not Normal Pdf, which gives the height of the curve, not an area.", stuck: "If the box says Normal Pdf, press esc and choose Normal Cdf instead." }),
+  ...distribution("Normal Cdf", "normcdf", 2, { why: "Not Normal Pdf, which gives the height of the curve, not an area.", stuck: "If the box says Normal Pdf, press esc and choose Normal Cdf instead." }),
   ...bounds, ...meanSd(bounds[0].screen),
   enter(undefined, "If you get 0 or 1, check that the mean and SD aren’t still 0 and 1."),
 ];
@@ -232,10 +249,9 @@ export const QUESTIONS = [
     intro: [bulbs, binomialUse],
     idea: { title: "Use binomPdf at 4", ...strip(4, 4), text: "binomPdf finds the chance of one exact number.", formula: true },
     steps: [
-      ...distribution("Binomial Pdf", "binompdf", { why: "Not Binomial Cdf, which adds up a range of numbers.", stuck: "If the box says Binomial Cdf, press esc and choose Binomial Pdf instead." }),
-      type("Type the number of tries. Here it’s 20.", "This is n, the size of your sample.", "20", "binompdf-exactly"),
-      type("Type the chance of success. Here it’s 0.10.", "Use a decimal, not 10.", "0.10", "binompdf-exactly"),
-      type("Type the number you want. Here it’s 4.", "This line is called X Value.", "4", "binompdf-exactly", true),
+      ...binomialBox("Binomial Pdf", "binompdf", "It’s letter A, at the bottom of the list.", { why: "Not Binomial Cdf, which adds up a range of numbers.", stuck: "If the box says Binomial Cdf, press esc and choose Binomial Pdf instead." }),
+      own("Type the number you want. Here it’s 4.", "This line is called X Value.", "4", "binompdf-x"),
+      pressOk("binompdf-ok"),
       enter(undefined, "If you see a long list of numbers, the X Value line was empty. Go back and type 4."),
     ],
     check: binomialCheck(4, 4, { bounds: "Choose Binomial Pdf and type 4 as the X Value.", fallback: "Compare your three numbers with these: 20, 0.10 and 4." }),
@@ -246,7 +262,7 @@ export const QUESTIONS = [
     name: "Binomial: at least",
     example: "What’s the chance that **at least 4** out of 20 bulbs are defective?",
     intro: [bulbs, binomialUse],
-    idea: { title: "Use binomCdf from 4 to 20", ...strip(4, 20), text: "binomCdf adds the chances of 4, 5, 6 and so on, up to 20.", table: wording("at least 4") },
+    idea: { title: "Use binomCdf from 4 to 20", ...strip(4, 20), text: "binomCdf adds the chances of 4, 5, 6 and so on, up to 20.", table: wording("at least 4"), after: "Did you learn this as 1 − P(X ≤ 3)? That gives the same answer. This calculator lets you start at 4, so you don’t have to subtract." },
     steps: binomial(4, 20, "binomcdf-at-least", "“At least 4” includes 4, so start at 4.", "All 20 bulbs could be defective, so go up to 20."),
     check: binomialCheck(4, 20, {
       "5-20": "“At least 4” includes 4, so the lower bound is 4, not 5.", "4-4": "Choose Binomial Cdf, not Binomial Pdf.",
@@ -321,7 +337,7 @@ export const QUESTIONS = [
     intro: [scores, "Use this when you know a percent or a percentile and need the value. If you have the value and need the percent, use one of the other normal pages."],
     idea: { title: "Use invNorm with area 0.90", bell: { hi: invNorm(0.9, 100, 15), marks: [100], question: true }, text: "invNorm always wants the area to the left. If 10% is above, 90% is below, so type 0.90.", table: [["top 10%", "0.90"], ["bottom 10%", "0.10"], ["75th percentile", "0.75"]] },
     steps: [
-      ...distribution("Inverse Normal", "invnorm", { why: "It goes from an area back to a value.", stuck: "If the box asks for two bounds, you chose Normal Cdf. Press esc and try again." }),
+      ...distribution("Inverse Normal", "invnorm", 3, { why: "It goes from an area back to a value.", stuck: "If the box asks for two bounds, you chose Normal Cdf. Press esc and try again." }),
       type("Type the area to the left. Here it’s 0.90.", "The top 10% leaves 90% below it.", "0.90", "invnorm-top"),
       ...meanSd("invnorm-top"),
       enter(undefined, "If you get a small number like 1.28, the mean and SD are still 0 and 1."),

@@ -43,8 +43,9 @@ function hi(slug, text) {
 // ---- The steps come in parts: [heading, how many steps] ----
 const data = ["Enter your data", 4];
 const dist3 = (name, n) => [[`Open ${name}`, 7], ["Type your numbers", n], ["Get the answer", 1]];
+const binom = (name, n) => [[`Open ${name}`, 8], ["Type your numbers", n + 1], ["Get the answer", 1]];
 const PARTS = {
-  exactly: dist3("Binomial Pdf", 3), "at-least": dist3("Binomial Cdf", 4), "at-most": dist3("Binomial Cdf", 4), between: dist3("Binomial Cdf", 4),
+  exactly: binom("Binomial Pdf", 3), "at-least": binom("Binomial Cdf", 4), "at-most": binom("Binomial Cdf", 4), between: binom("Binomial Cdf", 4),
   "normal-above": dist3("Normal Cdf", 4), "normal-below": dist3("Normal Cdf", 4), "normal-between": dist3("Normal Cdf", 4), "normal-cutoff": dist3("Inverse Normal", 3),
   "mean-sd": [["Enter your data", 5], ["Open One-Variable Statistics", 3], ["Get the statistics", 3]], "probability-table": [data, ["Open One-Variable Statistics", 3], ["Get the statistics", 4]],
   histogram: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a histogram", 3], ["Set the bar width, if you need to", 7], ["Zoom out, if a bar is cut off", 4]],
