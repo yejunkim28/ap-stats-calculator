@@ -172,7 +172,8 @@ test("the letter keys show on a phone whenever a step uses them", () => {
   assert.deepEqual(shown("boxplot"), ["Name the list apps."]);
   assert.deepEqual(shown("compare-groups"), ["Name the list lhand.", "Name the second list rhand."]);
   assert.deepEqual(shown("chi-square"), ["Store it as obs."]);
-  for (const slug of ["probability-table", "matched-pairs", "scatterplot"]) assert.ok(shown(slug).some((t) => / named /.test(t)), slug);
+  assert.deepEqual(shown("probability-table"), ["Name the list pets.", "Name the second list prob."]);
+  for (const slug of ["matched-pairs", "scatterplot"]) assert.ok(shown(slug).some((t) => / named /.test(t)), slug);
   assert.deepEqual(shown("exactly"), ["Choose Binomial Pdf."]);
   assert.deepEqual(shown("at-least"), ["Choose Binomial Cdf."]);
   assert.deepEqual(shown("normal-below").filter((t) => /Choose/.test(t)), []);

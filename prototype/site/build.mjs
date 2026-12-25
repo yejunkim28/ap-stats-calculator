@@ -47,7 +47,7 @@ const boxParts = (name, n) => [[`Open ${name}`, 7], ["Type your numbers", n + 1]
 const PARTS = {
   exactly: boxParts("Binomial Pdf", 3), "at-least": boxParts("Binomial Cdf", 4), "at-most": boxParts("Binomial Cdf", 4), between: boxParts("Binomial Cdf", 4),
   "normal-above": boxParts("Normal Cdf", 4), "normal-below": boxParts("Normal Cdf", 4), "normal-between": boxParts("Normal Cdf", 4), "normal-cutoff": boxParts("Inverse Normal", 3),
-  "mean-sd": [["Enter your data", 5], ["Open One-Variable Statistics", 3], ["Get the statistics", 3]], "probability-table": [data, ["Open One-Variable Statistics", 3], ["Get the statistics", 4]],
+  "mean-sd": [["Enter your data", 5], ["Open One-Variable Statistics", 3], ["Get the statistics", 3]], "probability-table": [["Enter your table", 7], ["Open One-Variable Statistics", 5], ["Choose your two lists", 4], ["Read the mean and SD", 2]],
   histogram: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a histogram", 3], ["Set the bar width, if you need to", 7], ["Zoom out, if a bar is cut off", 4]],
   boxplot: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a boxplot", 3], ["Read the boxplot", 4]],
   "compare-groups": [["Enter your data", 6], ["Draw the first boxplot", 7], ["Add the second one", 4], ["Read the medians", 2]],

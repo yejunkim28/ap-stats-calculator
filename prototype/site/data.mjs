@@ -109,8 +109,21 @@ export const SCREENS = {
   "boxplot-hands": "Both boxplots on one scale",
   "median-lhand": "Both boxplots, with the pointer on the line inside the lhand box, showing Median: 310",
   "median-rhand": "Both boxplots, with the pointer on the line inside the rhand box, showing Median: 280",
-  "list-pets": "The pets and prob lists, both filled in",
-  "onevar-pets": "The One-Variable Statistics box with pets as the list and prob as the frequency",
+  "pets-named": "The name pets at the top of column A",
+  "prob-named": "The name prob at the top of column B",
+  "list-pets": "The pets list with 0, 1, 2 and 3",
+  "list-prob": "The pets and prob lists, both filled in",
+  "pets-menu": "The spreadsheet menu, just opened",
+  "pets-stats": "The Statistics list, just opened",
+  "pets-stat-list": "The Stat Calculations list, just opened",
+  "pets-lists": "The box that asks for the number of lists, over the pets table",
+  "onevar-pets": "The One-Variable Statistics box, with c[] as the X1 List",
+  "onevar-pets-x1": "The X1 List names, open on pets",
+  "onevar-pets-freq": "The Frequency List names, just opened",
+  "onevar-pets-prob": "The Frequency List names, with prob highlighted",
+  "onevar-pets-ok": "The One-Variable Statistics box with pets, prob and OK highlighted",
+  "pets-results": "The results in columns C and D, with the answers replaced by question marks",
+  "pets-more": "More results, starting with the standard deviation, which is replaced by a question mark",
   "randint-empty": "randInt() with nothing typed in it yet",
   "randint-class": "randInt(1,25,10) typed, before pressing enter",
   "randint-list": "A list of 10 random numbers from 1 to 25, with 6 in it twice",
@@ -227,19 +240,13 @@ const normal = (screen, ...bounds) => [
 const normalCheck = (answer, mistakes) => ({ answer, probability: true, mistakes, fallback: "Check your two bounds, then the mean (100) and the SD (15)." });
 const LET_SCORE = "Let X = the score of a randomly chosen student.";
 
-const oneVar = (screen, listName, freq) => [
+const oneVar = (listName) => [
   step("Open Statistics.", "It’s number 4 in the menu.", ["menu", "4"], "stats-menu", { stuck: "If Statistics isn’t number 4, you’re not on the spreadsheet page." }),
   step("Open Stat Calculations.", "It’s number 1 in the list.", ["1"], "stats-list", { stuck: menuTip }),
   step("Choose One-Variable Statistics.", "It’s number 1 in the list.", ["1"], "onevar-lists", { stuck: "If a different box opens, press esc and try again." }),
-  step("Keep the number of lists at 1.", freq ? "The probabilities don’t count as a second list." : "You have one list of data.", ["enter"], "onevar-minutes", { stuck: "The box may call it “Num of Lists”. If it doesn’t say 1, type 1." }),
-  ...(freq ? [
-    step(`Check that X1 List is ${listName}.`, "The calculator may fill in a[], which means column A. If that’s your list, leave it.", ["tab"], screen, { note: filled, stuck: `If it shows something else, type ${listName}, then press tab.` }),
-    step(`Choose ${freq} as the Frequency List.`, "This tells the calculator how likely each value is.", ["right", "click"], screen, { press: `Press <b>▶</b>, then choose <b>${freq}</b>.`, stuck: `If you can’t find your list, type ${freq} instead. If you leave this at 1, every value counts equally and the answers are wrong.` }),
-    step("Press enter, then scroll down.", "The results appear in the next columns.", ["enter", "down"], null, { press: "Press <b>enter</b>, then <b>▼</b> to see the rest." }),
-  ] : [
-    step("Check the X1 List, then press enter.", "a[] means column A. That’s your data, so leave it.", ["enter"], "onevar-results", { note: "Your own numbers appear where the ? marks are.", stuck: `If X1 List shows something else, type ${listName} in it before you press enter.` }),
-    step("Scroll down for the rest.", "n, the median and the quartiles are below sx.", ["down"], "onevar-more", { press: "Press <b>▼</b> until you reach them.", note: "Your own numbers appear where the ? marks are." }),
-  ]),
+  step("Keep the number of lists at 1.", "You have one list of data.", ["enter"], "onevar-minutes", { stuck: "The box may call it “Num of Lists”. If it doesn’t say 1, type 1." }),
+  step("Check the X1 List, then press enter.", "a[] means column A. That’s your data, so leave it.", ["enter"], "onevar-results", { note: "Your own numbers appear where the ? marks are.", stuck: `If X1 List shows something else, type ${listName} in it before you press enter.` }),
+  step("Scroll down for the rest.", "n, the median and the quartiles are below sx.", ["down"], "onevar-more", { press: "Press <b>▼</b> until you reach them.", note: "Your own numbers appear where the ? marks are." }),
 ];
 
 export const GROUPS = [
@@ -376,7 +383,7 @@ export const QUESTIONS = [
     steps: [
       ...listPage,
       nameList("minutes", "list-named"), typeData("list-minutes"),
-      ...oneVar("onevar-minutes", "minutes"),
+      ...oneVar("minutes"),
     ],
     check: {
       answer: Math.sqrt(7.5), label: "What is the standard deviation, sx?", fallback: "Check that n is 5. If it isn’t, a value is missing or there’s an extra one.",
@@ -467,7 +474,24 @@ export const QUESTIONS = [
     example: "What’s the average number of pets, given the chances?",
     intro: ["X is the number of pets in a randomly chosen household. The table gives the chance of 0, 1, 2 or 3 pets. Your table will be different, but the steps are the same."],
     idea: { title: "Multiply each value by its chance, then add", dist: { x: [0, 1, 2, 3], p: ["0.1", "0.3", "0.4", "0.2"] }, text: "That gives the mean. The calculator does it if you put the chances in the Frequency List.", table: [["mean", "x̄ on the calculator, μ in your answer"], ["standard deviation", "σx"]], after: "Use σx, not sx. This table is the whole distribution, not a sample." },
-    steps: [...listPage, listStep("two lists named pets and prob", "list-pets"), ...oneVar("onevar-pets", "pets", "prob")],
+    steps: [
+      ...listPage,
+      nameList("pets", "pets-named"),
+      step("Name the second list prob.", "It goes at the very top too, beside the letter B.", ["right", "up", "enter"], "prob-named", { press: "Press <b>▶</b> to go to column B, then <b>▲</b> until you reach the top. Type <b>prob</b>, then press <b>enter</b>.", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." }),
+      step("Type the values under pets.", "Start in row 1. Leave the gray = row empty.", ["left", "down", "enter"], "list-pets", { press: "Use the arrows to go to row 1 under <b>pets</b>. Type each value and press <b>enter</b>.", stuck: "If old numbers are in the column, delete them first." }),
+      step("Type the chances under prob.", "Each chance goes beside its own value.", ["right", "up", "enter"], "list-prob", { press: "Go to row 1 under <b>prob</b>. Type each chance and press <b>enter</b>.", stuck: "Use decimals, like 0.1. The chances should add to 1." }),
+      step("Press menu.", "The menu opens over your table.", ["menu"], "pets-menu", { stuck: "If you don’t see Statistics, press esc, click on the table, and try again." }),
+      step("Choose Statistics.", "It’s number 4 in the menu.", ["4"], "pets-stats", { stuck: menuTip }),
+      step("Choose Stat Calculations.", "It’s number 1 in the list.", ["1"], "pets-stat-list", { stuck: menuTip }),
+      step("Choose One-Variable Statistics.", "It’s number 1 in the list.", ["1"], "pets-lists", { stuck: "If a different box opens, press esc and try again." }),
+      step("Keep the number of lists at 1.", "The chances don’t count as a second list.", ["enter"], "onevar-pets", { note: "X1 List is wrong here. You’ll fix it next.", stuck: "If the first box doesn’t say 1, type 1." }),
+      step("Choose pets as the X1 List.", "The calculator fills in the column you were in, like c[], so check it every time.", ["right", "enter"], "onevar-pets-x1", { press: "Press <b>▶</b> to see your lists. Choose <b>pets</b>, then press <b>enter</b>.", stuck: "If the names don’t open, type pets on that line instead." }),
+      step("Open the Frequency List names.", "This line says 1 at first, which counts every value equally.", ["tab", "right"], "onevar-pets-freq", { stuck: "If the names don’t open, type prob on that line instead." }),
+      step("Choose prob as the Frequency List.", "This tells the calculator how likely each value is.", ["down", "enter"], "onevar-pets-prob", { press: "Press <b>▼</b> until <b>prob</b> is highlighted, then press <b>enter</b>." }),
+      step("Check your two lists.", "X1 List should be pets, and Frequency List should be prob.", ["tab"], "onevar-pets-ok", { press: "Press <b>tab</b> until <b>OK</b> is blue.", stuck: "The mark in front of each name is fine. The calculator adds it." }),
+      step("Press enter, then find x̄.", "x̄ is the mean. sx may say #UNDEF. That’s fine, because you need σx.", ["enter"], "pets-results", { note: "Your own numbers appear where the ? marks are.", stuck: "If you can’t see the results, press ▶ to move across the table." }),
+      step("Scroll down to σx.", "σx is the standard deviation. It’s just below sx.", ["down"], "pets-more", { press: "Press <b>▼</b> until you reach it.", note: "Your own number appears where the ? is.", stuck: "If n isn’t 1, the Frequency List isn’t prob, or the chances don’t add to 1." }),
+    ],
     check: {
       answer: 0.9, label: "What is the standard deviation, σx?", fallback: "Check that prob is the Frequency List and that the chances add to 1.",
       mistakes: [{ value: 0.81, text: "That’s the variance. The standard deviation is its square root." }, { value: 1.7, text: "That’s the mean. Scroll down to σx." }, { value: 1.5, text: "That’s the mean with every value counted equally. Set the Frequency List to prob." }, { value: Math.sqrt(1.25), text: "Every value was counted equally. Set the Frequency List to prob." }, { value: Math.sqrt(5 / 3), text: "That’s sx, with every value counted equally. Set the Frequency List to prob, then use σx." }],

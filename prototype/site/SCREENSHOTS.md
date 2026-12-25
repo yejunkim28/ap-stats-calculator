@@ -1,6 +1,6 @@
 # Screenshots to take
 
-134 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+147 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -136,8 +136,21 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Mean and SD of a probability table
 
-- [ ] `list-pets`: The pets and prob lists, both filled in
-- [ ] `onevar-pets`: The One-Variable Statistics box with pets as the list and prob as the frequency
+- [x] `pets-named`: The name pets at the top of column A
+- [x] `prob-named`: The name prob at the top of column B
+- [x] `list-pets`: The pets list with 0, 1, 2 and 3
+- [x] `list-prob`: The pets and prob lists, both filled in
+- [x] `pets-menu`: The spreadsheet menu, just opened
+- [x] `pets-stats`: The Statistics list, just opened
+- [x] `pets-stat-list`: The Stat Calculations list, just opened
+- [x] `pets-lists`: The box that asks for the number of lists, over the pets table
+- [x] `onevar-pets`: The One-Variable Statistics box, with c[] as the X1 List
+- [x] `onevar-pets-x1`: The X1 List names, open on pets
+- [x] `onevar-pets-freq`: The Frequency List names, just opened
+- [x] `onevar-pets-prob`: The Frequency List names, with prob highlighted
+- [x] `onevar-pets-ok`: The One-Variable Statistics box with pets, prob and OK highlighted
+- [x] `pets-results`: The results in columns C and D, with the answers replaced by question marks
+- [x] `pets-more`: More results, starting with the standard deviation, which is replaced by a question mark
 
 ## Random sample and random groups
 
