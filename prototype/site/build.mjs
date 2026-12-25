@@ -52,7 +52,7 @@ const PARTS = {
   boxplot: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a boxplot", 3], ["Read the boxplot", 4]],
   "compare-groups": [["Enter your data", 6], ["Draw the first boxplot", 7], ["Add the second one", 4], ["Read the medians", 2]],
   "random-sample": [["Open randInt", 7], ["Pick the numbers", 2]], simulation: [["Open randInt", 7], ["Play some games", 3]],
-  "new-document": [["Open a page", 3], ["Do the math", 2]], "enter-data": [["Make the list", 6], ["Check your typing", 3]],
+  "new-document": [["Open a page", 3], ["Do the math", 2]], "enter-data": [["Make the list", 6], ["Check your typing", 4]],
   "decimal-places": [["Change the setting", 5], ["Test it", 5]],
   ...Object.fromEntries(QUESTIONS.filter((q) => q.parts).map((q) => [q.slug, q.parts])),
 };

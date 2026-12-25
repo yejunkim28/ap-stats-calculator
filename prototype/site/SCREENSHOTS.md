@@ -1,6 +1,6 @@
 # Screenshots to take
 
-149 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+153 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -168,12 +168,16 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 ## New document
 
 - [ ] `multiply`: 0.35×120 typed on a Calculator page, before pressing enter
+- [x] `multiply-result`: 0.35 times 120 after pressing enter, with the answer replaced by a question mark
 
 ## Entering data
 
 - [x] `list-top`: The top cell of column A, selected
-- [ ] `list-hours`: The hours list with all five values typed in
-- [ ] `sum-hours`: sum(hours) typed on a Calculator page, before pressing enter
+- [x] `hours-named`: The name hours at the top of column A
+- [x] `list-hours`: The hours list with all five values typed in
+- [x] `calc-second`: An empty Calculator page, as page 1.2
+- [x] `sum-hours`: sum(hours) typed on a Calculator page, before pressing enter
+- [x] `sum-result`: sum(hours) after pressing enter, with the answer replaced by a question mark
 
 ## Decimal places
 

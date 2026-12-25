@@ -52,8 +52,11 @@ export const SCREENS = {
   "invnorm-ok": "The Inverse Normal box all filled in, with OK highlighted",
   "list-empty": "An empty Lists & Spreadsheet page",
   "list-top": "The top cell of column A, selected",
+  "hours-named": "The name hours at the top of column A",
   "list-hours": "The hours list with all five values typed in",
+  "calc-second": "An empty Calculator page, as page 1.2",
   "sum-hours": "sum(hours) typed on a Calculator page, before pressing enter",
+  "sum-result": "sum(hours) after pressing enter, with the answer replaced by a question mark",
   "list-named": "The name minutes at the top of column A",
   "list-minutes": "The minutes list with all five values typed in",
   "stats-menu": "The spreadsheet menu, open on Statistics",
@@ -135,6 +138,7 @@ export const SCREENS = {
   "settings-fix4": "The Document Settings box with Fix 4 chosen",
   "divide": "2.0÷3 typed on a Calculator page, before pressing enter",
   "multiply": "0.35×120 typed on a Calculator page, before pressing enter",
+  "multiply-result": "0.35 times 120 after pressing enter, with the answer replaced by a question mark",
 };
 
 // ---- Steps that many pages share ----
@@ -539,8 +543,8 @@ export const QUESTIONS = [
     idea: { title: "Keys that are easy to mix up", text: "These two look alike but do different jobs.", table: [["negative number", "(−), next to enter"], ["subtract", "−, on the right side"], ["power", "^, then the number"]] },
     steps: [
       ...calcPage,
-      step("Type 0.35 × 120.", "35% as a decimal is 0.35.", ["0", "dot", "3", "5", "times", "1", "2"], "multiply", { press: "Press <b>0.35</b>, <b>×</b>, <b>120</b>." }),
-      enter(),
+      step("Type 0.35 × 120.", "35% as a decimal is 0.35. The calculator shows × as a dot.", ["0", "dot", "3", "5", "times", "1", "2"], "multiply", { press: "Press <b>0.35</b>, <b>×</b>, <b>120</b>." }),
+      { ...enter(), screen: "multiply-result", note: "Your answer appears where the ? is." },
     ],
     check: { answer: 42, fallback: "Check that you typed 0.35, not 35 or 3.5.", mistakes: [{ value: 4200, text: "35% is 0.35 as a decimal, not 35." }, { value: 420, text: "35% is 0.35 as a decimal, not 3.5." }] },
   },
@@ -553,11 +557,12 @@ export const QUESTIONS = [
     steps: [
       ...listPage,
       step("Move to the top of column A.", "Go up until the cell beside the letter A is selected.", ["up"], "list-top", { press: "Press <b>▲</b> until you reach the top." }),
-      step("Type the name hours.", "Use the letter keys.", ["h", "o", "u", "r", "s", "enter"], "list-hours", { press: "Type <b>hours</b>, then press <b>enter</b>.", note: "It looks like this after step 6.", stuck: "If you see an error, the name may have a space in it, or you typed it one row too low. Some words, like left and mean, are calculator commands and can’t be names." }),
+      step("Type the name hours.", "Use the letter keys.", ["h", "o", "u", "r", "s", "enter"], "hours-named", { press: "Type <b>hours</b>, then press <b>enter</b>.", stuck: "If you see an error, the name may have a space in it, or you typed it one row too low. Some words, like left and mean, are calculator commands and can’t be names." }),
       step("Type your numbers, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["3", "7", "4", "6", "5", "enter"], "list-hours", { press: "Press <b>▼</b> once. Then type each number and press <b>enter</b>.", yours: ["3", "7", "4", "6", "5"], stuck: "The gray row under the name is for formulas. Your first number goes in row 1, below it." }),
-      step("Add a Calculator page.", "You’ll use it to check your typing.", ["ctrl", "doc", "1"], "calc-empty", { note: "Yours is page 1.2, next to your list." }),
+      step("Open the list of pages.", "You’ll add a second page to check your typing.", ["ctrl", "doc"], "page-list", { press: "Press and let go of <b>ctrl</b>, then press <b>doc</b>.", stuck: "If the list doesn’t open, press esc and try both keys again." }),
+      step("Add a Calculator page.", "It’s number 1 in the list. This is page 1.2, next to your list.", ["1"], "calc-second"),
       step("Type sum(hours).", "This adds up your list.", ["s", "u", "m", "lparen", "h", "o", "r", "rparen"], "sum-hours", { press: "Type <b>sum(hours)</b>." }),
-      enter("If the sum is right, your numbers are too. Check it below."),
+      { ...enter("If the sum is right, your numbers are too. Check it below."), screen: "sum-result", note: "Your answer appears where the ? is." },
     ],
     check: { answer: 25, label: "What is sum(hours)?", fallback: "Go back to the spreadsheet page and compare each row with 3, 7, 4, 6 and 5.", mistakes: [] },
   },
