@@ -1,6 +1,6 @@
 # Screenshots to take
 
-121 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+134 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -37,21 +37,34 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Normal: area above a value
 
-- [ ] `normcdf-empty`: The Normal Cdf box, before typing
-- [ ] `normcdf-above`: The Normal Cdf box with 120, 1E99, 100 and 15 typed in
+- [x] `normcdf-empty`: The Normal Cdf box, just opened
+- [x] `normcdf-above-lower`: The Normal Cdf box with 120 as the lower bound
+- [x] `normcdf-above-upper`: The Normal Cdf box with 10000 as the upper bound
+- [x] `normcdf-above-mean`: The Normal Cdf box with 100 typed as the mean
+- [x] `normcdf-above-sd`: The Normal Cdf box with 15 typed as the standard deviation
 
 ## Normal: area below a value
 
-- [ ] `normcdf-below`: The Normal Cdf box with −1E99, 85, 100 and 15 typed in
+- [ ] `normcdf-below-upper`: The Normal Cdf box with 85 typed as the upper bound
+- [ ] `normcdf-below-mean`: The Normal Cdf box with 100 typed as the mean
+- [ ] `normcdf-below-sd`: The Normal Cdf box with 15 typed as the standard deviation
+- [ ] `normcdf-below-ok`: The Normal Cdf box all filled in, with OK highlighted
 
 ## Normal: area between two values
 
-- [ ] `normcdf-between`: The Normal Cdf box with 85, 120, 100 and 15 typed in
+- [ ] `normcdf-between-lower`: The Normal Cdf box with 85 typed as the lower bound
+- [ ] `normcdf-between-upper`: The Normal Cdf box with 120 typed as the upper bound
+- [ ] `normcdf-between-mean`: The Normal Cdf box with 100 typed as the mean
+- [ ] `normcdf-between-sd`: The Normal Cdf box with 15 typed as the standard deviation
+- [ ] `normcdf-between-ok`: The Normal Cdf box all filled in, with OK highlighted
 
 ## Normal: value from a percent
 
-- [ ] `invnorm-empty`: The Inverse Normal box, before typing
-- [ ] `invnorm-top`: The Inverse Normal box with 0.90, 100 and 15 typed in
+- [ ] `invnorm-empty`: The Inverse Normal box, just opened
+- [ ] `invnorm-area`: The Inverse Normal box with 0.90 typed as the area
+- [ ] `invnorm-mean`: The Inverse Normal box with 100 typed as the mean
+- [ ] `invnorm-sd`: The Inverse Normal box with 15 typed as the standard deviation
+- [ ] `invnorm-ok`: The Inverse Normal box all filled in, with OK highlighted
 
 ## Mean, SD and quartiles
 

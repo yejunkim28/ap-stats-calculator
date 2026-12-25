@@ -15,7 +15,8 @@ import { regression } from "./stats.mjs";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
-const topic = (slug) => JSON.parse(fs.readFileSync(path.join(dir, "../../content/pages", `${slug}.json`), "utf8"));
+// The live site's problems type 1E99 for "no bound"; this site types 10000, which gives the same answers.
+const topic = (slug) => JSON.parse(fs.readFileSync(path.join(dir, "../../content/pages", `${slug}.json`), "utf8").replaceAll("1E99", "10000"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const json = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 
@@ -42,11 +43,10 @@ function hi(slug, text) {
 
 // ---- The steps come in parts: [heading, how many steps] ----
 const data = ["Enter your data", 4];
-const dist3 = (name, n) => [[`Open ${name}`, 7], ["Type your numbers", n], ["Get the answer", 1]];
-const binom = (name, n) => [[`Open ${name}`, 7], ["Type your numbers", n + 1], ["Get the answer", 1]];
+const boxParts = (name, n) => [[`Open ${name}`, 7], ["Type your numbers", n + 1], ["Get the answer", 1]];
 const PARTS = {
-  exactly: binom("Binomial Pdf", 3), "at-least": binom("Binomial Cdf", 4), "at-most": binom("Binomial Cdf", 4), between: binom("Binomial Cdf", 4),
-  "normal-above": dist3("Normal Cdf", 4), "normal-below": dist3("Normal Cdf", 4), "normal-between": dist3("Normal Cdf", 4), "normal-cutoff": dist3("Inverse Normal", 3),
+  exactly: boxParts("Binomial Pdf", 3), "at-least": boxParts("Binomial Cdf", 4), "at-most": boxParts("Binomial Cdf", 4), between: boxParts("Binomial Cdf", 4),
+  "normal-above": boxParts("Normal Cdf", 4), "normal-below": boxParts("Normal Cdf", 4), "normal-between": boxParts("Normal Cdf", 4), "normal-cutoff": boxParts("Inverse Normal", 3),
   "mean-sd": [["Enter your data", 5], ["Open One-Variable Statistics", 3], ["Get the statistics", 3]], "probability-table": [data, ["Open One-Variable Statistics", 3], ["Get the statistics", 4]],
   histogram: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a histogram", 3], ["Set the bar width, if you need to", 7], ["Zoom out, if a bar is cut off", 4]],
   boxplot: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a boxplot", 3], ["Read the boxplot", 4]],
@@ -63,7 +63,7 @@ const FIELDS = [[/number of tries/, "tries (n)"], [/chance of success/, "chance 
 function sketches(q) {
   const field = (s) => s.field ?? (/^Type/.test(s.do) && FIELDS.find(([r]) => r.test(s.do))?.[1]);
   const typed = q.steps.filter(field).map((s) => {
-    const value = (s.yours ?? ["neg", "1", "ee", "9", "9"].slice(/−/.test(s.do) ? 0 : 1)).map((k) => ({ dot: ".", neg: "−", ee: "E" })[k] ?? k).join("");
+    const value = s.value ?? (s.yours ?? s.keys.filter((k) => k !== "tab")).map((k) => ({ dot: ".", neg: "−", ee: "E" })[k] ?? k).join("");
     return { s, label: field(s), value, color: MARKS[q.slug]?.[value] };
   });
   return q.steps.map((s) => {

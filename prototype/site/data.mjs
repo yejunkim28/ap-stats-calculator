@@ -31,12 +31,25 @@ export const SCREENS = {
   "binomcdf-at-most-upper": "The Binomial Cdf box with 4 typed as the upper bound",
   "binomcdf-between-lower": "The Binomial Cdf box with 2 typed as the lower bound",
   "binomcdf-between-upper": "The Binomial Cdf box with 4 typed as the upper bound",
-  "normcdf-empty": "The Normal Cdf box, before typing",
-  "normcdf-above": "The Normal Cdf box with 120, 1E99, 100 and 15 typed in",
-  "normcdf-below": "The Normal Cdf box with −1E99, 85, 100 and 15 typed in",
-  "normcdf-between": "The Normal Cdf box with 85, 120, 100 and 15 typed in",
-  "invnorm-empty": "The Inverse Normal box, before typing",
-  "invnorm-top": "The Inverse Normal box with 0.90, 100 and 15 typed in",
+  "normcdf-empty": "The Normal Cdf box, just opened",
+  "normcdf-above-lower": "The Normal Cdf box with 120 as the lower bound",
+  "normcdf-above-upper": "The Normal Cdf box with 10000 as the upper bound",
+  "normcdf-above-mean": "The Normal Cdf box with 100 typed as the mean",
+  "normcdf-above-sd": "The Normal Cdf box with 15 typed as the standard deviation",
+  "normcdf-below-upper": "The Normal Cdf box with 85 typed as the upper bound",
+  "normcdf-below-mean": "The Normal Cdf box with 100 typed as the mean",
+  "normcdf-below-sd": "The Normal Cdf box with 15 typed as the standard deviation",
+  "normcdf-below-ok": "The Normal Cdf box all filled in, with OK highlighted",
+  "normcdf-between-lower": "The Normal Cdf box with 85 typed as the lower bound",
+  "normcdf-between-upper": "The Normal Cdf box with 120 typed as the upper bound",
+  "normcdf-between-mean": "The Normal Cdf box with 100 typed as the mean",
+  "normcdf-between-sd": "The Normal Cdf box with 15 typed as the standard deviation",
+  "normcdf-between-ok": "The Normal Cdf box all filled in, with OK highlighted",
+  "invnorm-empty": "The Inverse Normal box, just opened",
+  "invnorm-area": "The Inverse Normal box with 0.90 typed as the area",
+  "invnorm-mean": "The Inverse Normal box with 100 typed as the mean",
+  "invnorm-sd": "The Inverse Normal box with 15 typed as the standard deviation",
+  "invnorm-ok": "The Inverse Normal box all filled in, with OK highlighted",
   "list-empty": "An empty Lists & Spreadsheet page",
   "list-top": "The top cell of column A, selected",
   "list-hours": "The hours list with all five values typed in",
@@ -142,6 +155,8 @@ const binomialBox = (name, id, letter, where, not) => [
 // A typed number with its own picture, taken before tab is pressed.
 const own = (say, why, value, screen) => ({ ...type(say, why, value, screen), note: undefined });
 const pressOk = (screen) => step("Check your numbers.", "They should match your problem. The last tab moved you to OK.", [], screen, { press: "Look at each line before you go on.", stuck: "To fix a number, press tab until you’re back on its line, then type it again." });
+// Without a picture of OK highlighted, the box from the last number still shows what to check.
+const checkBox = (screen, last) => (`${screen}-ok` in SCREENS ? pressOk(`${screen}-ok`) : { ...pressOk(`${screen}-${last}`), note: "On your calculator, OK is blue now." });
 export const type = (say, why, value, screen, last) => step(say, why, [...digits(value), ...(last ? [] : ["tab"])], screen, { yours: digits(value), stuck: typedTip, ...(last ? {} : { note: filled }) });
 const enter = (why = "Your calculator shows the answer. Check it below.", stuck) => step("Press enter.", why, ["enter"], null, { stuck });
 
@@ -181,8 +196,7 @@ const binomial = (lo, hi, screen, lowWhy, highWhy) => [
     ? { ...own("Type your lower bound. Here it’s 0.", lowWhy, 0, "binomcdf-p"), note: "The 0 may already be there, like it is here." }
     : own(`Type your lower bound. Here it’s ${lo}.`, lowWhy, lo, `${screen}-lower`),
   own(`Type your upper bound. Here it’s ${hi}.`, highWhy, hi, `${screen}-upper`),
-  // Without a picture of OK highlighted, the filled-in box still shows the numbers to check.
-  `${screen}-ok` in SCREENS ? pressOk(`${screen}-ok`) : { ...pressOk(`${screen}-upper`), note: "On your calculator, OK is blue now." },
+  checkBox(screen, "upper"),
   enter(undefined, "If you see an error, go back and check your four numbers. The chance has to be a decimal, like 0.10."),
 ];
 const strip = (lo, hi, max = 20, min = 0) => ({ strip: { lo, hi, min, max } });
@@ -197,15 +211,17 @@ const labels = "Keep the labels. Without them, you can lose credit.";
 const scores = "Test scores are normal with a mean of 100 and a standard deviation of 15. Your problem will have different numbers, but the steps are the same.";
 const normalUse = "Use this when the problem says the values are normal, or approximately normal, and gives you the mean and the standard deviation.";
 const area = (lo, hi) => normCdf(lo, hi, 100, 15);
-const LOW = step("Type −1E99 as the lower bound.", "There’s no lowest score, so use a huge negative number.", ["neg", "1", "ee", "9", "9", "tab"], "normcdf-below", { press: "Press <b>(−)</b>, <b>1</b>, <b>EE</b>, <b>9</b>, <b>9</b>, then <b>tab</b>.", note: filled, stuck: "Use the (−) key next to enter, not the subtraction key." });
-const HIGH = step("Type 1E99 as the upper bound.", "There’s no highest score, so use a huge number.", ["1", "ee", "9", "9", "tab"], "normcdf-above", { press: "Press <b>1</b>, <b>EE</b>, <b>9</b>, <b>9</b>, then <b>tab</b>.", note: filled, stuck: "The EE key is to the left of the A key." });
+// The box opens with −∞ as the lower bound and nothing as the upper bound.
+const LOW = step("Leave the lower bound as −∞.", "There’s no lowest score. −∞ means the shading goes left forever.", ["tab"], "normcdf-empty", { field: "lower", value: "−∞", stuck: "If there’s a number on that line instead, type −10000 over it. Use the (−) key next to enter." });
+const HIGH = step("Type 10000 as the upper bound.", "There’s no highest score, so use a number far bigger than any in your problem.", ["1", "0", "0", "0", "0", "tab"], "normcdf-above-upper", { press: "Press <b>10000</b>, then <b>tab</b>.", stuck: "If your problem has big numbers, like salaries or house prices, add more zeros." });
 const meanSd = (screen) => [
-  type("Type the mean. Here it’s 100.", "This is μ.", "100", screen),
-  type("Type the standard deviation. Here it’s 15.", "This is σ. If you’re given the variance, take its square root first.", "15", screen, true),
+  own("Type the mean. Here it’s 100.", "This is μ. Type over the 0.", "100", `${screen}-mean`),
+  own("Type the standard deviation. Here it’s 15.", "This is σ. Type over the 1. If you’re given the variance, take its square root first.", "15", `${screen}-sd`),
+  checkBox(screen, "sd"),
 ];
-const normal = (...bounds) => [
+const normal = (screen, ...bounds) => [
   ...distribution("Normal Cdf", "normcdf", 2, { why: "Not Normal Pdf, which gives the height of the curve, not an area.", stuck: "If the box says Normal Pdf, press esc and choose Normal Cdf instead." }),
-  ...bounds, ...meanSd(bounds[0].screen),
+  ...bounds, ...meanSd(screen),
   enter(undefined, "If you get 0 or 1, check that the mean and SD aren’t still 0 and 1."),
 ];
 const normalCheck = (answer, mistakes) => ({ answer, probability: true, mistakes, fallback: "Check your two bounds, then the mean (100) and the SD (15)." });
@@ -301,20 +317,20 @@ export const QUESTIONS = [
     name: "Normal: area above a value",
     example: "What proportion of scores is **above 120**?",
     intro: [scores, normalUse],
-    idea: { title: "Use normCdf from 120 up", bell: { lo: 120, marks: [100, 120] }, text: "normCdf finds the shaded area. There’s no highest score, so the upper bound is a huge number, 1E99." },
-    steps: normal(type("Type your lower bound. Here it’s 120.", "The shading starts at 120.", "120", "normcdf-above"), HIGH),
-    check: normalCheck(area(120, 1e99), [{ value: area(-1e99, 120), text: "That’s the proportion below 120. Make 120 the lower bound and 1E99 the upper bound." }]),
-    write: { let: LET_SCORE, line: ["P(X > 120) =", "normCdf(lower = 120,", "upper = ∞,", "μ = 100,", "σ = 15)", "≈ your answer"], note: "Write ∞, not 1E99. If you can’t type a symbol, use the word: infinity, mean, SD." },
+    idea: { title: "Use normCdf from 120 up", bell: { lo: 120, marks: [100, 120] }, text: "normCdf finds the shaded area. There’s no highest score, so the upper bound is a huge number, like 10000." },
+    steps: normal("normcdf-above", own("Type your lower bound. Here it’s 120.", "The shading starts at 120. Type over the −∞.", "120", "normcdf-above-lower"), HIGH),
+    check: normalCheck(area(120, 1e99), [{ value: area(-1e99, 120), text: "That’s the proportion below 120. Make 120 the lower bound and 10000 the upper bound." }]),
+    write: { let: LET_SCORE, line: ["P(X > 120) =", "normCdf(lower = 120,", "upper = ∞,", "μ = 100,", "σ = 15)", "≈ your answer"], note: "Write ∞, not 10000. If you can’t type a symbol, use the word: infinity, mean, SD." },
   },
   {
     slug: "normal-below", topic: "normcdf", group: 1, unit: 2,
     name: "Normal: area below a value",
     example: "What proportion of scores is **below 85**?",
     intro: [scores, normalUse],
-    idea: { title: "Use normCdf up to 85", bell: { hi: 85, marks: [85, 100] }, text: "normCdf finds the shaded area. There’s no lowest score, so the lower bound is a huge negative number, −1E99." },
-    steps: normal(LOW, type("Type your upper bound. Here it’s 85.", "The shading stops at 85.", "85", "normcdf-below")),
-    check: normalCheck(area(-1e99, 85), [{ value: area(85, 1e99), text: "That’s the proportion above 85. Make −1E99 the lower bound and 85 the upper bound." }]),
-    write: { let: LET_SCORE, line: ["P(X < 85) =", "normCdf(lower = −∞,", "upper = 85,", "μ = 100,", "σ = 15)", "≈ your answer"], note: "Write −∞, not −1E99. If you can’t type a symbol, use the word: infinity, mean, SD." },
+    idea: { title: "Use normCdf up to 85", bell: { hi: 85, marks: [85, 100] }, text: "normCdf finds the shaded area. There’s no lowest score, so the lower bound is −∞." },
+    steps: normal("normcdf-below", LOW, own("Type your upper bound. Here it’s 85.", "The shading stops at 85.", "85", "normcdf-below-upper")),
+    check: normalCheck(area(-1e99, 85), [{ value: area(85, 1e99), text: "That’s the proportion above 85. Leave −∞ as the lower bound and make 85 the upper bound." }]),
+    write: { let: LET_SCORE, line: ["P(X < 85) =", "normCdf(lower = −∞,", "upper = 85,", "μ = 100,", "σ = 15)", "≈ your answer"], note: "If you can’t type a symbol, use the word: infinity, mean, SD." },
   },
   {
     slug: "normal-between", topic: "normcdf", group: 1, unit: 2,
@@ -322,7 +338,7 @@ export const QUESTIONS = [
     example: "What proportion of scores is **between 85 and 120**?",
     intro: [scores, normalUse],
     idea: { title: "Use normCdf from 85 to 120", bell: { lo: 85, hi: 120, marks: [85, 100, 120] }, text: "normCdf finds the shaded area between the two scores." },
-    steps: normal(type("Type your lower bound. Here it’s 85.", "This is the smaller score.", "85", "normcdf-between"), type("Type your upper bound. Here it’s 120.", "This is the larger score.", "120", "normcdf-between")),
+    steps: normal("normcdf-between", own("Type your lower bound. Here it’s 85.", "This is the smaller score. Type over the −∞.", "85", "normcdf-between-lower"), own("Type your upper bound. Here it’s 120.", "This is the larger score.", "120", "normcdf-between-upper")),
     check: normalCheck(area(85, 120), [
       { value: area(-1e99, 120), text: "That’s everything below 120. The lower bound should be 85." },
       { value: area(85, 1e99), text: "That’s everything above 85. The upper bound should be 120." },
@@ -338,8 +354,8 @@ export const QUESTIONS = [
     idea: { title: "Use invNorm with area 0.90", bell: { hi: invNorm(0.9, 100, 15), marks: [100], question: true }, text: "invNorm always wants the area to the left. If 10% is above, 90% is below, so type 0.90.", table: [["top 10%", "0.90"], ["bottom 10%", "0.10"], ["75th percentile", "0.75"]] },
     steps: [
       ...distribution("Inverse Normal", "invnorm", 3, { why: "It goes from an area back to a value.", stuck: "If the box asks for two bounds, you chose Normal Cdf. Press esc and try again." }),
-      type("Type the area to the left. Here it’s 0.90.", "The top 10% leaves 90% below it.", "0.90", "invnorm-top"),
-      ...meanSd("invnorm-top"),
+      own("Type the area to the left. Here it’s 0.90.", "The top 10% leaves 90% below it.", "0.90", "invnorm-area"),
+      ...meanSd("invnorm"),
       enter(undefined, "If you get a small number like 1.28, the mean and SD are still 0 and 1."),
     ],
     check: {
