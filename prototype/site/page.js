@@ -23,7 +23,7 @@ function start(root, data) {
     const p = para("press");
     if (s.press) { p.innerHTML = s.press; return p; }
     const yours = s.yours ?? [], own = yours.map(keyName).join(""), line = ["Press "];
-    if (own) { const m = el("mark", own); m.className = s.color ?? ""; line.push(m); }
+    if (own) { const m = el(s.color ? "mark" : "b", own); if (s.color) m.className = s.color; line.push(m); }
     s.keys.slice(yours.length).map(keyName).forEach((t, i) => line.push(i || own ? ", then " : "", el("b", t), t === "▼" ? " until you reach it" : ""));
     p.append(...line, ".");
     return p;
@@ -50,7 +50,7 @@ function start(root, data) {
     if (s.stuck) more.append(para("odd", el("b", "Looks different? "), s.stuck));
     items[at].append(more);
     calc.querySelectorAll("[data-key]").forEach((k) => {
-      const mine = yours.includes(k.dataset.key), on = s.keys.includes(k.dataset.key);
+      const mine = yours.includes(k.dataset.key) && (s.color || s.press), on = s.keys.includes(k.dataset.key);
       k.classList.remove("a", "b", "c", "d");
       k.classList.toggle("yours", mine);
       k.classList.toggle("now", on && !mine);

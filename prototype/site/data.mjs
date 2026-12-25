@@ -18,17 +18,18 @@ export const SCREENS = {
   "calc-dist": "The Distributions list, just opened",
   "calc-random": "The Random list, just opened",
   "binompdf-item": "The Distributions list, with Binomial Pdf highlighted",
+  "binompdf-empty": "The Binomial Pdf box, just opened",
   "binompdf-n": "The Binomial Pdf box with 20 as the number of trials",
   "binompdf-p": "The Binomial Pdf box with 0.10 typed as the chance of success",
   "binompdf-x": "The Binomial Pdf box with 4 typed as the X Value",
   "binompdf-ok": "The Binomial Pdf box, all filled in, with OK highlighted",
   "binomcdf-item": "The Distributions list, scrolled down to Binomial Cdf",
+  "binomcdf-empty": "The Binomial Cdf box, just opened",
   "binomcdf-n": "The Binomial Cdf box with 20 as the number of trials",
   "binomcdf-p": "The Binomial Cdf box with 0.10 typed as the chance of success",
   "binomcdf-at-least-lower": "The Binomial Cdf box with 4 typed as the lower bound",
   "binomcdf-at-least-upper": "The Binomial Cdf box with 20 typed as the upper bound",
   "binomcdf-at-least-ok": "The Binomial Cdf box, all filled in, with OK highlighted",
-  "binomcdf-at-most-lower": "The Binomial Cdf box with 0 typed as the lower bound",
   "binomcdf-at-most-upper": "The Binomial Cdf box with 4 typed as the upper bound",
   "binomcdf-at-most-ok": "The Binomial Cdf box, all filled in, with OK highlighted",
   "binomcdf-between-lower": "The Binomial Cdf box with 2 typed as the lower bound",
@@ -139,7 +140,7 @@ const distribution = (name, id, number, not) => [
 const binomialBox = (name, id, where, not) => [
   ...openDistributions,
   step(`Find ${name}.`, `${where} ${not.why}`, ["down"], `${id}-item`, { press: `Press <b>▼</b> until <b>${name}</b> is highlighted.`, stuck: "If you go past it, press ▲ to go back up." }),
-  step("Press enter to open it.", "A box opens with a line for each number.", ["enter"], `${id}-n`, { note: "Your box may be empty, or have old numbers in it.", stuck: not.stuck }),
+  step("Press enter to open it.", "A box opens with a line for each number.", ["enter"], `${id}-empty`, { note: "Yours may have old numbers in it. Type over them.", stuck: not.stuck }),
   own("Type the number of tries. Here it’s 20.", "This is n, the size of your sample.", "20", `${id}-n`),
   own("Type the chance of success. Here it’s 0.10.", "Use a decimal, not 10.", "0.10", `${id}-p`),
 ];
@@ -180,7 +181,10 @@ const binomialCheck = (lo, hi, fix) => ({
 const cdfNot = { why: "Not Binomial Pdf, which finds the chance of one exact number.", stuck: "If the box says Binomial Pdf, press esc and choose Binomial Cdf instead." };
 const binomial = (lo, hi, screen, lowWhy, highWhy) => [
   ...binomialBox("Binomial Cdf", "binomcdf", "It’s letter B, just below the bottom of the screen.", cdfNot),
-  own(`Type your lower bound. Here it’s ${lo}.`, lowWhy, lo, `${screen}-lower`),
+  // The box fills in 0 by itself, so the picture from the step before already shows it.
+  lo === 0
+    ? { ...own("Type your lower bound. Here it’s 0.", lowWhy, 0, "binomcdf-p"), note: "The 0 may already be there, like it is here." }
+    : own(`Type your lower bound. Here it’s ${lo}.`, lowWhy, lo, `${screen}-lower`),
   own(`Type your upper bound. Here it’s ${hi}.`, highWhy, hi, `${screen}-upper`),
   pressOk(`${screen}-ok`),
   enter(undefined, "If you see an error, go back and check your four numbers. The chance has to be a decimal, like 0.10."),

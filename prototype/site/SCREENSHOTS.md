@@ -1,6 +1,6 @@
 # Screenshots to take
 
-124 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+125 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -11,15 +11,17 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `calc-menu`: The menu on a Calculator page, just opened
 - [x] `calc-probability`: The Probability list, just opened
 - [x] `calc-dist`: The Distributions list, just opened
-- [ ] `binompdf-item`: The Distributions list, with Binomial Pdf highlighted
-- [ ] `binompdf-n`: The Binomial Pdf box with 20 as the number of trials
-- [ ] `binompdf-p`: The Binomial Pdf box with 0.10 typed as the chance of success
-- [ ] `binompdf-x`: The Binomial Pdf box with 4 typed as the X Value
-- [ ] `binompdf-ok`: The Binomial Pdf box, all filled in, with OK highlighted
+- [x] `binompdf-item`: The Distributions list, with Binomial Pdf highlighted
+- [x] `binompdf-empty`: The Binomial Pdf box, just opened
+- [x] `binompdf-n`: The Binomial Pdf box with 20 as the number of trials
+- [x] `binompdf-p`: The Binomial Pdf box with 0.10 typed as the chance of success
+- [x] `binompdf-x`: The Binomial Pdf box with 4 typed as the X Value
+- [x] `binompdf-ok`: The Binomial Pdf box, all filled in, with OK highlighted
 
 ## Binomial: at least
 
 - [x] `binomcdf-item`: The Distributions list, scrolled down to Binomial Cdf
+- [x] `binomcdf-empty`: The Binomial Cdf box, just opened
 - [x] `binomcdf-n`: The Binomial Cdf box with 20 as the number of trials
 - [x] `binomcdf-p`: The Binomial Cdf box with 0.10 typed as the chance of success
 - [x] `binomcdf-at-least-lower`: The Binomial Cdf box with 4 typed as the lower bound
@@ -28,14 +30,13 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Binomial: at most
 
-- [ ] `binomcdf-at-most-lower`: The Binomial Cdf box with 0 typed as the lower bound
-- [ ] `binomcdf-at-most-upper`: The Binomial Cdf box with 4 typed as the upper bound
+- [x] `binomcdf-at-most-upper`: The Binomial Cdf box with 4 typed as the upper bound
 - [ ] `binomcdf-at-most-ok`: The Binomial Cdf box, all filled in, with OK highlighted
 
 ## Binomial: between
 
 - [ ] `binomcdf-between-lower`: The Binomial Cdf box with 2 typed as the lower bound
-- [ ] `binomcdf-between-upper`: The Binomial Cdf box with 4 typed as the upper bound
+- [x] `binomcdf-between-upper`: The Binomial Cdf box with 4 typed as the upper bound
 - [ ] `binomcdf-between-ok`: The Binomial Cdf box, all filled in, with OK highlighted
 
 ## Normal: area above a value
