@@ -75,9 +75,16 @@ function sketches(q) {
 }
 
 // ---- Pictures ----
-const digit = (id) => /^\d$/.test(id) || id === "dot" || id === "neg";
-const keys = (area) => KEYS.filter((k) => k.area === area).map((k) => `<span class="key${digit(k.id) ? " dig" : ""}" data-key="${k.id}" style="grid-row:${k.row + 1};grid-column:${k.col + 1}/span ${k.span ?? 1}">${k.label}</span>`).join("");
-const CALC = `<div class="calc" aria-hidden="true"><div class="screen" id="screen"></div><p class="cap" id="cap"></p><div class="top">${keys("top")}<div class="pad">${keys("pad")}</div></div><div class="main">${keys("main")}</div><div class="let">${keys("letters")}</div></div>`;
+// The calculator is static/images/calculator.svg with its screen taken out, so the page can put its own there.
+// It goes in site.js once instead of in every page. Ids get a prefix so they can't clash with the page's.
+const CALC_SVG = fs.readFileSync(path.join(dir, "../../static/images/calculator.svg"), "utf8")
+  .replace(/<title[\s\S]*?<\/title>\n?/, "").replace(/ role="img" aria-labelledby="[^"]*"/, "")
+  .replace(/<g id="calculator-screen"[\s\S]*?<\/g>\n?/, "")
+  .replace(/ id="/g, ' id="cx-').replace(/url\(#/g, "url(#cx-");
+for (const id of KEY_IDS) if (!CALC_SVG.includes(`data-key="${id}"`)) throw new Error(`calculator.svg has no "${id}" key`);
+const KEY_NAMES = Object.fromEntries(KEYS.map((k) => [k.id, k.label]));
+const LETTER_KEYS = KEYS.filter((k) => k.area === "letters").map((k) => k.id);
+const CALC = `<div class="calc" aria-hidden="true"><div class="device"></div><p class="cap" id="cap"></p><div class="screen" id="screen"></div></div>`;
 
 // Long number lines skip the middle: 0 to 6, then the last number.
 function strip({ lo, hi, min, max }) {
@@ -229,7 +236,7 @@ export function build(target = path.join(dir, "dist"), web = false) {
   }
   const missing = Object.keys(SCREENS).length - Object.keys(images).length;
   const css = [400, 600, 700].map((w) => `@font-face{font-family:guide;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, "fonts", `lexend-latin-${w}-normal.woff2`)).toString("base64")})}`).join("") + read("style.css");
-  const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)};\n${read("page.js")}`;
+  const js = `${read("check.js").replace(/^export /gm, "")}\nconst SCREENS = ${json(SCREENS)}, IMAGES = ${json(images)}, CALC_SVG = ${json(CALC_SVG)}, KEY_NAMES = ${json(KEY_NAMES)}, LETTER_KEYS = ${json(LETTER_KEYS)};\n${read("page.js")}`;
   const draft = CHECKED && !missing ? "" : `<p class="draft">Draft: ${CHECKED ? "some screenshots are missing" : "calculator steps not checked yet"}.</p>`;
   const nav = (link, unit) => `<a href="${link("")}">TI-Nspire Guide</a><nav aria-label="Units">${UNITS.map((u) => `<a href="${link("", u.id)}" data-unit="${u.unit}"${u.unit === unit ? ' aria-current="true"' : ""}>${u.nav}</a>`).join("")}</nav>`;
   const shell = (title, link, style, main, script, unit) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>${style}</head><body>${draft}<header>${nav(link, unit)}</header><main id="page">${main}</main><footer>Not affiliated with Texas Instruments or College Board.</footer>${script}</body></html>\n`;

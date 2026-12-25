@@ -151,3 +151,14 @@ test("every topic with a question has a picture of it, and the picture never sho
     for (const digits of [1, 2, 3, 4]) assert.ok(!shown.includes(q.check.answer.toFixed(digits)), `${q.slug} shows its answer`);
   }
 });
+
+test("the steps show the real calculator drawing, with its own screen taken out", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "nspire-"));
+  build(out, true);
+  const js = fs.readFileSync(path.join(out, "site.js"), "utf8");
+  const svg = JSON.parse(/CALC_SVG = ("(?:[^"\\]|\\.)*")/.exec(js)[1]);
+  assert.ok(!svg.includes("calculator-screen") && !svg.includes("<title"));
+  assert.equal((svg.match(/<g[ >]/g) ?? []).length, (svg.match(/<\/g>/g) ?? []).length);
+  for (const q of QUESTIONS) for (const s of q.steps) for (const k of [...s.keys, ...(s.yours ?? [])]) assert.ok(svg.includes(`data-key="${k}"`), `${q.slug}: ${k}`);
+  fs.rmSync(out, { recursive: true });
+});
