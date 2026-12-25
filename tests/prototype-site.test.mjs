@@ -235,3 +235,9 @@ test("a topic loses its draft warning only when it is checked and has all its sc
   assert.equal(tags(some[""]), QUESTIONS.length - (missing ? 1 : 2));
   assert.throws(() => built(new Set(["exactley"])), /exactley/);
 });
+
+test("the binomial links on the home page don't repeat themselves", () => {
+  const text = built()[""].replace(/<i class="tag">Draft<\/i>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  for (const t of ["Exactly 4 only 4 are", "At least 4 4 or more", "At most 4 4 or fewer", "Between 2 and 4 2, 3 or 4"]) assert.ok(text.includes(t), t);
+  assert.ok(!/exactly exactly/i.test(text));
+});

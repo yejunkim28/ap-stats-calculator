@@ -14,7 +14,11 @@ function start(root, data) {
   const $ = (s) => root.querySelector(s);
   if (data.practice) return root.querySelectorAll("form").forEach((f, i) => answer(f, data.practice[i]));
   if (!data.steps) return;
+  // Keep the step after a reload. It lasts until the tab is closed. Some browsers block storage, so it may not work there.
+  const saved = `step:${document.title}`;
   let at = 0;
+  try { at = Number(sessionStorage.getItem(saved)) || 0; } catch {}
+  if (!data.steps[at]) at = 0;
   const calc = $(".calc"), items = [...root.querySelectorAll(".s")], phone = matchMedia("(max-width:900px)");
   const keyName = (id) => KEY_NAMES[id];
   $(".device").innerHTML = CALC_SVG;
@@ -65,6 +69,7 @@ function start(root, data) {
   };
   const go = (i) => {
     at = i; draw();
+    try { sessionStorage.setItem(saved, i); } catch {}
     const r = items[i].getBoundingClientRect();
     if (phone.matches || r.top < 0 || r.bottom > innerHeight) items[i].scrollIntoView({ block: phone.matches ? "start" : "center" });
   };

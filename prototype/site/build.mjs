@@ -188,8 +188,10 @@ Object.assign(MINI, {
   "two-mean-interval": svg(miniEnds(24, 52, 138) + miniEnds(54, 10, 96)), "two-mean-test": miniTwo(),
   scatterplot: svg(dots("points", { w: 148, h: 74, left: 6, r: 4.5 })), "regression-line": svg(dots("line", { w: 148, h: 74, left: 6, r: 4.5 })), "residual-plot": svg(dots("residuals", { w: 148, h: 74, left: 6, r: 4.5 })),
 });
-const SHORT = { exactly: "exactly 4 are defective?", "at-least": "4 or more are defective?", "at-most": "4 or fewer are defective?", between: "2, 3 or 4 are defective?" };
-const shortName = (q) => { const n = q.name.replace(/^(Binomial|Normal): /, ""); return n[0].toUpperCase() + n.slice(1); };
+// Each binomial link reads well as one line, the way a screen reader says it: "At least 4", then "4 or more are defective?"
+const BINOMIAL = { exactly: "Exactly 4", "at-least": "At least 4", "at-most": "At most 4", between: "Between 2 and 4" };
+const SHORT = { exactly: "only 4 are defective?", "at-least": "4 or more are defective?", "at-most": "4 or fewer are defective?", between: "2, 3 or 4 are defective?" };
+const shortName = (q) => { if (BINOMIAL[q.slug]) return BINOMIAL[q.slug]; const n = q.name.replace(/^(Binomial|Normal): /, ""); return n[0].toUpperCase() + n.slice(1); };
 
 // ---- Pages. link(id) turns a page id into an address, so both outputs share the markup. ----
 // draftOf(q) is why a topic is still a draft, or "" once it's done.
@@ -223,7 +225,7 @@ ${check
 ${write
     ? `<section><h2>${ready ? "How to write it on the exam" : "Write this on the exam"}</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${H(s)}</span>`).join(" ")}</p>${write.ends ? `<p class="line stack">${write.ends.map(([when, say]) => `<span><b>${esc(when)}</b> ${esc(say)}</span>`).join(" ")}</p>` : ""}<p>${esc(write.note)}</p>${practice}</section>`
     : `<section><h2>Try it again on your own</h2><p>Do the same steps with new numbers, without looking.</p>${practice}</section>`}
-${wording ? `<section><h2>If your problem says something else</h2>${table(idea.table.map(([a, b]) => [`“${a}”`, `use ${b}`]))}</section>` : ""}${idea.formula ? FORMULA : ""}${q.intro[1] ? `<section><h2>Is this the right page?</h2><p>${esc(q.intro[1])}</p>${q.see ? `<p><a href="${link(q.see)}">Go to ${esc(QUESTIONS.find((o) => o.slug === q.see).name)}</a></p>` : ""}</section>` : ""}`, {
+${wording ? `<section><h2>If your problem says something else</h2>${table(idea.table.map(([a, b]) => [`“${a}”`, `use ${b}`]))}</section>` : ""}${idea.formula ? FORMULA : ""}${q.intro[1] ? `<section><h2>Is this the right page?</h2><p>${esc(q.intro[1])}</p>${q.see ? `<p class="see"><a href="${link(q.see)}">Go to ${esc(QUESTIONS.find((o) => o.slug === q.see).name)}</a></p>` : ""}</section>` : ""}`, {
       steps: q.steps.map((s, i) => ({ ...s, letters: needsLetters(s), sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
       check: checking,
       done: write ? "Now write the whole line, with the labels." : "You’re ready for the practice problems.",
