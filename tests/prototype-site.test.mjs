@@ -168,7 +168,8 @@ test("the steps show the real calculator drawing, with its own screen taken out"
 test("the letter keys show on a phone whenever a step has you type a word", () => {
   const shown = (slug) => QUESTIONS.find((q) => q.slug === slug).steps.filter(needsLetters).map((s) => s.do);
   assert.deepEqual(shown("mean-sd"), ["Name the list minutes."]);
+  assert.deepEqual(shown("histogram"), ["Name the list sleep."]);
   assert.deepEqual(shown("chi-square"), ["Store it as obs."]);
-  for (const slug of ["histogram", "boxplot", "compare-groups", "probability-table", "matched-pairs", "scatterplot"]) assert.ok(shown(slug).some((t) => / named /.test(t)), slug);
+  for (const slug of ["boxplot", "compare-groups", "probability-table", "matched-pairs", "scatterplot"]) assert.ok(shown(slug).some((t) => / named /.test(t)), slug);
   assert.deepEqual(shown("exactly"), []);
 });
