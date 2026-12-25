@@ -1,6 +1,6 @@
 # Screenshots to take
 
-88 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+93 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -77,6 +77,11 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `bin-settings`: The Bin Settings list, on Equal Bin Width
 - [x] `bin-width`: The Equal Bin Width Settings box, before typing
 - [x] `bin-width-2`: The Equal Bin Width Settings box with a width of 2 typed in
+- [x] `histogram-cut-off`: The histogram with a bar width of 2, with the tallest bar cut off
+- [x] `graph-menu-cut-off`: The menu, open over the cut-off histogram
+- [x] `window-zoom`: The Window/Zoom list, just opened
+- [x] `zoom-out`: The graph after choosing Zoom - Out, with a magnifying glass as the pointer
+- [x] `histogram-zoomed`: The whole histogram after zooming out
 
 ## Boxplot and outliers
 
