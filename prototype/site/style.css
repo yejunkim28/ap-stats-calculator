@@ -48,6 +48,8 @@ table{border-collapse:collapse}.dist th,.dist td{border:2px solid var(--line);pa
 .go{display:inline-block;font-size:22px;margin-top:12px}.formula .f{font-size:30px;font-weight:700;margin:12px 0}.formula sub,.formula sup{font-size:.62em;line-height:0}.formula ul{padding-left:24px}.formula li{margin:4px 0}
 
 /* Home, units, practice */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 56px;align-items:center}.hero img{display:block;width:210px;height:auto}.hero h1{font-size:52px}
+@media(max-width:900px){.hero{gap:20px}.hero img{width:clamp(96px,29vw,170px)}.hero h1{font-size:clamp(27px,7.6vw,42px)}}
 .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 56px}.unit+.unit{border-top:2px solid var(--line);padding-top:44px}.unit>p{font-size:21px}.part{margin-top:30px}.part h3{font-size:23px}.part h3+p{margin-top:2px}.part h3~.group{margin-top:18px}
 .pick2{display:grid;grid-template-columns:148px minmax(0,1fr);gap:22px;align-items:center;color:inherit;text-decoration:none;font-weight:400;min-height:84px}.pick2 svg{width:148px;height:auto;display:block}.pick2 b{display:block;font-size:23px;line-height:1.25;color:var(--link);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.pick2:hover b{text-decoration-thickness:3px}.pick2 span span{display:block;font-size:18px;line-height:1.35;margin-top:3px;color:var(--soft)}
 .plain .pick2{grid-template-columns:minmax(0,1fr);min-height:0}

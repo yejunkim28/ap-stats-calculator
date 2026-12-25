@@ -68,6 +68,8 @@ test("every page builds and every link goes somewhere", () => {
   const home = fs.readFileSync(path.join(out, "index.html"), "utf8");
   for (const id of ["unit-1", "unit-2", "unit-3", "unit-4", "unit-5", "basics"]) assert.ok(home.includes(`id="${id}"`), id);
   assert.equal(r.screens, Object.keys(SCREENS).length);
+  assert.ok(home.includes('src="calculator.svg"') && fs.existsSync(path.join(out, "calculator.svg")));
+  assert.ok(!fs.readFileSync(path.join(out, "preview.html"), "utf8").includes('src=\\"calculator.svg'));
   for (const f of fs.readdirSync(out, { recursive: true }).filter((x) => x.endsWith("index.html"))) {
     const html = fs.readFileSync(path.join(out, f), "utf8");
     assert.ok(!html.includes("undefined"), f);

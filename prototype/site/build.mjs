@@ -77,7 +77,8 @@ function sketches(q) {
 // ---- Pictures ----
 // The calculator is static/images/calculator.svg with its screen taken out, so the page can put its own there.
 // It goes in site.js once instead of in every page. Ids get a prefix so they can't clash with the page's.
-const CALC_SVG = fs.readFileSync(path.join(dir, "../../static/images/calculator.svg"), "utf8")
+const DRAWING = fs.readFileSync(path.join(dir, "../../static/images/calculator.svg"), "utf8");
+const CALC_SVG = DRAWING
   .replace(/<title[\s\S]*?<\/title>\n?/, "").replace(/ role="img" aria-labelledby="[^"]*"/, "")
   .replace(/<g id="calculator-screen"[\s\S]*?<\/g>\n?/, "")
   .replace(/ id="/g, ' id="cx-').replace(/url\(#/g, "url(#cx-");
@@ -189,7 +190,7 @@ function pages(link) {
     const q = QUESTIONS.find((x) => x.slug === slug);
     return `<a class="pick2" href="${link(slug)}">${MINI[slug] ?? ""}<span><b>${esc(shortName(q))}</b><span>${esc(SHORT[slug] ?? q.example.replace(/\*\*/g, ""))}</span></span></a>`;
   };
-  add("", "TI-Nspire Guide for AP Statistics", `<h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}" id="${u.id}"><h2>${u.title}</h2>${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
+  add("", "TI-Nspire Guide for AP Statistics", `<div class="hero"><div><h1>TI-Nspire Guide for AP Statistics</h1><p class="problem">Find your unit, then pick the one that looks like your problem.</p></div><img src="calculator.svg" width="908" height="1900" alt="A drawing of the calculator, with a shaded normal curve on its screen."></div>${UNITS.map((u) => `<section class="unit${u.unit ? "" : " plain"}" id="${u.id}"><h2>${u.title}</h2>${u.stem ? `<p>${u.stem}</p>` : ""}${u.parts.map((x) => `<div class="part">${x.name ? `<h3>${x.name}</h3>` : ""}${x.stem ? `<p>${x.stem}</p>` : ""}<div class="group">${x.slugs.map(pick).join("")}</div></div>`).join("")}</section>`).join("")}`);
 
   for (const q of QUESTIONS) {
     const { idea, check, write, result } = q, H = (t) => hi(q.slug, t);
@@ -245,6 +246,7 @@ export function build(target = path.join(dir, "dist"), web = false) {
   fs.mkdirSync(target, { recursive: true });
   fs.writeFileSync(path.join(target, "site.css"), css);
   fs.writeFileSync(path.join(target, "site.js"), js);
+  fs.writeFileSync(path.join(target, "calculator.svg"), DRAWING);
   const ids = pages(() => "").map((p) => p.id);
   ids.forEach((id, i) => {
     const up = "../".repeat(id ? id.split("/").length : 0);
@@ -257,6 +259,7 @@ export function build(target = path.join(dir, "dist"), web = false) {
 
   const hash = (id, part) => `#/${part ?? id}`;
   const all = Object.fromEntries(pages(hash).map((p) => [p.id, p]));
+  all[""].body = all[""].body.replace('src="calculator.svg"', `src="data:image/svg+xml;base64,${Buffer.from(DRAWING).toString("base64")}"`); // the preview is one file
   if (!web) fs.writeFileSync(path.join(target, "preview.html"), shell("TI-Nspire Guide", hash, `<style>${css}</style>`, "", `<script>${js}
 const PAGES = ${json(all)};
 function show(hash) {
