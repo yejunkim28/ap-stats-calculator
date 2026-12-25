@@ -1,6 +1,6 @@
 # Screenshots to take
 
-84 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+88 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -73,6 +73,10 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `histogram-sleep`: The histogram of sleep
 - [x] `graph-menu-bars`: The menu, open over the histogram
 - [x] `histogram-menu`: The Plot Properties menu, on Histogram Properties
+- [x] `histogram-properties`: The Histogram Properties list, just opened
+- [x] `bin-settings`: The Bin Settings list, on Equal Bin Width
+- [x] `bin-width`: The Equal Bin Width Settings box, before typing
+- [x] `bin-width-2`: The Equal Bin Width Settings box with a width of 2 typed in
 
 ## Boxplot and outliers
 
