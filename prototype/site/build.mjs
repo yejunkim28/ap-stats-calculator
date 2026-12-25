@@ -114,6 +114,25 @@ const PLOTS = { points: ["score", "hours", "A scatterplot. Score goes up as hour
 const plotted = (mode) => { const [y, x, label] = PLOTS[mode]; return draw(560, 250, label, `${dots(mode, { w: 540, h: 215, left: 110 })}${words(y, 52, 112) + words(x, 310, 242)}`); };
 const pictures = (idea) => `${idea.interval ? ends({ mid: idea.interval }) : ""}${idea.tail ? tail(idea.tail) : ""}${idea.grid ? grid(idea.grid) : ""}${idea.plot ? plotted(idea.plot) : ""}`;
 
+// The question as a picture: the people or things in it, before any statistics. Never the method or the answer.
+const SCENES = {
+  "one-prop-test": () => {
+    const people = Array.from({ length: 150 }, (_, i) => `<circle cx="${10 + Math.floor(i / 5) * 18}" cy="${34 + (i % 5) * 18}" r="7" fill="${i < 57 ? FILL : "#fff"}" stroke="${INK}" stroke-width="1.6"/>`).join("");
+    return { label: "150 dots, one for each customer. 57 are green because they use the app. A pink line marks 30%, which is 45 customers.", h: 122,
+      art: `${people}<path d="M163 4V118" stroke="${INK}" stroke-width="9"/><path d="M163 5.5V116.5" stroke="#FFC4DE" stroke-width="5"/>`,
+      text: "Each dot is a customer. The green ones use the app. If exactly 30% did, the green would stop at the pink line." };
+  },
+  "at-least": () => {
+    const bulb = (i) => { const x = 28 + (i % 10) * 54, y = 28 + Math.floor(i / 10) * 66, bad = [2, 7, 11, 18].includes(i); return `<g transform="translate(${x} ${y})" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"><path d="M-7 20V14C-7 9-16 6-16-5A16 16 0 0 1 16-5C16 6 7 9 7 14V20Z" fill="${bad ? FILL : "#fff"}"/><path d="M-6 25H6${bad ? "M-6-11L6 1M6-11L-6 1" : ""}" stroke-width="3" stroke-linecap="round"/></g>`; };
+    return { label: "A box of 20 bulbs. 4 of them are green with an X because they are defective.", h: 126, art: Array.from({ length: 20 }, (_, i) => bulb(i)).join(""),
+      text: "One possible box of 20. The green bulbs are defective: 4 here. How often would a box have 4 or more?" };
+  },
+};
+const scene = (slug, text) => {
+  const s = SCENES[slug]?.();
+  return s ? `<div class="ask">${text}<figure><svg viewBox="0 0 542 ${s.h}" role="img" aria-label="${s.label}">${s.art}</svg><figcaption>${s.text}</figcaption></figure></div>` : text;
+};
+
 const FORMULA = `<section class="formula"><h2>What the calculator is doing</h2><p class="f"><sub>20</sub>C<sub>4</sub> × (0.10)<sup>4</sup> × (0.90)<sup>16</sup></p><ul><li><sub>20</sub>C<sub>4</sub> is the number of ways to choose which 4 bulbs are defective.</li><li>(0.10)<sup>4</sup> is the chance that those 4 are defective.</li><li>(0.90)<sup>16</sup> is the chance that the other 16 are fine.</li></ul></section>`;
 const table = (rows) => `<table class="words">${rows.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join("")}</table>`;
 
@@ -187,7 +206,7 @@ function pages(link) {
     let n = 0;
     const steps = PARTS[q.slug].map(([name, count]) => `<li><h3>${name}</h3><ol style="padding:0;list-style:none">${q.steps.slice(n, n + count).map((s) => `<li class="s"><button type="button"><span>${++n}</span><span>${H(s.do)}</span></button></li>`).join("")}</ol></li>`).join("");
     const practice = `<a class="go" href="${link(`${q.slug}/practice`)}">Practice problems like this</a>`;
-    add(q.slug, q.name, `<h1>${esc(q.name)}</h1><p class="problem">${H(problem)}</p>
+    add(q.slug, q.name, `<h1>${esc(q.name)}</h1>${scene(q.slug, `<p class="problem">${H(problem)}</p>`)}
 <section class="idea"><h2>${esc(idea.title)}</h2>${idea.strip ? strip(idea.strip) : ""}${idea.bell ? bell(idea.bell) : ""}${idea.box ? box() : ""}${idea.dist ? dist(idea.dist) : ""}${pictures(idea)}<p>${esc(idea.text)}${idea.after ? ` ${esc(idea.after)}` : ""}</p>${idea.table && !wording ? table(idea.table) : ""}</section>
 <section class="work" id="walk"><h2>Do this on your calculator</h2><p>Use your own numbers. The steps stay the same.</p><ol id="steps">${steps}</ol>${CALC}</section>
 ${check

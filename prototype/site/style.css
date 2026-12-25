@@ -66,3 +66,6 @@ nav{display:flex;flex-wrap:wrap;gap:4px 28px}nav [aria-current]{color:var(--ink)
 .scroll{overflow-x:auto}.screen dl.many{gap:2px 12px;font-size:16px}.screen dl.many dd{height:25px;font-size:16px}
 .line.stack mark{font-weight:400}
 @media(max-width:900px){.scroll .dist th,.scroll .dist td{padding:7px 9px;font-size:16px}}
+/* The question as a picture, beside its words */
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 64px;align-items:start}.ask figure{margin-top:20px}.ask svg{display:block;width:100%;max-width:542px}.ask figcaption{font-size:18px;line-height:1.45;margin-top:10px;max-width:30em}
+@media(max-width:900px){.ask{display:block}.ask figcaption{font-size:17px}}
