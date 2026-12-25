@@ -36,9 +36,9 @@ export const SCREENS = {
   "normcdf-above-upper": "The Normal Cdf box with 10000 as the upper bound",
   "normcdf-above-mean": "The Normal Cdf box with 100 typed as the mean",
   "normcdf-above-sd": "The Normal Cdf box with 15 typed as the standard deviation",
+  "normcdf-below-lower": "The Normal Cdf box, after leaving −∞ as the lower bound",
   "normcdf-below-upper": "The Normal Cdf box with 85 typed as the upper bound",
   "normcdf-below-mean": "The Normal Cdf box with 100 typed as the mean",
-  "normcdf-below-sd": "The Normal Cdf box with 15 typed as the standard deviation",
   "normcdf-below-ok": "The Normal Cdf box all filled in, with OK highlighted",
   "normcdf-between-lower": "The Normal Cdf box with 85 typed as the lower bound",
   "normcdf-between-upper": "The Normal Cdf box with 120 typed as the upper bound",
@@ -212,11 +212,11 @@ const scores = "Test scores are normal with a mean of 100 and a standard deviati
 const normalUse = "Use this when the problem says the values are normal, or approximately normal, and gives you the mean and the standard deviation.";
 const area = (lo, hi) => normCdf(lo, hi, 100, 15);
 // The box opens with −∞ as the lower bound and nothing as the upper bound.
-const LOW = step("Leave the lower bound as −∞.", "There’s no lowest score. −∞ means the shading goes left forever.", ["tab"], "normcdf-empty", { field: "lower", value: "−∞", stuck: "If there’s a number on that line instead, type −10000 over it. Use the (−) key next to enter." });
+const LOW = step("Leave the lower bound as −∞.", "There’s no lowest score. −∞ means the shading goes left forever.", ["tab"], "normcdf-below-lower", { field: "lower", value: "−∞", stuck: "If there’s a number on that line instead, type −10000 over it. Use the (−) key next to enter." });
 const HIGH = step("Type 10000 as the upper bound.", "There’s no highest score, so use a number far bigger than any in your problem.", ["1", "0", "0", "0", "0", "tab"], "normcdf-above-upper", { press: "Press <b>10000</b>, then <b>tab</b>.", stuck: "If your problem has big numbers, like salaries or house prices, add more zeros." });
 const meanSd = (screen) => [
   own("Type the mean. Here it’s 100.", "This is μ. Type over the 0.", "100", `${screen}-mean`),
-  own("Type the standard deviation. Here it’s 15.", "This is σ. Type over the 1. If you’re given the variance, take its square root first.", "15", `${screen}-sd`),
+  own("Type the standard deviation. Here it’s 15.", "This is σ. Type over the 1. If you’re given the variance, take its square root first.", "15", `${screen}-sd` in SCREENS ? `${screen}-sd` : `${screen}-ok`), // or the picture after tab
   checkBox(screen, "sd"),
 ];
 const normal = (screen, ...bounds) => [
