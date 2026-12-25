@@ -89,7 +89,7 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `list-apps`: The apps list, showing the first five of its six values
 - [x] `data-apps`: A new Data & Statistics page with the apps values as scattered dots
 - [x] `variable-apps`: The list of names that opens at the bottom of the graph, showing apps
-- [ ] `dotplot-apps`: The dotplot of apps
+- [x] `dotplot-apps`: The dotplot of apps
 - [x] `apps-menu`: The menu, open over the dotplot of apps
 - [x] `apps-plot-type`: The Plot Type menu, open over the dotplot of apps
 - [x] `boxplot-apps`: The boxplot of apps, with a separate dot at 25
