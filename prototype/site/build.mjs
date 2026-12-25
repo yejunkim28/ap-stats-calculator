@@ -51,7 +51,7 @@ const PARTS = {
   histogram: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a histogram", 3], ["Set the bar width, if you need to", 7], ["Zoom out, if a bar is cut off", 4]],
   boxplot: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a boxplot", 3], ["Read the boxplot", 4]],
   "compare-groups": [["Enter your data", 6], ["Draw the first boxplot", 7], ["Add the second one", 4], ["Read the medians", 2]],
-  "random-sample": [["Open randInt", 7], ["Pick the numbers", 2]], simulation: [["Open randInt", 7], ["Play a game", 2]],
+  "random-sample": [["Open randInt", 7], ["Pick the numbers", 2]], simulation: [["Open randInt", 7], ["Play some games", 3]],
   "new-document": [["Open a page", 3], ["Do the math", 2]], "enter-data": [["Make the list", 6], ["Check your typing", 3]],
   "decimal-places": [["Change the setting", 5], ["Test it", 5]],
   ...Object.fromEntries(QUESTIONS.filter((q) => q.parts).map((q) => [q.slug, q.parts])),
@@ -213,7 +213,7 @@ ${check
 ${write
     ? `<section><h2>Write this on the exam</h2>${write.let ? `<p>${esc(write.let)}</p>` : ""}<p class="line${write.stack ? " stack" : ""}">${write.line.map((s) => `<span>${H(s)}</span>`).join(" ")}</p><p>${esc(write.note)}</p>${practice}</section>`
     : `<section><h2>Try it again on your own</h2><p>Do the same steps with new numbers, without looking.</p>${practice}</section>`}
-${wording ? `<section><h2>If your problem says something else</h2>${table(idea.table.map(([a, b]) => [`“${a}”`, `use ${b}`]))}</section>` : ""}${idea.formula ? FORMULA : ""}${q.intro[1] ? `<section><h2>Is this the right page?</h2><p>${esc(q.intro[1])}</p></section>` : ""}`, {
+${wording ? `<section><h2>If your problem says something else</h2>${table(idea.table.map(([a, b]) => [`“${a}”`, `use ${b}`]))}</section>` : ""}${idea.formula ? FORMULA : ""}${q.intro[1] ? `<section><h2>Is this the right page?</h2><p>${esc(q.intro[1])}</p>${q.see ? `<p><a href="${link(q.see)}">Go to ${esc(QUESTIONS.find((o) => o.slug === q.see).name)}</a></p>` : ""}</section>` : ""}`, {
       steps: q.steps.map((s, i) => ({ ...s, letters: needsLetters(s), sketch: sketches(q)[i], color: s.yours && MARKS[q.slug]?.[s.yours.join("").replace("dot", ".")], help: s.help && link(s.help) })),
       check: check && { ...check, minDecimals: minDecimalsFor(check.answer) },
       done: write ? "Now write the whole line, with the labels." : "You’re ready for the practice problems.",

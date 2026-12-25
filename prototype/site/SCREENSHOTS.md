@@ -1,6 +1,6 @@
 # Screenshots to take
 
-147 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+149 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -161,7 +161,9 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Simulation
 
-- [ ] `randint-shots`: randInt(1,10,10) typed, before pressing enter
+- [x] `randint-shots`: randInt(1,10,10) typed, before pressing enter
+- [x] `randint-game`: One game: a list of 10 random numbers from 1 to 10
+- [x] `randint-games`: Three games, one on each line
 
 ## New document
 
