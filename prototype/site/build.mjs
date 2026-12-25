@@ -53,7 +53,7 @@ const PARTS = {
   "compare-groups": [["Enter your data", 6], ["Draw the first boxplot", 7], ["Add the second one", 4], ["Read the medians", 2]],
   "random-sample": [["Open randInt", 7], ["Pick the numbers", 2]], simulation: [["Open randInt", 7], ["Play some games", 3]],
   "new-document": [["Open a page", 3], ["Do the math", 2]], "enter-data": [["Make the list", 6], ["Check your typing", 4]],
-  "decimal-places": [["Change the setting", 5], ["Test it", 5]],
+  "decimal-places": [["Change the setting", 7], ["Test it", 5]],
   ...Object.fromEntries(QUESTIONS.filter((q) => q.parts).map((q) => [q.slug, q.parts])),
 };
 for (const q of QUESTIONS) if (PARTS[q.slug].reduce((n, p) => n + p[1], 0) !== q.steps.length) throw new Error(`${q.slug}: the parts don't add up to ${q.steps.length} steps`);

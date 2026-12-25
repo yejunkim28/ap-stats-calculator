@@ -1,6 +1,6 @@
 # Screenshots to take
 
-153 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+156 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -181,10 +181,13 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## Decimal places
 
-- [ ] `settings-list`: The Settings list, on Document Settings
-- [ ] `settings`: The Document Settings box, on Display Digits
+- [x] `settings-list`: The Settings list, just opened
+- [x] `settings`: The Document Settings box, with Display Digits at Float 12
+- [x] `settings-digits`: The Display Digits choices, just opened
+- [ ] `settings-fix-list`: The Display Digits choices, with Fix 4 highlighted
 - [ ] `settings-fix4`: The Document Settings box with Fix 4 chosen
-- [ ] `divide`: 2.0÷3 typed on a Calculator page, before pressing enter
+- [ ] `settings-ok`: The Document Settings box with Fix 4 chosen and OK highlighted
+- [ ] `divide`: 20.0÷3 typed on a Calculator page, before pressing enter
 
 ## One proportion: interval
 

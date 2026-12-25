@@ -51,7 +51,8 @@ test("probability answers: percents, short answers and bad input", () => {
   assert.match(checkNumber("13.3", c).text, /between 0 and 1/);
   assert.match(checkNumber("", c).text, /Copy just the number/);
   assert.match(checkNumber("0.5", c).text, /Compare/);
-  assert.equal(checkNumber("0.67", get("decimal-places")).ok, false);
+  assert.equal(checkNumber("6.6667", get("decimal-places")).ok, true);
+  assert.match(checkNumber("6.667", get("decimal-places")).text, /not Float 4/); // what Float 4 shows
 });
 
 test("the example is never one of the practice problems", () => {

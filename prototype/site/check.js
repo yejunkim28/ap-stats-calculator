@@ -16,7 +16,7 @@ export function checkNumber(text, { answer, minDecimals = 0, probability = false
   const d = Math.max(0, (base.split(".")[1] ?? "").length - Number(power) + (percent ? 2 : 0));
   const not = (message) => ({ ok: false, title: "Not yet.", text: message });
 
-  if (exact !== undefined && matches(x, d, answer) && d !== exact) return { ok: false, title: "Nearly there.", text: `Your screen should show exactly ${exact} decimal places.` };
+  if (exact !== undefined && matches(x, d, answer) && d !== exact) return { ok: false, title: "Nearly there.", text: `Your screen should show exactly ${exact} decimal places. If it doesn’t, check that you chose Fix ${exact}, not Float ${exact}.` };
   if (matches(x, d, answer)) {
     if (d < minDecimals && Math.abs(x - answer) > 1e-9) return { ok: false, title: "Right so far.", text: minDecimals === 1 ? "Keep at least one decimal place." : `Keep at least ${["", "", "two", "three"][minDecimals]} decimal places.` };
     return { ok: true, title: "That’s it.", text: "" };
