@@ -49,7 +49,7 @@ const PARTS = {
   "mean-sd": [["Enter your data", 5], ["Open One-Variable Statistics", 3], ["Get the statistics", 3]], "probability-table": [data, ["Open One-Variable Statistics", 3], ["Get the statistics", 4]],
   histogram: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a histogram", 3], ["Set the bar width, if you need to", 7], ["Zoom out, if a bar is cut off", 4]],
   boxplot: [["Enter your data", 5], ["Draw the dotplot", 4], ["Change it to a boxplot", 3], ["Read the boxplot", 4]],
-  "compare-groups": [["Enter your data", 6], ["Draw the first boxplot", 7], ["Add the second one", 5]],
+  "compare-groups": [["Enter your data", 6], ["Draw the first boxplot", 7], ["Add the second one", 4], ["Read the medians", 2]],
   "random-sample": [["Open randInt", 5], ["Pick the numbers", 2]], simulation: [["Open randInt", 5], ["Play a game", 2]],
   "new-document": [["Open a page", 3], ["Do the math", 2]], "enter-data": [["Make the list", 6], ["Check your typing", 3]],
   "decimal-places": [["Change the setting", 5], ["Test it", 5]],

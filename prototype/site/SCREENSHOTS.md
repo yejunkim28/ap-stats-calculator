@@ -1,6 +1,6 @@
 # Screenshots to take
 
-112 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+114 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -104,7 +104,7 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `rhand-named`: The names lhand and rhand at the top of columns A and B
 - [x] `list-hands`: The lhand and rhand lists, both filled in
 - [x] `data-hands`: A new Data & Statistics page with the lhand values as scattered dots
-- [ ] `variable-hands`: The list of names that opens at the bottom of the graph, showing lhand and rhand
+- [x] `variable-hands`: The list of names that opens at the bottom of the graph, showing lhand and rhand
 - [x] `dotplot-lhand`: The dotplot of lhand
 - [x] `lhand-menu`: The menu, open over the dotplot of lhand
 - [x] `lhand-plot-type`: The Plot Type menu, open over the dotplot of lhand
@@ -113,6 +113,8 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 - [x] `boxplot-properties`: The Plot Properties list, with Add X Variable at number 5
 - [x] `add-variable`: The small list that opens after Add X Variable, showing lhand and rhand
 - [x] `boxplot-hands`: Both boxplots on one scale
+- [x] `median-lhand`: Both boxplots, with the pointer on the line inside the lhand box, showing Median: 310
+- [x] `median-rhand`: Both boxplots, with the pointer on the line inside the rhand box, showing Median: 280
 
 ## Mean and SD of a probability table
 
