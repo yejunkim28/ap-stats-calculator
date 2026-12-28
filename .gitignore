@@ -3,6 +3,6 @@ node_modules/
 captures/
 .DS_Store
 .superpowers/
-.claude/
-CLAUDE.md
+.claude/*
+!.claude/skills/
 sample/
