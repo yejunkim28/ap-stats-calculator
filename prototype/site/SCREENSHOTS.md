@@ -1,6 +1,6 @@
 # Screenshots to take
 
-156 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+173 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -191,29 +191,46 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## One proportion: interval
 
-- [ ] `calc-stat-menu`: The Statistics menu on a Calculator page
-- [ ] `calc-intervals`: The Confidence Intervals list
-- [ ] `prop-interval`: The 1-Prop z Interval box with 124, 200 and 0.95 typed in
+- [ ] `calc-stat-menu`: The Statistics list on a Calculator page, just opened
+- [ ] `calc-intervals`: The Confidence Intervals list, just opened
+- [ ] `prop-interval-empty`: The 1-Prop z Interval box, just opened
+- [ ] `prop-interval-ok`: The 1-Prop z Interval box with 124, 200 and 0.95 typed in, and OK highlighted
+- [ ] `prop-interval-results`: The 1-Prop z Interval results, with CLower, CUpper, p̂ and ME replaced by question marks
 
 ## One proportion: test
 
-- [ ] `calc-tests`: The Stat Tests list
-- [ ] `prop-test`: The 1-Prop z Test box with 0.30, 57 and 150 typed in, and “prop > p0” chosen
+- [ ] `calc-tests`: The Stat Tests list, just opened
+- [ ] `prop-test-empty`: The 1-Prop z Test box, just opened
+- [ ] `prop-test-ok`: The 1-Prop z Test box, all filled in, with “prop > p0” chosen and OK highlighted
+- [ ] `prop-test-ha`: The 1-Prop z Test box with 0.30, 57 and 150 typed in, and the Alternate Hyp list open
+- [ ] `prop-test-results`: The 1-Prop z Test results, with z, PVal and p̂ replaced by question marks
 
 ## Two proportions: interval
 
-- [ ] `two-prop-interval`: The 2-Prop z Interval box with 84, 120, 65, 130 and 0.95 typed in
+- [ ] `two-prop-interval-empty`: The 2-Prop z Interval box, just opened
+- [ ] `two-prop-interval-ok`: The 2-Prop z Interval box with 84, 120, 65, 130 and 0.95 typed in, and OK highlighted
+- [ ] `two-prop-interval-results`: The 2-Prop z Interval results, with CLower, CUpper, p̂Diff and ME replaced by question marks
 
 ## Two proportions: test
 
-- [ ] `two-prop-test`: The 2-Prop z Test box with 64, 100, 45 and 90 typed in, and “p1 > p2” chosen
+- [ ] `two-prop-test-empty`: The 2-Prop z Test box, just opened
+- [ ] `two-prop-test-ok`: The 2-Prop z Test box, all filled in, with “p1 > p2” chosen and OK highlighted
+- [ ] `two-prop-test-ha`: The 2-Prop z Test box with 64, 100, 45 and 90 typed in, and the Alternate Hyp list open
+- [ ] `two-prop-test-results`: The 2-Prop z Test results, with z, PVal and the three p̂ values replaced by question marks
 
 ## Two-way table: chi-square test
 
-- [ ] `matrix-menu`: The Create menu under Matrix & Vector
-- [ ] `matrix-size`: The Create a Matrix box with 2 rows and 3 columns
-- [ ] `matrix-filled`: The matrix with all six counts typed in, stored as obs
-- [ ] `chi-square`: The χ² 2-way Test box with obs chosen
+- [ ] `matrix-menu`: The Matrix & Vector list, just opened
+- [ ] `matrix-create`: The Create list, just opened
+- [ ] `matrix-size-empty`: The Create a Matrix box, just opened
+- [ ] `matrix-size`: The Create a Matrix box with 2 rows and 3 columns, and OK highlighted
+- [ ] `matrix-empty`: An empty table with 2 rows and 3 columns
+- [ ] `matrix-filled`: The table with all six counts typed in
+- [ ] `matrix-stored`: The table stored as obs, after pressing enter
+- [ ] `chi-square-empty`: The χ² 2-way Test box, just opened
+- [ ] `chi-square-ok`: The χ² 2-way Test box with obs chosen and OK highlighted
+- [ ] `chi-square-results`: The χ² 2-way Test results, with χ² and PVal replaced by question marks
+- [ ] `chi-square-expected`: The table of expected counts, with the numbers replaced by question marks
 
 ## One mean: interval
 

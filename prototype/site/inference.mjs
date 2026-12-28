@@ -3,18 +3,35 @@ import { calcPage, listPage, listStep, graphPage, pickVariable, step, type, menu
 import { propInterval, propTest, twoPropInterval, twoPropTest, chiSquare, meanInterval, meanTest, twoMeanInterval, twoMeanTest, summary, regression } from "./stats.mjs";
 
 export const SCREENS = {
-  "calc-stat-menu": "The Statistics menu on a Calculator page",
-  "calc-intervals": "The Confidence Intervals list",
-  "calc-tests": "The Stat Tests list",
+  "calc-stat-menu": "The Statistics list on a Calculator page, just opened",
+  "calc-intervals": "The Confidence Intervals list, just opened",
+  "calc-tests": "The Stat Tests list, just opened",
   "input-method": "The box that asks for Data or Stats",
-  "prop-interval": "The 1-Prop z Interval box with 124, 200 and 0.95 typed in",
-  "prop-test": "The 1-Prop z Test box with 0.30, 57 and 150 typed in, and “prop > p0” chosen",
-  "two-prop-interval": "The 2-Prop z Interval box with 84, 120, 65, 130 and 0.95 typed in",
-  "two-prop-test": "The 2-Prop z Test box with 64, 100, 45 and 90 typed in, and “p1 > p2” chosen",
-  "matrix-menu": "The Create menu under Matrix & Vector",
-  "matrix-size": "The Create a Matrix box with 2 rows and 3 columns",
-  "matrix-filled": "The matrix with all six counts typed in, stored as obs",
-  "chi-square": "The χ² 2-way Test box with obs chosen",
+  "prop-interval-empty": "The 1-Prop z Interval box, just opened",
+  "prop-interval-ok": "The 1-Prop z Interval box with 124, 200 and 0.95 typed in, and OK highlighted",
+  "prop-interval-results": "The 1-Prop z Interval results, with CLower, CUpper, p̂ and ME replaced by question marks",
+  "prop-test-empty": "The 1-Prop z Test box, just opened",
+  "prop-test-ha": "The 1-Prop z Test box with 0.30, 57 and 150 typed in, and the Alternate Hyp list open",
+  "prop-test-ok": "The 1-Prop z Test box, all filled in, with “prop > p0” chosen and OK highlighted",
+  "prop-test-results": "The 1-Prop z Test results, with z, PVal and p̂ replaced by question marks",
+  "two-prop-interval-empty": "The 2-Prop z Interval box, just opened",
+  "two-prop-interval-ok": "The 2-Prop z Interval box with 84, 120, 65, 130 and 0.95 typed in, and OK highlighted",
+  "two-prop-interval-results": "The 2-Prop z Interval results, with CLower, CUpper, p̂Diff and ME replaced by question marks",
+  "two-prop-test-empty": "The 2-Prop z Test box, just opened",
+  "two-prop-test-ha": "The 2-Prop z Test box with 64, 100, 45 and 90 typed in, and the Alternate Hyp list open",
+  "two-prop-test-ok": "The 2-Prop z Test box, all filled in, with “p1 > p2” chosen and OK highlighted",
+  "two-prop-test-results": "The 2-Prop z Test results, with z, PVal and the three p̂ values replaced by question marks",
+  "matrix-menu": "The Matrix & Vector list, just opened",
+  "matrix-create": "The Create list, just opened",
+  "matrix-size-empty": "The Create a Matrix box, just opened",
+  "matrix-size": "The Create a Matrix box with 2 rows and 3 columns, and OK highlighted",
+  "matrix-empty": "An empty table with 2 rows and 3 columns",
+  "matrix-filled": "The table with all six counts typed in",
+  "matrix-stored": "The table stored as obs, after pressing enter",
+  "chi-square-empty": "The χ² 2-way Test box, just opened",
+  "chi-square-ok": "The χ² 2-way Test box with obs chosen and OK highlighted",
+  "chi-square-results": "The χ² 2-way Test results, with χ² and PVal replaced by question marks",
+  "chi-square-expected": "The table of expected counts, with the numbers replaced by question marks",
   "mean-interval": "The t Interval box with 6.8, 1.2, 36 and 0.95 typed in",
   "mean-test": "The t Test box with 500, 497.5, 7.2 and 40 typed in, and “μ < μ0” chosen",
   "list-diff": "The diff list with all six differences typed in",
@@ -35,14 +52,14 @@ export const GROUPS = [
 ];
 
 // ---- Steps ----
-const open = (kind, name) => [
-  ...calcPage,
-  step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu", { stuck: "If the menu has no Statistics in it, you’re not on a Calculator page. Go back to step 1." }),
+const statMenu = (kind, first = {}) => [
+  step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu", { stuck: "If the menu has no Statistics in it, you’re not on a Calculator page. Go back to step 1.", ...first }),
   step("Choose Statistics.", "It’s number 6 in the menu.", ["6"], "calc-stat-menu", { stuck: menuTip }),
   kind === "interval"
-    ? step("Choose Confidence Intervals.", "It’s in the list on your screen.", ["down", "enter"], "calc-intervals", { stuck: menuTip })
-    : step("Choose Stat Tests.", "It’s in the list on your screen.", ["down", "enter"], "calc-tests", { stuck: menuTip }),
+    ? step("Choose Confidence Intervals.", "It’s number 6 in this list too.", ["6"], "calc-intervals", { stuck: menuTip })
+    : step("Choose Stat Tests.", "It’s number 7 in the list.", ["7"], "calc-tests", { stuck: menuTip }),
 ];
+const open = (kind) => [...calcPage, ...statMenu(kind)];
 const choose = (name, why, screen, stuck) => step(`Choose ${name}.`, why, ["down", "enter"], screen, { note: filled, stuck: stuck ?? "If the wrong box opens, press esc and try again." });
 const stats = step("Choose Stats.", "You have the mean and SD, not a list of data.", ["down", "enter"], "input-method", { press: "Pick <b>Stats</b>, then press <b>enter</b> until the next box opens.", stuck: "If the next box asks for a list, you chose Data. Press esc and start again from the menu." });
 const put = (field, say, why, value, screen, last) => ({ ...type(say, why, value, screen, last), field });
@@ -71,6 +88,27 @@ const pValue = (test, tail, stat, sign, fallback, more = []) => ({
 const confident = (what) => [`We are 95% confident that the interval from (lower end) to (upper end) captures ${what}.`];
 const noAccept = "If your p-value is greater than α, write “fail to reject H₀” and “there is not convincing evidence”. Never write “accept H₀”.";
 const reject = (what) => `Because the p-value is less than 0.05, we reject H₀. There is convincing evidence that ${what}.`;
+// Unit 3: one box for each topic. `id` starts the names of its pictures: id-empty, id-ok and id-results.
+const openBox = (kind, number, name, id, why) => [
+  ...open(kind),
+  step(`Choose ${name}.`, `It’s number ${number} in the list. ${why}`, [String(number)], `${id}-empty`, { note: "Yours may have old numbers in it. Type over them.", stuck: `If the box doesn’t say ${name} at the top, press esc and try again.` }),
+];
+const count = "Type a count here, not a percent. If you only have a percent, multiply it by the sample size and round to a whole number.";
+const checkBox = (id) => step("Check your numbers.", "They should match your problem. The last tab moved you to OK.", [], `${id}-ok`, { press: "Look at each line before you go on.", stuck: "To fix a number, press tab until you’re back on its line, then type it again." });
+const alternate = (id, ha, why, meaning) => [
+  step("Open the Alternate Hyp list.", "Alternate Hyp is the calculator’s name for Ha.", ["right"], `${id}-ha`, { stuck: "If the list doesn’t open, press tab until you’re on the Alternate Hyp line, then press ▶." }),
+  step(`Choose Ha: ${ha}.`, `${why} ${meaning}`, ["down", "enter"], `${id}-ok`, { press: `Use <b>▲</b> and <b>▼</b> until <b>${ha.replace(">", "&gt;")}</b> is highlighted, then press <b>enter</b>.`, stuck: "Read the question again: “greater” is >, “less” is <, “different” is ≠." }),
+  { ...checkBox(id), why: "The numbers and Ha should match your problem.", keys: ["tab"], press: "Press <b>tab</b> until <b>OK</b> is blue. Look at each line before you go on." },
+];
+const masked = "Your own numbers appear where the ? marks are.";
+const getInterval = (id) => step("Press enter, then find CLower and CUpper.", "They are the lower and upper ends of your interval.", ["enter"], `${id}-results`, { note: masked, stuck: "If you see an error, check that the confidence level is a decimal, like 0.95, and that no count is bigger than its sample size." });
+const getTest = (id, stat) => step("Press enter, then find PVal.", `PVal is the p-value. Write down ${stat} too, because you need ${stat === "z" ? "both" : "them all"} on the exam.`, ["enter"], `${id}-results`, { note: masked, stuck: "A p-value like 2E−5 means 0.00002, a very small number." });
+// Both endings, so there's no finished conclusion to copy.
+const endings = (claim) => [
+  ["If your p-value is less than 0.05:", `Because the p-value is less than 0.05, we reject H₀. There is convincing evidence that ${claim}.`],
+  ["If it’s greater than 0.05:", `Because the p-value is greater than 0.05, we fail to reject H₀. There is not convincing evidence that ${claim}.`],
+];
+const pickEnding = "Use the ending that matches your p-value. Never write “accept H₀”.";
 const both = "Name the procedure, check its conditions, then write the interval in a sentence. The two numbers alone aren’t enough.";
 
 const LUNCH = propInterval(124, 200, 0.95), APP = propTest(0.3, 57, 150);
@@ -98,14 +136,15 @@ export const QUESTIONS = [
   {
     slug: "one-prop-interval", group: 5, unit: 3, name: "One proportion: interval",
     example: "What percent of all students bring lunch from home?",
-    marks: { 124: "c", 200: "a", "95%": "b", "0.95": "b" }, parts: boxParts("1-Prop z Interval", 7, 3),
+    marks: { 124: "c", 200: "a", "95%": "b", "0.95": "b" }, parts: boxParts("1-Prop z Interval", 7, 4),
     intro: ["In a random sample of 200 students at a large school, 124 bring lunch from home. Use 95% confidence.", "Use this to estimate one percent or proportion. If the question gives you a claim to check, like “more than half”, use the test instead."],
+    see: "one-prop-test",
     idea: { title: "Use a 1-Prop z Interval", interval: "p̂", text: "p̂ is the proportion in your sample. The interval goes the same distance on both sides of it." },
     steps: [
-      ...open("interval"), choose("1-Prop z Interval", "“1-Prop” means one proportion.", "prop-interval"),
-      put("successes (x)", "Type the number of successes. Here it’s 124.", "This is a count, not a percent.", "124", "prop-interval"),
-      put("n", "Type the sample size. Here it’s 200.", "This is everyone you asked.", "200", "prop-interval"),
-      level("prop-interval", true), readInterval,
+      ...openBox("interval", 5, "1-Prop z Interval", "prop-interval", "“1-Prop” means one proportion."),
+      { ...put("Successes, x", "Type the number of successes. Here it’s 124.", "This is how many students bring lunch.", "124", "prop-interval-ok"), stuck: count },
+      put("n", "Type the sample size. Here it’s 200.", "This is everyone you asked.", "200", "prop-interval-ok"),
+      level("prop-interval-ok"), checkBox("prop-interval"), getInterval("prop-interval"),
     ],
     check: lowerEnd(LUNCH, "Compare your three numbers with these: 124, 200 and 0.95."),
     write: { let: "One-sample z interval for p, the proportion of all students at the school who bring lunch from home.", stack: true, line: ["Conditions: random sample; 200 is less than 10% of all students; 124 successes and 76 failures are both at least 10.", ...confident("the true proportion of all students at the school who bring lunch from home")], note: both },
@@ -113,32 +152,34 @@ export const QUESTIONS = [
   {
     slug: "one-prop-test", group: 5, unit: 3, name: "One proportion: test",
     example: "Do more than 30% of customers use the app?",
-    marks: { 150: "a", 57: "c", "30%": "b", "0.30": "b" }, parts: boxParts("1-Prop z Test", 7, 4),
+    marks: { 150: "a", 57: "c", "30%": "b", "0.30": "b" }, parts: boxParts("1-Prop z Test", 7, 6),
     intro: ["In a random sample of 150 customers, 57 use the store’s app. Use α = 0.05.", "Use this to check a claim about one percent or proportion. If the question only asks you to estimate it, use the interval instead."],
+    see: "one-prop-interval",
     idea: { title: "Use a 1-Prop z Test", tail: { side: "right", stat: "z" }, text: "The p-value is the shaded area: how likely a sample like yours is if H₀ is true. A small p-value is evidence for Ha." },
     steps: [
-      ...open("test"), choose("1-Prop z Test", "“1-Prop” means one proportion.", "prop-test"),
-      put("p₀", "Type the claimed proportion. Here it’s 0.30.", "This is p₀, the number in H₀. Use a decimal.", "0.30", "prop-test"),
-      put("successes (x)", "Type the number of successes. Here it’s 57.", "This is a count, not a percent.", "57", "prop-test"),
-      put("n", "Type the sample size. Here it’s 150.", "This is everyone in the sample.", "150", "prop-test"),
-      side("p > p₀", "“More than 30%” means greater than.", "prop-test"), readTest("z"),
+      ...openBox("test", 5, "1-Prop z Test", "prop-test", "“1-Prop” means one proportion."),
+      put("p0", "Type the claimed proportion. Here it’s 0.30.", "This is p₀, the number in H₀. Use a decimal, not 30.", "0.30", "prop-test-ok"),
+      { ...put("Successes, x", "Type the number of successes. Here it’s 57.", "This is how many customers use the app.", "57", "prop-test-ok"), stuck: count },
+      put("n", "Type the sample size. Here it’s 150.", "This is everyone in the sample.", "150", "prop-test-ok"),
+      ...alternate("prop-test", "prop > p0", "“More than 30%” means greater than.", "On this screen, prop means p."), getTest("prop-test", "z"),
     ],
-    check: pValue(APP, "right", "z", ">", "Compare your numbers with these: 0.30, 57 and 150."),
-    write: { let: "One-sample z test for p, the proportion of all customers who use the app.", stack: true, line: ["H₀: p = 0.30, Ha: p > 0.30", "Conditions: random sample; 150 is less than 10% of all customers; 150(0.30) = 45 and 150(0.70) = 105 are both at least 10.", "z ≈ your number, p-value ≈ your number", reject("more than 30% of all customers use the app")], note: noAccept },
+    check: pValue(APP, "right", "z", ">", "Compare your numbers with these: 0.30, 57 and 150.", [{ value: 57 / 150, text: "That’s p̂, the proportion in the sample. Look for PVal." }]),
+    write: { let: "One-sample z test for p, the proportion of all customers who use the app.", stack: true, line: ["H₀: p = 0.30, Ha: p > 0.30", "Conditions: random sample; 150 is less than 10% of all customers; 150(0.30) = 45 and 150(0.70) = 105 are both at least 10.", "z ≈ your number, p-value ≈ your number"], ends: endings("more than 30% of all customers use the app"), note: pickEnding },
   },
   {
     slug: "two-prop-interval", group: 5, unit: 3, name: "Two proportions: interval",
     example: "How much more common are jobs for juniors than for sophomores?",
-    marks: { 84: "a", 120: "a", 65: "d", 130: "d", "95%": "b", "0.95": "b" }, parts: boxParts("2-Prop z Interval", 7, 5),
+    marks: { 84: "a", 120: "a", 65: "d", 130: "d", "95%": "b", "0.95": "b" }, parts: boxParts("2-Prop z Interval", 7, 6),
     intro: ["In separate random samples from a large district, 84 of 120 juniors and 65 of 130 sophomores have a job. Use 95% confidence.", "Use this to estimate the difference between two groups’ percents. If the question asks whether there is a difference, use the test instead."],
+    see: "two-prop-test",
     idea: { title: "Use a 2-Prop z Interval", interval: "p̂₁ − p̂₂", text: "Pick which group is group 1 and keep that order everywhere. Here juniors are group 1. If the interval doesn’t contain 0, it’s evidence that the two groups differ." },
     steps: [
-      ...open("interval"), choose("2-Prop z Interval", "“2-Prop” means two proportions.", "two-prop-interval"),
-      put("x₁", "Type group 1’s successes. Here it’s 84.", "These are the juniors with a job.", "84", "two-prop-interval"),
-      put("n₁", "Type group 1’s size. Here it’s 120.", "This is all the juniors in the sample.", "120", "two-prop-interval"),
-      put("x₂", "Type group 2’s successes. Here it’s 65.", "These are the sophomores with a job.", "65", "two-prop-interval"),
-      put("n₂", "Type group 2’s size. Here it’s 130.", "This is all the sophomores in the sample.", "130", "two-prop-interval"),
-      level("two-prop-interval", true), readInterval,
+      ...openBox("interval", 6, "2-Prop z Interval", "two-prop-interval", "“2-Prop” means two proportions."),
+      { ...put("Successes, x1", "Type group 1’s successes. Here it’s 84.", "These are the juniors with a job.", "84", "two-prop-interval-ok"), stuck: count },
+      put("n1", "Type group 1’s size. Here it’s 120.", "This is all the juniors in the sample.", "120", "two-prop-interval-ok"),
+      { ...put("Successes, x2", "Type group 2’s successes. Here it’s 65.", "These are the sophomores with a job.", "65", "two-prop-interval-ok"), stuck: count },
+      put("n2", "Type group 2’s size. Here it’s 130.", "This is all the sophomores in the sample.", "130", "two-prop-interval-ok"),
+      level("two-prop-interval-ok"), checkBox("two-prop-interval"), getInterval("two-prop-interval"),
     ],
     check: lowerEnd(JOBS, "Compare your numbers with these: 84, 120, 65, 130 and 0.95.", [{ value: -JOBS.upper, text: "Your groups are the other way around. Put the juniors first." }]),
     write: { let: "Two-sample z interval for p₁ − p₂, where p₁ is the proportion of all juniors with a job and p₂ is the proportion of all sophomores with a job.", stack: true, line: ["Conditions: two independent random samples; each is less than 10% of its group; 84, 36, 65 and 65 are all at least 10.", ...confident("the true difference (juniors − sophomores) in the proportions who have a job")], note: both },
@@ -146,44 +187,50 @@ export const QUESTIONS = [
   {
     slug: "two-prop-test", group: 5, unit: 3, name: "Two proportions: test",
     example: "Does the new treatment help more people?",
-    marks: { 64: "a", 100: "a", 45: "d", 90: "d" }, parts: boxParts("2-Prop z Test", 7, 5),
+    marks: { 64: "a", 100: "a", 45: "d", 90: "d" }, parts: boxParts("2-Prop z Test", 7, 7),
     intro: ["Volunteers were randomly assigned to two groups. 64 of 100 people on the new treatment improved, and 45 of 90 people on a placebo improved. Use α = 0.05.", "Use this to check whether two groups’ percents differ. If the question asks how big the difference is, use the interval instead."],
+    see: "two-prop-interval",
     idea: { title: "Use a 2-Prop z Test", tail: { side: "right", stat: "z" }, text: "H₀ says the two proportions are equal. The p-value is how likely a gap like yours is if that’s true." },
     steps: [
-      ...open("test"), choose("2-Prop z Test", "“2-Prop” means two proportions.", "two-prop-test"),
-      put("x₁", "Type group 1’s successes. Here it’s 64.", "These are the people who improved on the new treatment.", "64", "two-prop-test"),
-      put("n₁", "Type group 1’s size. Here it’s 100.", "This is everyone on the new treatment.", "100", "two-prop-test"),
-      put("x₂", "Type group 2’s successes. Here it’s 45.", "These are the people who improved on the placebo.", "45", "two-prop-test"),
-      put("n₂", "Type group 2’s size. Here it’s 90.", "This is everyone on the placebo.", "90", "two-prop-test"),
-      side("p₁ > p₂", "“Help more” means group 1 is greater.", "two-prop-test"), readTest("z"),
+      ...openBox("test", 6, "2-Prop z Test", "two-prop-test", "“2-Prop” means two proportions."),
+      { ...put("Successes, x1", "Type group 1’s successes. Here it’s 64.", "These are the people who improved on the new treatment.", "64", "two-prop-test-ok"), stuck: count },
+      put("n1", "Type group 1’s size. Here it’s 100.", "This is everyone on the new treatment.", "100", "two-prop-test-ok"),
+      { ...put("Successes, x2", "Type group 2’s successes. Here it’s 45.", "These are the people who improved on the placebo.", "45", "two-prop-test-ok"), stuck: count },
+      put("n2", "Type group 2’s size. Here it’s 90.", "This is everyone on the placebo.", "90", "two-prop-test-ok"),
+      ...alternate("two-prop-test", "p1 > p2", "“Help more” means group 1 is greater.", "Group 1 is the new treatment."), getTest("two-prop-test", "z"),
     ],
-    check: pValue(CARE, "right", "z", ">", "Compare your numbers with these: 64, 100, 45 and 90."),
-    write: { let: "Two-sample z test for p₁ − p₂, where p₁ and p₂ are the proportions who would improve with the new treatment and with a placebo.", stack: true, line: ["H₀: p₁ = p₂, Ha: p₁ > p₂", "Conditions: randomly assigned; combined proportion 109/190 ≈ 0.574, so the expected successes (57.4, 51.6) and failures (42.6, 38.4) are all at least 10.", "z ≈ your number, p-value ≈ your number", reject("the new treatment helps a greater proportion of people like these than a placebo")], note: `${noAccept} In an experiment with random assignment, you don’t need the 10% condition.` },
+    check: pValue(CARE, "right", "z", ">", "Compare your numbers with these: 64, 100, 45 and 90.", [{ value: 109 / 190, text: "That’s p̂, the two groups combined. Look for PVal." }]),
+    write: { let: "Two-sample z test for p₁ − p₂, where p₁ and p₂ are the proportions who would improve with the new treatment and with a placebo.", stack: true, line: ["H₀: p₁ = p₂, Ha: p₁ > p₂", "Conditions: randomly assigned; combined proportion 109/190 ≈ 0.574, so the expected successes (57.4, 51.6) and failures (42.6, 38.4) are all at least 10.", "z ≈ your number, p-value ≈ your number"], ends: endings("the new treatment helps a greater proportion of people like these than a placebo"), note: `${pickEnding} In an experiment with random assignment, you don’t need the 10% condition.` },
   },
   {
     slug: "chi-square", group: 5, unit: 3, name: "Two-way table: chi-square test",
     example: "Is lunch choice related to grade level?",
-    parts: [["Type the table", 8], ["Open the chi-square test", 4], ["Get the answer", 1]],
-    intro: ["A random sample of 120 students was sorted by grade level and lunch choice. Is there an association between the two? Use α = 0.05.", "Use this when you have counts in a two-way table. One sample sorted two ways is a test for independence. Separate samples or groups sorted one way is a test for homogeneity. The calculator steps are the same."],
-    idea: { title: "Use a χ² 2-way Test", grid: { head: ["", "Home", "Cafeteria", "Off campus"], rows: [["Juniors", ...LUNCHES[0]], ["Seniors", ...LUNCHES[1]]] }, text: "Type only the counts, without the totals. The test compares your counts with the ones you’d expect if there were no association." },
+    parts: [["Open a table", 7], ["Type your counts", 5], ["Open the chi-square test", 4], ["Choose your table", 2], ["Get the answer", 2]],
+    intro: ["A random sample of 120 students was sorted by grade level and lunch choice. Is there an association between the two? Use α = 0.05.", "Use this when you have counts in a two-way table."],
+    idea: { title: "Use a χ² 2-way Test", grid: { head: ["", "Home", "Cafeteria", "Off campus"], rows: [["Juniors", ...LUNCHES[0]], ["Seniors", ...LUNCHES[1]]] }, text: "Type only the counts, without the totals. The test compares your counts with the ones you’d expect if there were no association.", table: [["One sample, sorted two ways", "Test for independence"], ["Separate samples or groups, sorted one way", "Test for homogeneity"]], after: "This test has two names, depending on how the data was collected. The steps are the same, but the words you write change." },
     steps: [
       ...calcPage,
-      step("Open Matrix & Vector.", "A matrix is the calculator’s name for a table of numbers.", ["menu", "7"], "matrix-menu", { press: "Press <b>menu</b>, then <b>7</b> (Matrix &amp; Vector).", stuck: menuTip }),
-      step("Choose Create, then Matrix.", "This makes an empty table.", ["down", "enter"], "matrix-size", { stuck: menuTip }),
-      step("Set 2 rows and 3 columns.", "Don’t count the row or column of totals.", ["2", "tab", "3", "enter"], "matrix-size", { press: "Type <b>2</b>, press <b>tab</b>, type <b>3</b>, then choose <b>OK</b>." }),
-      step("Type the six counts.", "Go across the first row, then the second.", ["2", "8", "tab"], "matrix-filled", { press: "Press <b>tab</b> after each count: 28, 22, 10, 18, 24, 18.", note: "It looks like this after step 8.", stuck: "Each count gets its own box. If you skipped one, use the arrows to go back." }),
-      step("Store it as obs.", "Move out of the table first. “obs” is short for observed.", ["right", "ctrl", "var", "enter"], "matrix-filled", { press: "Press <b>▶</b> to leave the table, then <b>ctrl</b>, <b>var</b>. Type <b>obs</b> and press <b>enter</b>.", stuck: "You should see an arrow and then obs after the table." }),
-      step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu"),
-      step("Choose Statistics.", "It’s number 6 in the menu.", ["6"], "calc-stat-menu", { stuck: menuTip }),
-      step("Choose Stat Tests.", "It’s in the list on your screen.", ["down", "enter"], "calc-tests", { stuck: menuTip }),
-      step("Choose χ² 2-way Test, then obs.", "Pick obs as the Observed Matrix.", ["down", "enter"], "chi-square", { press: "Choose <b>χ² 2-way Test</b> and press <b>enter</b>. Then choose <b>obs</b>.", stuck: "Don’t choose χ² GOF. That one is for a single list and isn’t in the course." }),
-      enter("PVal is the p-value. You also need χ² and df. To see the expected counts, press var and choose stat.expmatrix.", "If you see an error, check that the name matches the one you stored."),
+      step("Press menu.", "The menu opens over the page.", ["menu"], "calc-menu", { stuck: "If the menu has no Matrix & Vector in it, you’re not on a Calculator page. Go back to step 1." }),
+      step("Choose Matrix & Vector.", "It’s number 7 in the menu. A matrix is a table of numbers.", ["7"], "matrix-menu", { stuck: menuTip }),
+      step("Choose Create.", "It’s number 1 in the list.", ["1"], "matrix-create", { stuck: menuTip }),
+      step("Choose Matrix.", "It’s number 1 in this list too.", ["1"], "matrix-size-empty", { stuck: "If you don’t see a box that asks for rows and columns, press esc and start again from the menu." }),
+      put("Number of rows", "Type the number of rows. Here it’s 2.", "Juniors and seniors. Don’t count a row of totals.", "2", "matrix-size"),
+      put("Number of columns", "Type the number of columns. Here it’s 3.", "The three lunch choices. Don’t count a column of totals.", "3", "matrix-size"),
+      step("Press enter.", "An empty table appears.", ["enter"], "matrix-empty", { stuck: "If the table is the wrong size, press ctrl, then esc to undo, and start again from the menu." }),
+      step("Type the six counts.", "Go across the first row, then the second. The last tab moves you out of the table.", ["tab"], "matrix-filled", { press: "Type <b>28</b>, <b>22</b>, <b>10</b>, <b>18</b>, <b>24</b> and <b>18</b>. Press <b>tab</b> after each one.", stuck: "Each count gets its own box. If you skipped one, use the arrows to go back." }),
+      step("Store it as obs.", "This gives the table a name. “obs” is short for observed.", ["ctrl", "var", "enter"], "matrix-stored", { press: "Press <b>ctrl</b>, then <b>var</b>. An arrow appears. Type <b>obs</b>, then press <b>enter</b>.", stuck: "If the arrow is inside the table, press del to erase it. Press ▶ until you’re past the table, then try again." }),
+      ...statMenu("test", { note: "Your table is still on the page, behind the menu." }),
+      step("Choose χ² 2-way Test.", "It’s number 8 in the list. Not χ² GOF, which isn’t in the course.", ["8"], "chi-square-empty", { stuck: "If the box says χ² GOF, press esc and choose χ² 2-way Test instead." }),
+      step("Choose obs as the Observed Matrix.", "That’s the table you stored.", ["right", "enter"], "chi-square-ok", { press: "Press <b>▶</b> to see your names. Choose <b>obs</b>, then press <b>enter</b>.", stuck: "If obs isn’t there, the table wasn’t stored. Press esc and go back to the step called “Store it as obs”." }),
+      step("Check the name.", "Observed Matrix should be obs.", ["tab"], "chi-square-ok", { press: "Press <b>tab</b> until <b>OK</b> is blue." }),
+      getTest("chi-square", "χ² and df"),
+      step("Show the expected counts.", "They all have to be at least 5. You need to list them on the exam.", ["var", "down", "enter"], "chi-square-expected", { press: "Press <b>var</b>. Choose <b>stat.expmatrix</b> and press <b>enter</b>. Then press <b>enter</b> again.", note: masked, stuck: "If stat.expmatrix isn’t in the list, run the test first." }),
     ],
     check: {
       answer: CHI.p, label: "What is the p-value?", probability: true, fallback: "Check the six counts in your table, row by row.",
       mistakes: [{ value: CHI.stat, text: "That’s χ², the test statistic. Look for PVal." }, { value: CHI.df, text: "That’s df, the degrees of freedom. Look for PVal." }],
     },
-    write: { let: "Chi-square test for independence.", stack: true, line: ["H₀: There is no association between grade level and lunch choice. Ha: There is an association.", "Conditions: random sample; 120 is less than 10% of all students; all expected counts are at least 5. (List them.)", "χ² ≈ your number, df = your number, p-value ≈ your number", "Because the p-value is greater than 0.05, we fail to reject H₀. There is not convincing evidence of an association between grade level and lunch choice."], note: "Check the expected counts, not the counts in your table. If your p-value is less than α, reject H₀ instead." },
+    write: { let: "Chi-square test for independence, because this is one sample sorted two ways.", stack: true, line: ["H₀: There is no association between grade level and lunch choice. Ha: There is an association.", "Conditions: random sample; 120 is less than 10% of all students; all expected counts are at least 5. (List them.)", "χ² ≈ your number, df = your number, p-value ≈ your number"], ends: endings("there is an association between grade level and lunch choice"), note: `${pickEnding} For a test for homogeneity, H₀ says the distribution of lunch choice is the same for all juniors and all seniors, and Ha says it’s different.` },
   },
   {
     slug: "one-mean-interval", group: 6, unit: 4, name: "One mean: interval",

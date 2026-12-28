@@ -23,7 +23,7 @@ const T = {
   g: meanTest(8, 8.3, 1.1, 45), h: meanTest(30, 28.6, 5.2, 50), i: meanTest(70, 71.2, 6.5, 32),
   j: twoMeanTest(82.4, 7.5, 34, 78.9, 8.1, 36), k: twoMeanTest(12.1, 3.2, 40, 13.0, 2.9, 42), l: twoMeanTest(5.6, 1.4, 50, 4.9, 1.7, 45),
 };
-const X1 = [[40, 30], [25, 45]], X2 = [[20, 15, 25], [18, 22, 20]], C1 = chiSquare(X1), C2 = chiSquare(X2);
+const X1 = [[40, 30], [25, 45]], X2 = [[20, 15, 25], [18, 22, 20]], X3 = [[34, 26, 20], [18, 25, 27]], C1 = chiSquare(X1), C2 = chiSquare(X2), C3 = chiSquare(X3);
 const pairs = (list) => { const s = summary(list); return meanTest(0, s.mean, s.sd, s.n); };
 const P1 = pairs([2, 4, -1, 3, 5, -2, 2]), P2 = pairs([-3, 1, -4, -2, 0, -5, 2, -1]);
 const temp = regression([10, 15, 20, 25, 30], [22, 31, 45, 52, 65]), age = regression([1, 3, 4, 6, 8], [18, 15, 13, 10, 5]);
@@ -52,6 +52,7 @@ export const PRACTICE = {
   "chi-square": [
     test("A random sample of 140 people was sorted by age and whether they shop online. Under 40: 40 yes, 30 no. 40 and over: 25 yes, 45 no. Is there an association?", `χ² ≈ ${n(C1.stat, 2)}, df = ${C1.df}`, C1.p, "there is an association between age and shopping online"),
     test("A random sample of 120 students was sorted by grade and favorite season (summer, fall, winter). Juniors: 20, 15, 25. Seniors: 18, 22, 20. Is there an association?", `χ² ≈ ${n(C2.stat, 2)}, df = ${C2.df}`, C2.p, "there is an association between grade and favorite season"),
+    test("In separate random samples, 80 people in Town A and 70 in Town B said how they get to work (car, bus, bike). Town A: 34, 26, 20. Town B: 18, 25, 27. Is the distribution different in the two towns?", `χ² ≈ ${n(C3.stat, 2)}, df = ${C3.df}`, C3.p, "the distribution of how people get to work is different in the two towns"),
   ],
   "one-mean-interval": [
     interval("A random sample of 50 apples from a large orchard has a mean weight of 152 grams and an SD of 14 grams.", meanInterval(152, 14, 50, 0.95), 95, "the true mean weight, in grams, of all apples in the orchard", 2),
