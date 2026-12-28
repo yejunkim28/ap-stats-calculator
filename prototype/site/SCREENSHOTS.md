@@ -1,6 +1,6 @@
 # Screenshots to take
 
-173 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
+205 in total. Pages share screenshots, so each one is listed only once, under the first page that needs it.
 Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. This file is made by that command.
 
 ## Binomial: exactly
@@ -234,37 +234,69 @@ Save each as `screens/<name>.png`, then run `node prototype/site/build.mjs`. Thi
 
 ## One mean: interval
 
-- [ ] `input-method`: The box that asks for Data or Stats
-- [ ] `mean-interval`: The t Interval box with 6.8, 1.2, 36 and 0.95 typed in
+- [ ] `input-method`: The t Interval box that asks for the Data Input Method, just opened
+- [ ] `input-stats`: The Data Input Method box with Stats chosen
+- [ ] `mean-interval-empty`: The t Interval box, just opened
+- [ ] `mean-interval-ok`: The t Interval box with 6.8, 1.2, 36 and 0.95 typed in, and OK highlighted
+- [ ] `mean-interval-results`: The t Interval results, with CLower, CUpper and ME replaced by question marks
 
 ## One mean: test
 
-- [ ] `mean-test`: The t Test box with 500, 497.5, 7.2 and 40 typed in, and “μ < μ0” chosen
+- [ ] `mean-test-empty`: The t Test box, just opened
+- [ ] `mean-test-ok`: The t Test box, all filled in, with “μ < μ0” chosen and OK highlighted
+- [ ] `mean-test-ha`: The t Test box with 500, 497.5, 7.2 and 40 typed in, and the Alternate Hyp list open
+- [ ] `mean-test-results`: The t Test results, with t and PVal replaced by question marks
 
 ## Matched pairs: test
 
-- [ ] `list-diff`: The diff list with all six differences typed in
-- [ ] `pairs-test`: The t Test box with 0 as μ0, diff as the list, and “μ > μ0” chosen
+- [ ] `diff-named`: The name diff at the top of column A
+- [ ] `list-diff`: The diff list, showing the first five of its six values
+- [ ] `input-data`: The t Test box that asks for the Data Input Method, over the spreadsheet, with Data chosen
+- [ ] `pairs-test-empty`: The t Test box for a list, just opened
+- [ ] `pairs-test-ok`: The t Test box with 0, diff and “μ > μ0”, and OK highlighted
+- [ ] `pairs-test-list`: The t Test box with 0 typed in and the List names open on diff
+- [ ] `pairs-test-ha`: The t Test box with 0 and diff filled in, and the Alternate Hyp list open
+- [ ] `pairs-test-results`: The results in columns B and C, with t and PVal replaced by question marks
 
 ## Two means: interval
 
-- [ ] `two-mean-interval`: The 2-Sample t Interval box, all filled in, with Pooled set to No
+- [ ] `two-mean-interval-empty`: The 2-Sample t Interval box, just opened
+- [ ] `two-mean-interval-ok`: The 2-Sample t Interval box, all filled in, with Pooled at No and OK highlighted
+- [ ] `two-mean-interval-results`: The 2-Sample t Interval results, with CLower, CUpper, x̄Diff and ME replaced by question marks
 
 ## Two means: test
 
-- [ ] `two-mean-test`: The 2-Sample t Test box, all filled in, with “μ1 > μ2” chosen and Pooled set to No
+- [ ] `two-mean-test-empty`: The 2-Sample t Test box, just opened
+- [ ] `two-mean-test-ok`: The 2-Sample t Test box, all filled in, with “μ1 > μ2” chosen, Pooled at No and OK highlighted
+- [ ] `two-mean-test-ha`: The 2-Sample t Test box with all six numbers typed in, and the Alternate Hyp list open
+- [ ] `two-mean-test-results`: The 2-Sample t Test results, with t, PVal and df replaced by question marks
 
 ## Scatterplot
 
-- [ ] `list-study`: The hours and score lists, both filled in
-- [ ] `scatter-x`: The Data & Statistics page with hours on the bottom axis
+- [ ] `study-named`: The names hours and score at the top of columns A and B
+- [ ] `list-study`: The hours and score lists, showing the first five rows
+- [ ] `data-study`: A new Data & Statistics page with the hours values as scattered dots
+- [ ] `variable-study`: The list of names that opens at the bottom of the graph, showing hours and score
+- [ ] `dotplot-hours`: The dotplot of hours
+- [ ] `variable-score`: The list of names that opens at the left of the graph, showing hours and score
 - [ ] `scatter`: The scatterplot of score against hours
+- [ ] `scatter-point`: The scatterplot with the pointer on the point above 5, with its score replaced by a question mark
 
 ## Regression line, r and r²
 
-- [ ] `regression-box`: The Linear Regression (a+bx) box with hours and score chosen
+- [ ] `regression-empty`: The Linear Regression (a+bx) box, just opened
+- [ ] `regression-x`: The X List names, open on hours
+- [ ] `regression-y`: The Y List names, open on score
+- [ ] `regression-ok`: The Linear Regression (a+bx) box with hours, score and OK highlighted
+- [ ] `regression-results`: The results in columns C and D, with a and b replaced by question marks
+- [ ] `regression-more`: More results, with r² and r replaced by question marks
 
 ## Residual plot
 
-- [ ] `scatter-line`: The scatterplot with the regression line and its equation
+- [ ] `scatter-menu`: The menu, open over the scatterplot
+- [ ] `scatter-analyze`: The Analyze list, just opened, with Regression at number 6 and Residuals at number 7
+- [ ] `scatter-regression`: The Regression list, just opened
+- [ ] `scatter-line`: The scatterplot with its regression line, and the numbers in the equation replaced by question marks
+- [ ] `scatter-residuals`: The Residuals list, just opened
 - [ ] `residuals`: The residual plot under the scatterplot
+- [ ] `residual-point`: The residual plot with the pointer on the dot for 5 hours, and its residual replaced by a question mark

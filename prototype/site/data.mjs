@@ -145,7 +145,7 @@ export const SCREENS = {
 const save = "If it asks whether to save, choose No, unless you still need the old work.";
 export const menuTip = "Press esc to close the menu, then press menu to start again.";
 const typedTip = "If you typed a wrong number, press del to erase it. Press tab to move to the next line.";
-export const filled = "When it’s all filled in, it looks like this.";
+const filled = "When it’s all filled in, it looks like this.";
 
 const homePage = step("Go to the home screen.", "It’s the key with the house on it.", ["on"], "home", { stuck: "If you see your old work, press on again." });
 const newDoc = [homePage, step("Start a new document.", "A list of page types opens.", ["1"], "add-page", { press: "Press <b>1</b> (New).", stuck: save })];
@@ -176,16 +176,14 @@ const own = (say, why, value, screen) => ({ ...type(say, why, value, screen), no
 const pressOk = (screen) => step("Check your numbers.", "They should match your problem. The last tab moved you to OK.", [], screen, { press: "Look at each line before you go on.", stuck: "To fix a number, press tab until you’re back on its line, then type it again." });
 // Without a picture of OK highlighted, the box from the last number still shows what to check.
 const checkBox = (screen, last) => (`${screen}-ok` in SCREENS ? pressOk(`${screen}-ok`) : { ...pressOk(`${screen}-${last}`), note: "On your calculator, OK is blue now." });
-export const type = (say, why, value, screen, last) => step(say, why, [...digits(value), ...(last ? [] : ["tab"])], screen, { yours: digits(value), stuck: typedTip, ...(last ? {} : { note: filled }) });
+export const type = (say, why, value, screen) => step(say, why, [...digits(value), "tab"], screen, { yours: digits(value), stuck: typedTip, note: filled });
 const enter = (why = "Your calculator shows the answer. Check it below.", stuck) => step("Press enter.", why, ["enter"], null, { stuck });
 
-export const listStep = (names, screen) => step(`Type your data into ${names}.`, "Name the list in the very top cell. Then go down past the gray = row and start in row 1.", ["enter"], screen, { press: "Press <b>enter</b> after the name and after each value.", help: "enter-data", stuck: "The name goes in the very top cell, above row 1. If old numbers are in the column, delete them first." });
-const nameList = (name, screen) => step(`Name the list ${name}.`, "The name goes at the very top, beside the letter A.", ["up", "enter"], screen, { press: `Press <b>▲</b> until you reach the top. Type <b>${name}</b>, then press <b>enter</b>.`, help: "enter-data", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." });
-const typeData = (screen) => step("Type your data, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["down", "enter"], screen, { press: "Press <b>▼</b> once. Then type each value and press <b>enter</b>.", stuck: "Leave the gray = row empty. Your first value goes in row 1. If old numbers are in the column, delete them first." });
-export const graphPage = step("Add a Data & Statistics page.", "This is the page that draws graphs. It’s number 5 in the list.", ["ctrl", "doc", "5"], "data-empty", { note: "This picture uses a list named sleep. Yours shows your own list." });
-export const pickVariable = (name, screen, more = {}) => step(`Choose ${name} for the bottom axis.`, "Move the pointer to “Click to add variable” at the bottom.", ["click"], screen, { press: `Press <b>click</b>, then choose <b>${name}</b>.`, stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell.", ...more });
+export const nameList = (name, screen) => step(`Name the list ${name}.`, "The name goes at the very top, beside the letter A.", ["up", "enter"], screen, { press: `Press <b>▲</b> until you reach the top. Type <b>${name}</b>, then press <b>enter</b>.`, help: "enter-data", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." });
+export const nameSecond = (name, screen) => step(`Name the second list ${name}.`, "It goes at the very top too, beside the letter B.", ["right", "up", "enter"], screen, { press: `Press <b>▶</b> to go to column B, then <b>▲</b> until you reach the top. Type <b>${name}</b>, then press <b>enter</b>.`, stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." });
+export const typeData = (screen) => step("Type your data, starting in row 1.", "The box is now on the gray = row, so go down one first.", ["down", "enter"], screen, { press: "Press <b>▼</b> once. Then type each value and press <b>enter</b>.", stuck: "Leave the gray = row empty. Your first value goes in row 1. If old numbers are in the column, delete them first." });
 // `at` is the number of the first step here, for the "go back" tip.
-const dotplot = (name, dots, names, plot, at = 6) => [
+export const dotplot = (name, dots, names, plot, at = 6) => [
   step("Open the list of pages.", "You’ll add a second page for the graph.", ["ctrl", "doc"], "page-list", { press: "Press and let go of <b>ctrl</b>, then press <b>doc</b>.", stuck: "If the list doesn’t open, press esc and try both keys again." }),
   step("Choose Data & Statistics.", "This is the page that draws graphs.", ["5"], dots, { press: "Press <b>5</b> (Add Data & Statistics).", note: "The dots stay scattered until you choose a list.", stuck: `If a different page opens, press ctrl, then esc to undo, and go back to step ${at}.` }),
   step("Click the bottom of the graph.", "A list of names opens. Use the bottom one, not the one on the left side.", ["click"], names, { press: "Move the pointer to “Click to add variable” at the bottom, then press <b>click</b>.", stuck: "If your list isn’t there, it has no name. Go back to the spreadsheet and name it in the top cell." }),
@@ -461,7 +459,7 @@ export const QUESTIONS = [
     steps: [
       ...listPage,
       { ...nameList("lhand", "lhand-named"), stuck: "Don’t use left or right as a name. Those are calculator commands, so you’ll get an error." },
-      step("Name the second list rhand.", "It goes at the very top too, beside the letter B.", ["right", "up", "enter"], "rhand-named", { press: "Press <b>▶</b> to go to column B, then <b>▲</b> until you reach the top. Type <b>rhand</b>, then press <b>enter</b>.", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." }),
+      nameSecond("rhand", "rhand-named"),
       step("Type each group’s data, starting in row 1.", "Leave the gray = row empty.", ["left", "down", "enter"], "list-hands", { press: "Use the arrows to go to row 1 under <b>lhand</b>. Type each value and press <b>enter</b>. Then do the same under <b>rhand</b>.", stuck: "If old numbers are in a column, delete them first." }),
       ...dotplot("lhand", "data-hands", "variable-hands", "dotplot-lhand", 7).map((s) => (s.screen === "data-hands" ? { ...s, note: "Your caption and dots may look different." } : s)),
       step("Press menu.", "The menu opens over the graph.", ["menu"], "lhand-menu", { stuck: "If you don’t see Plot Type, press esc, click on the graph, and try again." }),
@@ -486,7 +484,7 @@ export const QUESTIONS = [
     steps: [
       ...listPage,
       nameList("pets", "pets-named"),
-      step("Name the second list prob.", "It goes at the very top too, beside the letter B.", ["right", "up", "enter"], "prob-named", { press: "Press <b>▶</b> to go to column B, then <b>▲</b> until you reach the top. Type <b>prob</b>, then press <b>enter</b>.", stuck: "If you see an error, you typed the name one row too low. Press esc and go up one more." }),
+      nameSecond("prob", "prob-named"),
       step("Type the values under pets.", "Start in row 1. Leave the gray = row empty.", ["left", "down", "enter"], "list-pets", { press: "Use the arrows to go to row 1 under <b>pets</b>. Type each value and press <b>enter</b>.", stuck: "If old numbers are in the column, delete them first." }),
       step("Type the chances under prob.", "Each chance goes beside its own value.", ["right", "up", "enter"], "list-prob", { press: "Go to row 1 under <b>prob</b>. Type each chance and press <b>enter</b>.", stuck: "Use decimals, like 0.1. The chances should add to 1." }),
       step("Press menu.", "The menu opens over your table.", ["menu"], "pets-menu", { stuck: "If you don’t see Statistics, press esc, click on the table, and try again." }),

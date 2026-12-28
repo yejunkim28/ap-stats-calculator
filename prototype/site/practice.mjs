@@ -78,7 +78,7 @@ export const PRACTICE = {
     test("Two separate random samples of teens. City: n = 50, mean 5.6 hours of screen time, SD 1.4. Country: n = 45, mean 4.9, SD 1.7. Is there a difference?", t(T.l), T.l.two, "the mean screen time of city teens and country teens is different"),
   ],
   scatterplot: [
-    { q: "Hours of sun: 2, 4, 5, 7, 8, 9. Plant height in cm: 11, 15, 17, 8, 23, 25. One point is far from the pattern. How many hours of sun did it get?", answer: 7, examLine: "The association between hours of sun and plant height is positive and linear, except for one unusual point at 7 hours and 8 cm.", badLine: "It goes up.", badWhy: "doesn’t name the variables or describe the form, strength or unusual points" },
+    { q: "Hours of sun: 2, 4, 5, 7, 8, 9. Plant height in cm: 11, 15, 17, 8, 23, 25. One point is far from the pattern. How many hours of sun did it get?", answer: 7, examLine: "There is a strong, positive, linear association between hours of sun and plant height, except for one unusual point at 7 hours and 8 cm.", badLine: "It goes up.", badWhy: "doesn’t name the variables or describe the form, strength or unusual points" },
     { q: "Car age in years: 1, 2, 4, 5, 7. Price in thousands of dollars: 24, 21, 16, 14, 9. What is the price of the oldest car, in thousands of dollars?", answer: 9, examLine: "There is a strong, negative, linear association between car age and price, with no unusual points.", badLine: "Strong negative correlation.", badWhy: "doesn’t name the variables" },
   ],
   "regression-line": [

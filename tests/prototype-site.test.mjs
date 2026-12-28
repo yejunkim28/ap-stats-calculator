@@ -149,21 +149,16 @@ test("inference and regression match results worked by hand", () => {
   const line = S.regression([1, 2, 3], [2, 4, 5]); near(line.b, 1.5); near(line.a, 0.66667); near(line.r, 0.98198);
 });
 
-test("each write-up reaches the conclusion its p-value supports", () => {
+test("every test shows both endings, each with the p-value it goes with", () => {
   for (const q of QUESTIONS.filter((x) => x.check?.label === "What is the p-value?")) {
     const text = q.write.line.join(" ");
-    if (q.write.ends) { // both endings are there, each under the p-value it goes with
-      assert.ok(!/reject|convincing/.test(text), q.slug);
-      const [[small, yes], [big, no], ...more] = q.write.ends;
-      assert.equal(more.length, 0, q.slug);
-      for (const t of [small, yes]) assert.ok(/less than 0\.05/.test(t) && !/greater than 0\.05/.test(t), q.slug);
-      for (const t of [big, no]) assert.ok(/greater than 0\.05/.test(t) && !/less than 0\.05/.test(t), q.slug);
-      assert.ok(/we reject H₀\. There is convincing evidence/.test(yes) && !/\bnot\b|fail/.test(yes), q.slug);
-      assert.ok(/we fail to reject H₀\. There is not convincing evidence/.test(no), q.slug);
-      continue;
-    }
-    assert.equal(/we reject H₀/.test(text), q.check.answer < 0.05, q.slug);
-    assert.equal(/fail to reject H₀/.test(text), q.check.answer >= 0.05, q.slug);
+    assert.equal(q.write.ends?.length, 2, q.slug); // both endings are there, each under the p-value it goes with
+    assert.ok(!/reject|convincing/.test(text), q.slug);
+    const [[small, yes], [big, no]] = q.write.ends;
+    for (const t of [small, yes]) assert.ok(/less than 0\.05/.test(t) && !/greater than 0\.05/.test(t), q.slug);
+    for (const t of [big, no]) assert.ok(/greater than 0\.05/.test(t) && !/less than 0\.05/.test(t), q.slug);
+    assert.ok(/we reject H₀\. There is convincing evidence/.test(yes) && !/\bnot\b|fail/.test(yes), q.slug);
+    assert.ok(/we fail to reject H₀\. There is not convincing evidence/.test(no), q.slug);
   }
 });
 
@@ -205,7 +200,8 @@ test("the letter keys show on a phone whenever a step uses them", () => {
   assert.deepEqual(shown("compare-groups"), ["Name the list lhand.", "Name the second list rhand."]);
   assert.deepEqual(shown("chi-square"), ["Store it as obs."]);
   assert.deepEqual(shown("probability-table"), ["Name the list pets.", "Name the second list prob."]);
-  for (const slug of ["matched-pairs", "scatterplot"]) assert.ok(shown(slug).some((t) => / named /.test(t)), slug);
+  assert.deepEqual(shown("matched-pairs"), ["Name the list diff."]);
+  for (const slug of ["scatterplot", "regression-line", "residual-plot"]) assert.deepEqual(shown(slug), ["Name the list hours.", "Name the second list score."], slug);
   assert.deepEqual(shown("exactly"), ["Choose Binomial Pdf."]);
   assert.deepEqual(shown("at-least"), ["Choose Binomial Cdf."]);
   assert.deepEqual(shown("normal-below").filter((t) => /Choose/.test(t)), []);
@@ -249,10 +245,15 @@ test("boxplot and comparing groups don't give a conclusion to copy", () => {
   assert.match(pages["compare-groups"], /\(greater than or less than\)/);
 });
 
-test("every test in Unit 3 shows both endings", () => {
-  const tests = QUESTIONS.filter((q) => q.unit === 3 && q.check.label === "What is the p-value?");
-  assert.deepEqual(tests.map((q) => q.slug), ["one-prop-test", "two-prop-test", "chi-square"]);
-  for (const q of tests) assert.equal(q.write.ends?.length, 2, q.slug);
+test("every inference test asks for a p-value", () => {
+  assert.deepEqual(QUESTIONS.filter((q) => q.check?.label === "What is the p-value?").map((q) => q.slug), ["one-prop-test", "two-prop-test", "chi-square", "one-mean-test", "matched-pairs", "two-mean-test"]);
+});
+
+test("Unit 5 exam lines leave the conclusion to the student", () => {
+  const line = (slug) => { const w = QUESTIONS.find((q) => q.slug === slug).write; return [...w.line, ...(w.ends ?? []).flat()].join(" "); };
+  assert.match(line("scatterplot"), /\(positive or negative\), \(linear or nonlinear\)/);
+  assert.match(line("regression-line"), /\(increases or decreases\)/);
+  assert.match(line("residual-plot"), /so a linear model is appropriate.*so a linear model is not appropriate/);
 });
 
 test("no page has a draft warning or label", () => {
